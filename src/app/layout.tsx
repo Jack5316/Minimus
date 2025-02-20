@@ -32,7 +32,7 @@ export default function RootLayout({
           <Navbar1
             logo={{
               url: "/",
-              src: "/logo.svg", // Make sure this logo exists in your public folder
+              src: "/logo.png", // Make sure this logo exists in your public folder
               alt: "Minimis Logo",
               title: ""
             }}

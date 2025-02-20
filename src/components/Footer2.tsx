@@ -24,12 +24,12 @@ interface Footer2Props {
 
 const Footer2 = ({
   logo = {
-    src: "https://www.shadcnblocks.com/images/block/block-1.svg",
-    alt: "blocks for shadcn/ui",
-    title: "Shadcnblocks.com",
-    url: "https://www.shadcnblocks.com",
+    src: "/logo-white.png",
+    alt: "Minimis Logo",
+    title: "",
+    url: "https://www.minimis.ai",
   },
-  tagline = "Components made easy.",
+  tagline = "AI for everyone.",
   menuItems = [
     {
       title: "Product",
@@ -70,7 +70,7 @@ const Footer2 = ({
       ],
     },
   ],
-  copyright = "© 2024 Copyright. All rights reserved.",
+  copyright = "© 2025 Copyright. All rights reserved.",
   bottomLinks = [
     { text: "Terms and Conditions", url: "#" },
     { text: "Privacy Policy", url: "#" },
@@ -102,7 +102,7 @@ const Footer2 = ({
                   {section.links.map((link, linkIdx) => (
                     <li
                       key={linkIdx}
-                      className="font-medium hover:text-primary"
+                      className="font-medium hover:text-white transition-colors"
                     >
                       <a href={link.url}>{link.text}</a>
                     </li>

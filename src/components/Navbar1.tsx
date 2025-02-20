@@ -58,7 +58,7 @@ interface Navbar1Props {
 const Navbar1 = ({
   logo = {
     url: "/",
-    src: "/logo.svg",
+    src: "/logo.png",
     alt: "Minimis Logo",
     title: "",
   },
