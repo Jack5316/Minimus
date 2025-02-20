@@ -67,7 +67,7 @@ export default function Home() {
     />
 
     <Gallery6
-      heading="Community Projects"
+      heading="Featured Community Creations"
       demoUrl="/projects"
       items={communityProjectsGalleryItems}
     />
