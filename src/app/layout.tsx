@@ -50,7 +50,11 @@ export default function RootLayout({
           <main>
             {children}
           </main>
-          <Footer2 />
+        </div>
+        <div className="bg-slate-900 text-slate-50"> {/* Dark background wrapper */}
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Footer2 />
+          </div>
         </div>
       </body>
     </html>
