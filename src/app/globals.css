@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -59,6 +55,12 @@ body {
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-silkscreen);
+  }
+  body {
+    font-family: var(--font-space-mono);
   }
 }
 

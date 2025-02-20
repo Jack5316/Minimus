@@ -77,7 +77,11 @@ export default {
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out'
-  		}
+  		},
+  		fontFamily: {
+  			silkscreen: ['var(--font-silkscreen)'],
+  			'space-mono': ['var(--font-space-mono)'],
+  		},
   	}
   },
   plugins: [require("tailwindcss-animate")],
