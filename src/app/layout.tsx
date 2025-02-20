@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Navbar1 } from "@/components/Navbar1";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,15 +20,35 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <Navbar1
+          logo={{
+            url: "/",
+            src: "/logo.svg", // Make sure this logo exists in your public folder
+            alt: "Minimis Logo",
+            title: ""
+          }}
+          menu={[
+            { title: "Home", url: "/" },
+            { title: "About", url: "/about" },
+            { title: "Services", url: "/services" },
+            { title: "Contact", url: "/contact" },
+          ]}
+          auth={{
+            login: { text: "Login", url: "/login" },
+            signup: { text: "Sign Up", url: "/register" }
+          }}
+        />
+        <main>
+          {children}
+        </main>
       </body>
     </html>
   );
