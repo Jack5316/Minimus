@@ -147,7 +147,7 @@ const Navbar1 = ({
 }: Navbar1Props) => {
   return (
     <section className="py-4">
-      <div className="container mx-auto px-4 max-w-7xl">
+      <div className="container">
         <nav className="hidden lg:flex items-center justify-between relative w-full">
           <div className="flex-shrink-0 w-[200px]">
             <a href={logo.url} className="flex items-center gap-2">
