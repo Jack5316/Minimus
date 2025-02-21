@@ -21,12 +21,18 @@ interface GalleryItem {
 
 interface Gallery6Props {
   heading?: string;
+  subheading?: string;
   demoUrl?: string;
   items?: GalleryItem[];
+  seeAllButton?: {
+    text: string;
+    url: string;
+  };
 }
 
 const Gallery6 = ({
   heading = "Gallery",
+  subheading,
   demoUrl = "https://www.shadcnblocks.com",
   items = [
     {
@@ -70,6 +76,7 @@ const Gallery6 = ({
       image: "https://shadcnblocks.com/images/block/placeholder-dark-1.svg",
     },
   ],
+  seeAllButton,
 }: Gallery6Props) => {
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -96,8 +103,22 @@ const Gallery6 = ({
             <h2 className="mb-3 text-3xl font-semibold md:mb-4 md:text-4xl lg:mb-6">
               {heading}
             </h2>
+            {subheading && (
+              <p className="text-sm text-muted-foreground md:text-base max-w-2xl">
+                {subheading}
+              </p>
+            )}
           </div>
           <div className="mt-8 flex shrink-0 items-center justify-start gap-2">
+            {seeAllButton && (
+              <Button
+                variant="outline"
+                asChild
+                className="mr-4"
+              >
+                <a href={seeAllButton.url}>{seeAllButton.text}</a>
+              </Button>
+            )}
             <Button
               size="icon"
               variant="outline"

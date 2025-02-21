@@ -43,7 +43,7 @@ export default function Home() {
       <Hero1
         badge="⚡ Stable Diffusion Now Supported!"
         heading="AI for Everyone"
-        description="Download precompiled, open-sourced, and ready-to-run AI models or get inspired by our community’s creative projects – all for free!"
+        description="Download precompiled, open-sourced, and ready-to-run AI models or get inspired by our community's creative projects – all for free!"
         buttons={{
           primary: {
             text: "Discover Our Models",
@@ -60,17 +60,27 @@ export default function Home() {
         }}
       />
 
-    <Gallery6
-      heading="Featured AI Models"
-      demoUrl="/demo"
-      items={aiModelsGalleryItems}
-    />
+      <Gallery6
+        heading="Featured AI Models"
+        subheading="Precompiled, pre-trained, and ready to use on any computer—free forever!"
+        demoUrl="/demo"
+        items={aiModelsGalleryItems}
+        seeAllButton={{
+          text: "See All AI Models",
+          url: "/models"
+        }}
+      />
 
-    <Gallery6
-      heading="Featured Community Creations"
-      demoUrl="/projects"
-      items={communityProjectsGalleryItems}
-    />
-  </>
-);
+      <Gallery6
+        heading="Featured Community Creations"
+        subheading="Get inspired by creative projects from our community – explore, experiment, and share your own creations!"
+        demoUrl="/projects"
+        items={communityProjectsGalleryItems}
+        seeAllButton={{
+          text: "See All Community Creations",
+          url: "/creations"
+        }}
+      />
+    </>
+  );
 }
