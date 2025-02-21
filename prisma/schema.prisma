@@ -1,0 +1,98 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+enum RoleType {
+  student
+  teacher
+  universityPartner
+}
+
+enum DifficultyType {
+  easy
+  medium
+  hard
+}
+
+enum InteractionType {
+  text
+  image
+  audio
+}
+
+model MinimisUser {
+  userID      Int      @id @default(autoincrement())
+  email       String   @unique @db.VarChar(100)
+  userRole    RoleType
+  isBanned    Boolean
+  isModerator Boolean
+
+  modelComments          ModelComment[]
+  modelCreations         ModelCreation[]
+  modelCreationComments  ModelCreationComments[]
+}
+
+enum SizeType {
+  small
+  medium
+  large
+}
+
+model Model {
+  modelID          Int              @id @default(autoincrement())
+  title           String           @db.VarChar(50)
+  downloadFilePath String           @db.VarChar(255)
+  videoFilePath    String           @db.VarChar(255)
+  modelType       InteractionType
+  modelSize       SizeType
+  modelDifficulty DifficultyType
+
+  modelComments   ModelComment[]
+  modelCreations  ModelCreation[]
+}
+
+model ModelComment {
+  commentID      Int      @id @default(autoincrement())
+  commentContent String   @db.VarChar(750)
+  modelID        Int
+  userID         Int
+  model          Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model ModelCreation {
+  creationID      Int      @id @default(autoincrement())
+  numberOfUpvote  Int
+  numberOfDownvote Int
+  modelID        Int
+  userID         Int
+  timePosted     DateTime @default(now())
+  description    String   @db.VarChar(255)
+  promptsUsed    String   @db.VarChar(255)
+  
+  model         Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user          MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  modelCreationComments ModelCreationComments[]
+}
+
+model ModelCreationComments {
+  creationCommentID      Int      @id @default(autoincrement())
+  creationCommentContent String   @db.VarChar(750)
+  creationID             Int
+  userID                 Int
+  
+  creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
+  user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
