@@ -41,17 +41,17 @@ export default function Home() {
   return (
     <>
       <Hero1
-        badge="🤖 Now with Stable Diffusion!"
+        badge="⚡ Stable Diffusion Now Supported!"
         heading="AI for Everyone"
         description="Download precompiled, open-sourced, and ready-to-run AI models or get inspired by our community’s creative projects – all for free!"
         buttons={{
           primary: {
-            text: "Get Started",
-            url: "/register"
+            text: "Discover Our Models",
+            url: "/models"
           },
           secondary: {
-            text: "Learn More",
-            url: "/about"
+            text: "View Community Creations",
+            url: "/creations"
           }
         }}
         image={{
