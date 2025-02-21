@@ -51,7 +51,7 @@ const Footer2 = ({
     {
       title: "Resources",
       links: [
-        { text: "Help & FAQs", url: "#" }
+        { text: "Help & FAQs", url: "/help" }
       ],
     },
   ],
