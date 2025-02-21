@@ -40,9 +40,10 @@ export default function RootLayout({
               title: ""
             }}
             menu={[
-              { title: "Home", url: "/" },
+              { title: "AI Models", url: "/models" },
+              { title: "Community Creations", url: "/creations" },
+              { title: "Help & FAQs", url: "/help" },
               { title: "About", url: "/about" },
-              { title: "Services", url: "/services" },
               { title: "Contact", url: "/contact" },
             ]}
             auth={{
