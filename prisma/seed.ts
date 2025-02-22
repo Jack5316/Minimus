@@ -11,7 +11,7 @@ async function main() {
     },
     update: {},
     create: {
-        title: 'StableDiffusion',
+        title: 'Stable Diffusion',
         downloadFilePath: '/models/StableDiffusion.exe', 
         videoFilePath: '/models/StableDiffusion.mp4', 
         modelType: 'image', // Enum value should be capitalized
@@ -36,8 +36,8 @@ async function main() {
         modelType: 'audio', // Enum value should be capitalized
         modelSize: 'small',    // Use number for modelSize
         modelDifficulty: 'medium', // Enum value should be capitalized
-        summary: 'State-of-the-art image generation model for creating stunning visuals from text descriptions.',
-        url: '/models/stable-diffusion',
+        summary: 'A powerful AI that listens to your words and magically transforms them into accurate transcriptions, no matter the language!',
+        url: '/models/whisper',
         imageUrl: '/gallery-placeholder.svg',
         fullDescription: 'blablabla'
     }

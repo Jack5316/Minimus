@@ -1,25 +1,21 @@
 import { Hero1 } from "@/components/Hero1";
 import { Gallery6 } from "@/components/Gallery6";
 import { Faq1 } from "@/components/Faq1";
+import { getAllModels } from "@/lib/services/modelServices";
 
-export default function Home() {
-  const aiModelsGalleryItems = [
-    {
-      id: "model-1",
-      title: "Stable Diffusion",
-      summary: "State-of-the-art image generation model for creating stunning visuals from text descriptions.",
-      url: "/models/stable-diffusion",
-      image: "/gallery-placeholder.svg",
-    },
-    {
-      id: "model-2",
-      title: "GPT-2",
-      summary: "Natural language processing model capable of generating human-like text across various topics.",
-      url: "/models/gpt2",
-      image: "/gallery-placeholder.svg",
-    },
-    // Add more models as needed
-  ];
+export default async function Home() {
+
+  const models = await getAllModels();
+  console.log(models);
+
+  const aiModelsGalleryItems = models.map((model) => ({
+    id: model.modelID,
+    title: model.title,
+    summary: model.summary || "No summary available",  // Default if no summary exists
+    url: `${model.url}`, 
+    image: model.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
+  }));
+  
 
   const communityProjectsGalleryItems = [
     {
