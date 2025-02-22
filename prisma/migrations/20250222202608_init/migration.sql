@@ -30,6 +30,10 @@ CREATE TABLE "Model" (
     "modelType" "InteractionType" NOT NULL,
     "modelSize" "SizeType" NOT NULL,
     "modelDifficulty" "DifficultyType" NOT NULL,
+    "summary" VARCHAR(400) NOT NULL,
+    "url" VARCHAR(100) NOT NULL,
+    "imageUrl" VARCHAR(100) NOT NULL,
+    "fullDescription" VARCHAR(1000) NOT NULL,
 
     CONSTRAINT "Model_pkey" PRIMARY KEY ("modelID")
 );

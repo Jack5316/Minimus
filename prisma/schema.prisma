@@ -13,7 +13,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 enum RoleType {
   student
   teacher
@@ -52,12 +51,17 @@ enum SizeType {
 
 model Model {
   modelID          Int              @id @default(autoincrement())
-  title           String           @db.VarChar(50)
+  title           String            @db.VarChar(50)
   downloadFilePath String           @db.VarChar(255)
   videoFilePath    String           @db.VarChar(255)
   modelType       InteractionType
   modelSize       SizeType
   modelDifficulty DifficultyType
+
+  summary         String            @db.VarChar(400)
+  url             String            @db.VarChar(100)
+  imageUrl        String            @db.VarChar(100)
+  fullDescription String            @db.VarChar(1000)
 
   modelComments   ModelComment[]
   modelCreations  ModelCreation[]
