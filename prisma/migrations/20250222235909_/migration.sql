@@ -30,6 +30,10 @@ CREATE TABLE "Model" (
     "modelType" "InteractionType" NOT NULL,
     "modelSize" "SizeType" NOT NULL,
     "modelDifficulty" "DifficultyType" NOT NULL,
+    "summary" VARCHAR(400) NOT NULL,
+    "url" VARCHAR(100) NOT NULL,
+    "imageUrl" VARCHAR(100) NOT NULL,
+    "fullDescription" VARCHAR(1000) NOT NULL,
 
     CONSTRAINT "Model_pkey" PRIMARY KEY ("modelID")
 );
@@ -47,13 +51,17 @@ CREATE TABLE "ModelComment" (
 -- CreateTable
 CREATE TABLE "ModelCreation" (
     "creationID" SERIAL NOT NULL,
+    "title" VARCHAR(150) NOT NULL,
+    "description" VARCHAR(1000) NOT NULL,
+    "summary" VARCHAR(400) NOT NULL,
     "numberOfUpvote" INTEGER NOT NULL,
     "numberOfDownvote" INTEGER NOT NULL,
     "modelID" INTEGER NOT NULL,
     "userID" INTEGER NOT NULL,
     "timePosted" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "description" VARCHAR(255) NOT NULL,
     "promptsUsed" VARCHAR(255) NOT NULL,
+    "url" VARCHAR(100) NOT NULL,
+    "imageUrl" VARCHAR(100) NOT NULL,
 
     CONSTRAINT "ModelCreation_pkey" PRIMARY KEY ("creationID")
 );

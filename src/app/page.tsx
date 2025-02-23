@@ -2,42 +2,30 @@ import { Hero1 } from "@/components/Hero1";
 import { Gallery6 } from "@/components/Gallery6";
 import { Faq1 } from "@/components/Faq1";
 
-export default function Home() {
-  const aiModelsGalleryItems = [
-    {
-      id: "model-1",
-      title: "Stable Diffusion",
-      summary: "State-of-the-art image generation model for creating stunning visuals from text descriptions.",
-      url: "/models/stable-diffusion",
-      image: "/gallery-placeholder.svg",
-    },
-    {
-      id: "model-2",
-      title: "GPT-2",
-      summary: "Natural language processing model capable of generating human-like text across various topics.",
-      url: "/models/gpt2",
-      image: "/gallery-placeholder.svg",
-    },
-    // Add more models as needed
-  ];
+import { getAllModels } from "@/lib/services/modelServices";
+import { getAllModelCreations } from "@/lib/services/modelCreations";
 
-  const communityProjectsGalleryItems = [
-    {
-      id: "project-1",
-      title: "AI Art Gallery",
-      summary: "A collection of community-created artwork using our AI models.",
-      url: "/projects/ai-art",
-      image: "/gallery-placeholder.svg",
-    },
-    {
-      id: "project-2",
-      title: "Text Adventure Game",
-      summary: "An interactive story generator powered by AI language models.",
-      url: "/projects/text-adventure",
-      image: "/gallery-placeholder.svg",
-    },
-    // Add more projects as needed
-  ];
+export default async function Home() {
+
+  const models = await getAllModels();
+  const modelCreations = await getAllModelCreations();
+  //console.log(models);
+
+  const aiModelsGalleryItems = models.map((model) => ({
+    id: model.modelID,
+    title: model.title,
+    summary: model.summary || "No summary available",  // Default if no summary exists
+    url: `${model.url}`, 
+    image: model.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
+  }));
+  
+  const communityProjectsGalleryItems = modelCreations.map((modelCreation) => ({
+    id: modelCreation.creationID,
+    title: modelCreation.title,
+    summary: modelCreation.summary || "No summary available",  // Default if no summary exists
+    url: `${modelCreation.url}`, 
+    image: modelCreation.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
+  }));
 
   const faqItems = [
     {
