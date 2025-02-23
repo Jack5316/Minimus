@@ -1,12 +1,15 @@
 import { Hero1 } from "@/components/Hero1";
 import { Gallery6 } from "@/components/Gallery6";
 import { Faq1 } from "@/components/Faq1";
+
 import { getAllModels } from "@/lib/services/modelServices";
+import { getAllModelCreations } from "@/lib/services/modelCreations";
 
 export default async function Home() {
 
   const models = await getAllModels();
-  console.log(models);
+  const modelCreations = await getAllModelCreations();
+  //console.log(models);
 
   const aiModelsGalleryItems = models.map((model) => ({
     id: model.modelID,
@@ -16,24 +19,13 @@ export default async function Home() {
     image: model.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
   
-
-  const communityProjectsGalleryItems = [
-    {
-      id: "project-1",
-      title: "AI Art Gallery",
-      summary: "A collection of community-created artwork using our AI models.",
-      url: "/projects/ai-art",
-      image: "/gallery-placeholder.svg",
-    },
-    {
-      id: "project-2",
-      title: "Text Adventure Game",
-      summary: "An interactive story generator powered by AI language models.",
-      url: "/projects/text-adventure",
-      image: "/gallery-placeholder.svg",
-    },
-    // Add more projects as needed
-  ];
+  const communityProjectsGalleryItems = modelCreations.map((modelCreation) => ({
+    id: modelCreation.creationID,
+    title: modelCreation.title,
+    summary: modelCreation.summary || "No summary available",  // Default if no summary exists
+    url: `${modelCreation.url}`, 
+    image: modelCreation.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
+  }));
 
   const faqItems = [
     {
