@@ -11,7 +11,7 @@ async function main() {
     },
     update: {},
     create: {
-        title: 'Stable Diffusion',
+        title: 'StableDiffusion',
         downloadFilePath: '/models/StableDiffusion.exe', 
         videoFilePath: '/models/StableDiffusion.mp4', 
         modelType: 'image', // Enum value should be capitalized
@@ -59,6 +59,83 @@ async function main() {
         url: '/models/gpt2',
         imageUrl: '/gallery-placeholder.svg',
         fullDescription: 'blablabla'
+    }
+  });
+
+  const user1 = await prisma.minimisUser.upsert({
+    where: { 
+        userID: 1 // new user
+    },
+    update: {},
+    create: {
+      email: 'abc@gmail.com',     
+      userRole: 'student',
+      isBanned:   false,
+      isModerator: false,
+    }
+  });
+
+  const modelCreation1 = await prisma.modelCreation.upsert({
+    where: { 
+        creationID: 1 // new creation
+    },
+    update: {},
+    create: {
+      title: "AI Art Gallery",
+      description: "A collection of community-created artwork using our AI models.",
+      summary: "A collection of community-created artwork using our AI models.",
+      numberOfUpvote: 95,
+      numberOfDownvote: 5,
+      modelID: 1,
+      userID: 1,
+      timePosted: new Date('2025-02-20T19:45:00Z'),
+      promptsUsed: "A futuristic cityscape at night",
+
+      url: "/projects/ai-art",
+      imageUrl: "/gallery-placeholder.svg",
+    }
+  });
+
+
+  const modelCreation2 = await prisma.modelCreation.upsert({
+    where: { 
+        creationID: 2 // new creation
+    },
+    update: {},
+    create: {
+      title: "Text Adventure Game",
+      description: "Lord of The Rings inspired game!",
+      summary: "An interactive story generator powered by AI language models.",
+      numberOfUpvote: 1,
+      numberOfDownvote: 0,
+      modelID: 3,
+      userID: 1,
+      timePosted: new Date('2025-02-21T19:45:00Z'),
+      promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
+
+      url: "/projects/text-adventure",
+      imageUrl: "/gallery-placeholder.svg",
+    }
+  });
+
+  const modelCreation3 = await prisma.modelCreation.upsert({
+    where: { 
+        creationID: 3 // new creation
+    },
+    update: {},
+    create: {
+      title: "Transformers 3: Dark of The Moon Subtitles",
+      description: "The best movie's subtitles",
+      summary: "Subtitles for the movie Transformers 3: Dark of The Moon",
+      numberOfUpvote: 1000,
+      numberOfDownvote: 0,
+      modelID: 2,
+      userID: 1,
+      timePosted: new Date('2025-02-22T19:45:00Z'),
+      promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
+
+      url: "/projects/transformers-subtitles",
+      imageUrl: "/gallery-placeholder.svg",
     }
   });
 
