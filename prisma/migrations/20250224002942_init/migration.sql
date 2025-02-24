@@ -42,8 +42,9 @@ CREATE TABLE "Model" (
 CREATE TABLE "ModelComment" (
     "commentID" SERIAL NOT NULL,
     "commentContent" VARCHAR(750) NOT NULL,
+    "timePosted" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "modelID" INTEGER NOT NULL,
-    "userID" INTEGER NOT NULL,
+    "authorID" INTEGER NOT NULL,
 
     CONSTRAINT "ModelComment_pkey" PRIMARY KEY ("commentID")
 );
@@ -57,7 +58,7 @@ CREATE TABLE "ModelCreation" (
     "numberOfUpvote" INTEGER NOT NULL,
     "numberOfDownvote" INTEGER NOT NULL,
     "modelID" INTEGER NOT NULL,
-    "userID" INTEGER NOT NULL,
+    "authorID" INTEGER NOT NULL,
     "timePosted" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "promptsUsed" VARCHAR(255) NOT NULL,
     "url" VARCHAR(100) NOT NULL,
@@ -70,8 +71,9 @@ CREATE TABLE "ModelCreation" (
 CREATE TABLE "ModelCreationComments" (
     "creationCommentID" SERIAL NOT NULL,
     "creationCommentContent" VARCHAR(750) NOT NULL,
+    "timePosted" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "creationID" INTEGER NOT NULL,
-    "userID" INTEGER NOT NULL,
+    "authorID" INTEGER NOT NULL,
 
     CONSTRAINT "ModelCreationComments_pkey" PRIMARY KEY ("creationCommentID")
 );
@@ -83,16 +85,16 @@ CREATE UNIQUE INDEX "MinimisUser_email_key" ON "MinimisUser"("email");
 ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_authorID_fkey" FOREIGN KEY ("authorID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_authorID_fkey" FOREIGN KEY ("authorID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_authorID_fkey" FOREIGN KEY ("authorID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;

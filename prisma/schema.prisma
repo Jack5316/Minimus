@@ -70,10 +70,11 @@ model Model {
 model ModelComment {
   commentID      Int      @id @default(autoincrement())
   commentContent String   @db.VarChar(750)
+  timePosted        DateTime @default(now())
   modelID        Int
-  userID         Int
+  authorID         Int
   model          Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
-  user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  user           MinimisUser @relation(fields: [authorID], references: [userID], onDelete: Cascade)
 }
 
 model ModelCreation {
@@ -84,23 +85,24 @@ model ModelCreation {
   numberOfUpvote    Int
   numberOfDownvote  Int
   modelID           Int
-  userID            Int
+  authorID            Int
   timePosted        DateTime @default(now())
   promptsUsed       String   @db.VarChar(255)
   url               String   @db.VarChar(100)
   imageUrl          String   @db.VarChar(100)
   
   model         Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
-  user          MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  user          MinimisUser @relation(fields: [authorID], references: [userID], onDelete: Cascade)
   modelCreationComments ModelCreationComments[]
 }
 
 model ModelCreationComments {
   creationCommentID      Int      @id @default(autoincrement())
   creationCommentContent String   @db.VarChar(750)
+  timePosted        DateTime @default(now())
   creationID             Int
-  userID                 Int
+  authorID                 Int
   
   creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
-  user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  user     MinimisUser   @relation(fields: [authorID], references: [userID], onDelete: Cascade)
 }

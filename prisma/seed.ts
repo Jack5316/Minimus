@@ -87,7 +87,7 @@ async function main() {
       numberOfUpvote: 95,
       numberOfDownvote: 5,
       modelID: 1,
-      userID: 1,
+      authorID: 1,
       timePosted: new Date('2025-02-20T19:45:00Z'),
       promptsUsed: "A futuristic cityscape at night",
 
@@ -109,7 +109,7 @@ async function main() {
       numberOfUpvote: 1,
       numberOfDownvote: 0,
       modelID: 3,
-      userID: 1,
+      authorID: 1,
       timePosted: new Date('2025-02-21T19:45:00Z'),
       promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
 
@@ -130,7 +130,7 @@ async function main() {
       numberOfUpvote: 1000,
       numberOfDownvote: 0,
       modelID: 2,
-      userID: 1,
+      authorID: 1,
       timePosted: new Date('2025-02-22T19:45:00Z'),
       promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
 
