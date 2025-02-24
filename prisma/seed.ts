@@ -40,7 +40,7 @@ async function main() {
         modelSize: 'small',
         modelDifficulty: 'medium',
         summary: 'State-of-the-art image generation model for creating stunning visuals from text descriptions.',
-        imageUrl: '/gallery-placeholder.svg',
+        imageUrl: 'https://blog.marvik.ai/wp-content/uploads/2023/11/an_intro_to_diffusion_models_img_1-2.png',
         fullDescription: 'A pure C/C++ implementation of Stable Diffusion that generates high-quality images from text prompts.'
     }
   });
@@ -80,7 +80,7 @@ async function main() {
         modelSize: 'small',    // Use number for modelSize
         modelDifficulty: 'medium', // Enum value should be capitalized
         summary: 'A powerful AI that listens to your words and magically transforms them into accurate transcriptions, no matter the language!',
-        imageUrl: '/gallery-placeholder.svg',
+        imageUrl: 'https://nordicapis.com/5-best-speech-to-text-apis/',
         fullDescription: "A C/C++ implementation of OpenAI's Whisper model for efficient speech recognition in low-resource environments. Perfect for transcribing lectures, creating real-time notes, and making content more accessible."
     }
   });
@@ -120,7 +120,7 @@ async function main() {
       modelSize: 'small',
       modelDifficulty: 'easy',
       summary: "Natural language processing model capable of generating human-like text across various topics.",
-      imageUrl: '/gallery-placeholder.svg',
+      imageUrl: 'https://www.cos.net.au/c/wp-content/uploads/2023/05/64063dbcad97bd421b437096_chatgpt.jpg',
       fullDescription: 'An optimized C/C++ implementation of GPT-2 for local text generation and natural language processing, designed for efficient inference on consumer hardware.'
     }
   });
@@ -155,7 +155,7 @@ async function main() {
       promptsUsed: "A futuristic cityscape at night",
 
       url: "/projects/ai-art",
-      imageUrl: "/gallery-placeholder.svg",
+      imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
     }
   });
 
@@ -177,7 +177,7 @@ async function main() {
       promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
 
       url: "/projects/text-adventure",
-      imageUrl: "/gallery-placeholder.svg",
+      imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
     }
   });
 
@@ -198,7 +198,7 @@ async function main() {
       promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
 
       url: "/projects/transformers-subtitles",
-      imageUrl: "/gallery-placeholder.svg",
+      imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
     }
   });
 
