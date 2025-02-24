@@ -52,6 +52,7 @@ enum SizeType {
 model Model {
   modelID          Int              @id @default(autoincrement())
   title            String           @db.VarChar(50)
+  slug             String           @unique @db.VarChar(50)
   downloadFilePath String           @db.VarChar(255)
   videoFilePath    String           @db.VarChar(255)
   modelType       InteractionType
@@ -80,7 +81,7 @@ model ModelCreation {
   creationID        Int      @id @default(autoincrement())
   title             String   @db.VarChar(150)
   description       String   @db.VarChar(1000)
-  summary           String   @db.VarChar(400) 
+  summary           String   @db.VarChar(400)
   numberOfUpvote    Int
   numberOfDownvote  Int
   modelID           Int
@@ -89,7 +90,7 @@ model ModelCreation {
   promptsUsed       String   @db.VarChar(255)
   url               String   @db.VarChar(100)
   imageUrl          String   @db.VarChar(100)
-  
+
   model         Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
   user          MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
   modelCreationComments ModelCreationComments[]
@@ -100,7 +101,7 @@ model ModelCreationComments {
   creationCommentContent String   @db.VarChar(750)
   creationID             Int
   userID                 Int
-  
+
   creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
 }

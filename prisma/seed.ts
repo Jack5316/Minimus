@@ -3,36 +3,38 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  
+
   // Seeding Models
   const model1 = await prisma.model.upsert({
-    where: { 
+    where: {
         modelID: 1 // StableDiffusion
     },
     update: {},
     create: {
         title: 'StableDiffusion',
-        downloadFilePath: '/models/StableDiffusion.exe', 
-        videoFilePath: '/models/StableDiffusion.mp4', 
+        downloadFilePath: '/models/StableDiffusion.exe',
+        videoFilePath: '/models/StableDiffusion.mp4',
         modelType: 'image', // Enum value should be capitalized
         modelSize: 'small',     // Use number for modelSize
         modelDifficulty: 'easy', // Enum value should be capitalized
         summary: 'State-of-the-art image generation model for creating stunning visuals from text descriptions.',
         url: '/models/stable-diffusion',
         imageUrl: '/gallery-placeholder.svg',
-        fullDescription: 'blablabla'
+        fullDescription: 'blablabla',
+        slug: 'stable-diffusion'
     }
   });
 
   const model2 = await prisma.model.upsert({
-    where: { 
+    where: {
         modelID: 2 // NewModel
     },
     update: {},
     create: {
         title: 'Whisper',
-        downloadFilePath: '/models/Whisper.exe', 
-        videoFilePath: '/models/Whisper.mp4', 
+        slug: 'whisper',
+        downloadFilePath: '/models/Whisper.exe',
+        videoFilePath: '/models/Whisper.mp4',
         modelType: 'audio', // Enum value should be capitalized
         modelSize: 'small',    // Use number for modelSize
         modelDifficulty: 'medium', // Enum value should be capitalized
@@ -44,14 +46,15 @@ async function main() {
   });
 
   const model3 = await prisma.model.upsert({
-    where: { 
+    where: {
         modelID: 3 // NewModel
     },
     update: {},
     create: {
         title: 'GPT-2',
-        downloadFilePath: '/models/gpt.exe', 
-        videoFilePath: '/models/gpt.mp4', 
+        slug: 'gpt-2',
+        downloadFilePath: '/models/gpt.exe',
+        videoFilePath: '/models/gpt.mp4',
         modelType: 'text', // Enum value should be capitalized
         modelSize: 'small',    // Use number for modelSize
         modelDifficulty: 'easy', // Enum value should be capitalized
@@ -63,12 +66,12 @@ async function main() {
   });
 
   const user1 = await prisma.minimisUser.upsert({
-    where: { 
+    where: {
         userID: 1 // new user
     },
     update: {},
     create: {
-      email: 'abc@gmail.com',     
+      email: 'abc@gmail.com',
       userRole: 'student',
       isBanned:   false,
       isModerator: false,
@@ -76,7 +79,7 @@ async function main() {
   });
 
   const modelCreation1 = await prisma.modelCreation.upsert({
-    where: { 
+    where: {
         creationID: 1 // new creation
     },
     update: {},
@@ -98,7 +101,7 @@ async function main() {
 
 
   const modelCreation2 = await prisma.modelCreation.upsert({
-    where: { 
+    where: {
         creationID: 2 // new creation
     },
     update: {},
@@ -119,7 +122,7 @@ async function main() {
   });
 
   const modelCreation3 = await prisma.modelCreation.upsert({
-    where: { 
+    where: {
         creationID: 3 // new creation
     },
     update: {},
