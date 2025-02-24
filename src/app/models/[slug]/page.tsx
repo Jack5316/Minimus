@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import DownloadButton from '@/components/ui/download-button';
 
 export default async function ModelPage({ params }: { params: { slug: string } }) {
   const model = await getModelBySlug(params.slug);
@@ -160,10 +161,9 @@ export default async function ModelPage({ params }: { params: { slug: string } }
                           <li key={index}>{instruction}</li>
                         ))}
                       </ol>
-                      <Button size="lg" className="w-full mt-4 flex gap-2">
-                        <Download className="h-4 w-4" />
+                      <DownloadButton>
                         Download for Windows
-                      </Button>
+                      </DownloadButton>
                     </div>
                   </TabsContent>
 
