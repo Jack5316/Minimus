@@ -6,7 +6,10 @@ import {
   Download,
   PlayCircle,
   Share2,
-  Github
+  Github,
+  Monitor,
+  Terminal,
+  Apple
 } from "lucide-react";
 
 import {
@@ -73,7 +76,6 @@ export default async function ModelPage({ params }: { params: { slug: string } }
             <Tabs defaultValue="overview" className="mt-8">
               <TabsList className="w-full justify-start">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="instructions">Instructions</TabsTrigger>
                 <TabsTrigger value="ethics">Ethics</TabsTrigger>
                 <TabsTrigger value="resources">Resources</TabsTrigger>
               </TabsList>
@@ -81,27 +83,34 @@ export default async function ModelPage({ params }: { params: { slug: string } }
               <TabsContent value="overview" className="prose max-w-none mt-6">
                 <h2>About this Model</h2>
                 <p>{model.fullDescription}</p>
-                <h3>Use Cases</h3>
-                <ul>
-                  {model.useCases.map((useCase, index) => (
-                    <li key={index}>{useCase}</li>
-                  ))}
-                </ul>
-              </TabsContent>
 
-              <TabsContent value="instructions" className="prose max-w-none mt-6">
-                <h2>Installation Steps</h2>
-                <ol>
-                  {model.instructions.map((instruction, index) => (
-                    <li key={index}>{instruction}</li>
-                  ))}
-                </ol>
+                <div className="mt-4">
+                  <h3 className="font-medium mb-2">Use Cases</h3>
+                  <div className="flex flex-wrap gap-2">
+                      {model.useCases.map((useCase, index) => (
+                        <Badge
+                          key={index}
+                          variant="secondary"
+                          className="text-sm"
+                        >
+                          {useCase}
+                        </Badge>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="mt-4">
                   <h3>Example Usage</h3>
                   <code className="block bg-muted p-4 rounded-lg">
                     {model.exampleUsage}
                   </code>
                 </div>
+              </TabsContent>
+
+              <TabsContent value="instructions" className="prose max-w-none mt-6">
+                <h2>Installation Steps</h2>
+
+
               </TabsContent>
 
               <TabsContent value="ethics" className="prose max-w-none mt-6">
@@ -123,14 +132,72 @@ export default async function ModelPage({ params }: { params: { slug: string } }
           {/* Right Column */}
           <div className="order-1 h-fit md:sticky md:top-20 md:order-2">
             <div className="rounded-lg border p-6">
-              <h2 className="text-lg font-semibold mb-4">Quick Info</h2>
+              <h2 className="text-lg font-semibold mb-4">Overview</h2>
               <p className="text-muted-foreground mb-6">{model.summary}</p>
 
               <div className="flex flex-col gap-4">
-                <Button size="lg" className="w-full flex gap-2">
-                  <Download className="h-4 w-4" />
-                  Download Model
-                </Button>
+                <Tabs defaultValue="windows" className="w-full">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="windows" className="flex items-center gap-2">
+                      <Monitor className="h-4 w-4" />
+                      Windows
+                    </TabsTrigger>
+                    <TabsTrigger value="linux" className="flex items-center gap-2">
+                      <Terminal className="h-4 w-4" />
+                      Linux
+                    </TabsTrigger>
+                    <TabsTrigger value="mac" className="flex items-center gap-2">
+                      <Apple className="h-4 w-4" />
+                      MacOS
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="windows" className="mt-4">
+                    <div className="rounded-lg border p-4">
+                      <h4 className="font-medium mb-2">Windows Installation</h4>
+                      <ol className="text-sm space-y-2">
+                        {model.instructions.map((instruction, index) => (
+                          <li key={index}>{instruction}</li>
+                        ))}
+                      </ol>
+                      <Button size="lg" className="w-full mt-4 flex gap-2">
+                        <Download className="h-4 w-4" />
+                        Download for Windows
+                      </Button>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="linux" className="mt-4">
+                    <div className="rounded-lg border p-4">
+                      <h4 className="font-medium mb-2">Linux Installation</h4>
+                      <ol className="text-sm space-y-2">
+                        {model.instructions.map((instruction, index) => (
+                          <li key={index}>{instruction}</li>
+                        ))}
+                      </ol>
+                      <Button size="lg" className="w-full mt-4 flex gap-2">
+                        <Download className="h-4 w-4" />
+                        Download for Linux
+                      </Button>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="mac" className="mt-4">
+                    <div className="rounded-lg border p-4">
+                      <h4 className="font-medium mb-2">MacOS Installation</h4>
+                      <ol className="text-sm space-y-2">
+                        {model.instructions.map((instruction, index) => (
+                          <li key={index}>{instruction}</li>
+                        ))}
+                      </ol>
+                      <Button size="lg" className="w-full mt-4 flex gap-2">
+                        <Download className="h-4 w-4" />
+                        Download for MacOS
+                      </Button>
+                    </div>
+                  </TabsContent>
+                </Tabs>
+
                 <Button variant="outline" size="lg" className="w-full flex gap-2">
                   <PlayCircle className="h-4 w-4" />
                   Watch Tutorial
