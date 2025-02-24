@@ -1,14 +1,25 @@
 import { notFound } from 'next/navigation';
 import { getModelBySlug } from "@/lib/services/modelServices";
-import { Prisma } from '@prisma/client';
+import {
+  CheckCircle2,
+  Home,
+  Download,
+  PlayCircle,
+  Share2
+} from "lucide-react";
 
-type Props = {
-  params: {
-    slug: string
-  }
-}
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
-export default async function ModelPage({ params }: Props) {
+export default async function ModelPage({ params }: { params: { slug: string } }) {
   const model = await getModelBySlug(params.slug);
 
   if (!model) {
@@ -16,44 +27,99 @@ export default async function ModelPage({ params }: Props) {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-bold mb-4">{model.title}</h1>
+    <section className="py-12">
+      <div className="container">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="/">
+                <Home className="h-4 w-4" />
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink href="/models">Models</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{model.title}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
 
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
-          <p className="text-lg mb-4">{model.fullDescription}</p>
+        <h1 className="mt-7 text-3xl font-semibold md:text-5xl">
+          {model.title}
+        </h1>
 
-          <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="relative mt-12 grid gap-16 md:grid-cols-2">
+          <article className="prose order-2 mx-auto md:order-1">
             <div>
-              <h3 className="font-semibold">Model Type</h3>
-              <p>{model.modelType}</p>
+              <img
+                src={model.imageUrl}
+                alt={model.title}
+                className="mb-8 mt-0 aspect-video w-full rounded-lg object-cover"
+              />
             </div>
-            <div>
-              <h3 className="font-semibold">Size</h3>
-              <p>{model.modelSize}</p>
-            </div>
-            <div>
-              <h3 className="font-semibold">Difficulty</h3>
-              <p>{model.modelDifficulty}</p>
-            </div>
-          </div>
 
-          <div className="flex gap-4">
-            <a
-              href={model.downloadFilePath}
-              className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
-            >
-              Download Model
-            </a>
-            <a
-              href={model.videoFilePath}
-              className="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600"
-            >
-              Watch Tutorial
-            </a>
+            <h2>About this Model</h2>
+            <p>{model.fullDescription}</p>
+
+            <h3>Technical Details</h3>
+            <ul>
+              <li>Model Type: {model.modelType}</li>
+              <li>Size: {model.modelSize}</li>
+              <li>Difficulty Level: {model.modelDifficulty}</li>
+            </ul>
+          </article>
+
+          <div className="order-1 h-fit md:sticky md:top-20 md:order-2">
+            <p className="mb-2 text-lg font-semibold">
+              Quick Overview
+            </p>
+            <p className="text-muted-foreground">
+              {model.summary}
+            </p>
+
+            <div className="flex gap-4 mt-6">
+              <Button size="lg" className="flex gap-2">
+                <Download className="h-4 w-4" />
+                Download Model
+              </Button>
+              <Button variant="outline" size="lg" className="flex gap-2">
+                <PlayCircle className="h-4 w-4" />
+                Watch Tutorial
+              </Button>
+            </div>
+
+            <Separator className="my-6" />
+
+            <p className="mb-4 text-sm font-medium">Model Features</p>
+            <ul className="flex flex-col gap-2">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4" />
+                <p>Pre-compiled for easy use</p>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4" />
+                <p>Beginner-friendly interface</p>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4" />
+                <p>Video tutorial included</p>
+              </li>
+            </ul>
+
+            <Separator className="my-6" />
+
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium">Share this model</p>
+              <Button variant="outline" size="icon">
+                <Share2 className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
