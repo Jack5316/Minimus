@@ -23,9 +23,20 @@ async function main() {
         ],
         exampleUsage: "Try: 'A futuristic city at night'",
         ethicalUse: 'Avoid generating harmful or explicit content.',
+        downloadSteps: [
+          "1. Download the correct version (Windows, Linux, or MacOS).",
+          "2. Find the downloaded .zip file in your Downloads folder. Right-click it, choose 'Extract All,' and pick where you want to save it.",
+          "3. Open the extracted folder and double-click 'stable-diffusionCpp-Gui' to start the program.",
+          "4. Don't worry if you see lots of settings! We'll keep things simple.",
+          "5. At the top of the program, look for the dropdown menu and select 'txt2img.'",
+          "6. Set the 'Path to Model' by opening your file explorer, finding the model file, copying its path, and pasting it into the program.",
+          "7. Add your 'prompt'—what you want the AI to create. Be creative!",
+          "8. If you want to explore advanced settings, check the 'Resources' tab for more tips."
+        ],
+        
         additionalResources: [
           'Installation guide',
-          'Prompt tips',
+          'Prompt tips!',
           'Community discussions'
         ],
         demoMediaUrl: '/models/stable-diffusion-demo.gif',
