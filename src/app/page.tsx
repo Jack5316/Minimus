@@ -4,6 +4,10 @@ import { Faq1 } from "@/components/Faq1";
 
 import { getAllModels } from "@/lib/services/modelServices";
 import { getAllModelCreations } from "@/lib/services/modelCreations";
+import { Prisma } from '@prisma/client';
+
+type Model = Prisma.ModelGetPayload<{}>;
+type ModelCreation = Prisma.ModelCreationGetPayload<{}>;
 
 export default async function Home() {
 
@@ -11,26 +15,26 @@ export default async function Home() {
   const modelCreations = await getAllModelCreations();
   //console.log(models);
 
-  const aiModelsGalleryItems = models.map((model) => ({
+  const aiModelsGalleryItems = models.map((model: Model) => ({
     id: model.modelID,
     title: model.title,
     summary: model.summary || "No summary available",  // Default if no summary exists
-    url: `${model.url}`, 
+    url: `/models/${model.slug}`,
     image: model.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
-  
-  const communityProjectsGalleryItems = modelCreations.map((modelCreation) => ({
+
+  const communityProjectsGalleryItems = modelCreations.map((modelCreation: ModelCreation) => ({
     id: modelCreation.creationID,
     title: modelCreation.title,
     summary: modelCreation.summary || "No summary available",  // Default if no summary exists
-    url: `${modelCreation.url}`, 
+    url: `${modelCreation.url}`,
     image: modelCreation.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
 
   const faqItems = [
     {
       question: "What is Minimis?",
-      answer: "Minimis is a free, open-sourced platform where you can download precompiled AI models, explore creative projects from our community, and even contribute your own work. It’s designed to make AI education accessible to everyone!"
+      answer: "Minimis is a free, open-sourced platform where you can download precompiled AI models, explore creative projects from our community, and even contribute your own work. It's designed to make AI education accessible to everyone!"
     },
     {
       question: "Who built Minimis?",
@@ -42,27 +46,27 @@ export default async function Home() {
     },
     {
       question: "How do I use the AI models?",
-      answer: "Using our precompiled models is easy. Just download the model you’re interested in, follow the simple installation instructions, and start experimenting – no complex setups required!"
+      answer: "Using our precompiled models is easy. Just download the model you're interested in, follow the simple installation instructions, and start experimenting – no complex setups required!"
     },
     {
       question: "What types of AI models are available?",
-      answer: "Our library includes a wide range of models, from those that power creative image generation (like Stable Diffusion) to models for various AI experiments. They’re all precompiled and ready to run on everyday computers (Windows, Linux etc.)"
+      answer: "Our library includes a wide range of models, from those that power creative image generation (like Stable Diffusion) to models for various AI experiments. They're all precompiled and ready to run on everyday computers (Windows, Linux etc.)"
     },
     {
       question: "Who can use Minimis?",
-      answer: "Minimis is for everyone! Whether you’re a primary or secondary school teacher, a student keen to explore AI, or even a researcher or hobbyist, our platform is designed to be simple, accessible, and open for all."
+      answer: "Minimis is for everyone! Whether you're a primary or secondary school teacher, a student keen to explore AI, or even a researcher or hobbyist, our platform is designed to be simple, accessible, and open for all."
     },
     {
       question: "Can I contribute my own models or creations?",
-      answer: "Yes! We love community involvement. You can share your creative projects or contribute your own AI models through our open-source contribution hub. It’s a great way to help others and get inspired!"
+      answer: "Yes! We love community involvement. You can share your creative projects or contribute your own AI models through our open-source contribution hub. It's a great way to help others and get inspired!"
     },
     {
-      question: "I’m not very tech-savvy. Is Minimis still for me?",
-      answer: "Definitely! We’ve designed the platform to be as user-friendly as possible. With precompiled models and simple installation guides, you don’t need a background in computer science to get started."
+      question: "I'm not very tech-savvy. Is Minimis still for me?",
+      answer: "Definitely! We've designed the platform to be as user-friendly as possible. With precompiled models and simple installation guides, you don't need a background in computer science to get started."
     },
     {
       question: "What if I run into technical issues or have questions?",
-      answer: "We’re here to help! Check out our Help & FAQs page for guidance, or feel free to reach out through our Contact page. We’re committed to making your experience smooth and enjoyable."
+      answer: "We're here to help! Check out our Help & FAQs page for guidance, or feel free to reach out through our Contact page. We're committed to making your experience smooth and enjoyable."
     },
   ];
 

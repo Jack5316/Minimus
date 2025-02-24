@@ -52,19 +52,32 @@ enum SizeType {
 model Model {
   modelID          Int              @id @default(autoincrement())
   title            String           @db.VarChar(50)
+  slug             String           @unique @db.VarChar(50)
+  repoLink         String?          @db.VarChar(255)
+
+  // New fields
+  tagline          String           @db.VarChar(200)
+  hardwareReqs     String           @db.VarChar(255)
+  instructions     String[]         // Array of steps
+  exampleUsage     String           @db.VarChar(500)
+  ethicalUse       String           @db.VarChar(500)
+  additionalResources String[]      // Array of resources
+  demoMediaUrl     String           @db.VarChar(255)
+  useCases         String[]         // Array of use cases
+
+  // Existing fields
   downloadFilePath String           @db.VarChar(255)
   videoFilePath    String           @db.VarChar(255)
-  modelType       InteractionType
-  modelSize       SizeType
-  modelDifficulty DifficultyType
+  modelType        InteractionType
+  modelSize        SizeType
+  modelDifficulty  DifficultyType
+  summary          String           @db.VarChar(400)
+  imageUrl         String           @db.VarChar(100)
+  fullDescription  String           @db.VarChar(1000)
 
-  summary         String            @db.VarChar(400)
-  url             String            @db.VarChar(100)
-  imageUrl        String            @db.VarChar(100)
-  fullDescription String            @db.VarChar(1000)
-
-  modelComments   ModelComment[]
-  modelCreations  ModelCreation[]
+  // Relations
+  modelComments    ModelComment[]
+  modelCreations   ModelCreation[]
 }
 
 model ModelComment {
@@ -80,7 +93,7 @@ model ModelCreation {
   creationID        Int      @id @default(autoincrement())
   title             String   @db.VarChar(150)
   description       String   @db.VarChar(1000)
-  summary           String   @db.VarChar(400) 
+  summary           String   @db.VarChar(400)
   numberOfUpvote    Int
   numberOfDownvote  Int
   modelID           Int
@@ -89,7 +102,7 @@ model ModelCreation {
   promptsUsed       String   @db.VarChar(255)
   url               String   @db.VarChar(100)
   imageUrl          String   @db.VarChar(100)
-  
+
   model         Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
   user          MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
   modelCreationComments ModelCreationComments[]
@@ -100,7 +113,7 @@ model ModelCreationComments {
   creationCommentContent String   @db.VarChar(750)
   creationID             Int
   userID                 Int
-  
+
   creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
 }

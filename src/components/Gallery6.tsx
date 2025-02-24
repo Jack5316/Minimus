@@ -13,7 +13,7 @@ import {
 import { GalleryCard } from "@/components/GalleryCard";
 
 interface GalleryItem {
-  id: string;
+  id: number;
   title: string;
   summary: string;
   url: string;

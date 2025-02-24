@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 
 interface GalleryCardProps {
-  id: string;
+  id: number;
   title: string;
   summary: string;
   url: string;
