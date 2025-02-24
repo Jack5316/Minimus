@@ -19,8 +19,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-export default async function ModelPage({ params }: { params: { slug: string } }) {
-  const model = await getModelBySlug(params.slug);
+type PageProps = {
+  params: Promise<{ slug: string }> | { slug: string }
+}
+
+export default async function ModelPage({ params }: PageProps) {
+  const { slug } = await params;
+  const model = await getModelBySlug(slug);
 
   if (!model) {
     notFound();
