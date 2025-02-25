@@ -1,0 +1,487 @@
+## **Code Sections**
+### **1. Components**
+#### **FilterableGallery.tsx**
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+interface FilterOption {
+  name: string;
+  values: string[];
+}
+
+interface FilterableGalleryProps {
+  title: string;
+  filters: FilterOption[];
+  children: React.ReactNode; // This will contain the GalleryCards
+}
+
+export function FilterableGallery({ title, filters, children }: FilterableGalleryProps) {
+  return (
+    <section className="py-32">
+      <div className="container">
+        <div className="mb-8 md:mb-10 lg:mb-12">
+          <h2 className="mb-6 w-full text-4xl font-medium md:mb-14 md:text-5xl lg:mb-16 lg:text-6xl">
+            {title}
+          </h2>
+          <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 lg:gap-x-3">
+            {filters.map((filter) => (
+              <div key={filter.name} className="shrink-0 md:w-52 lg:w-56">
+                <Select>
+                  <SelectTrigger>
+                    <SelectValue placeholder={filter.name} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {filter.values.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {value}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:gap-6 2xl:grid-cols-3">
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+#### **GalleryCard.tsx**
+```tsx
+import { ArrowRight } from "lucide-react";
+
+interface GalleryCardProps {
+  id: number;
+  title: string;
+  summary: string;
+  url: string;
+  image: string;
+}
+
+const GalleryCard = ({ id, title, summary, url, image }: GalleryCardProps) => {
+  return (
+    <a
+      href={url}
+      className="group flex flex-col justify-between"
+    >
+      <div>
+        <div className="flex aspect-[3/2] overflow-clip rounded-xl">
+          <div className="flex-1">
+            <div className="relative h-full w-full origin-bottom transition duration-300 group-hover:scale-105">
+              <img
+                src={image}
+                alt={title}
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="mb-2 line-clamp-3 break-words pt-4 text-lg font-medium md:mb-3 md:pt-4 md:text-xl lg:pt-4 lg:text-2xl">
+        {title}
+      </div>
+      <div className="mb-8 line-clamp-2 text-sm text-muted-foreground md:mb-12 md:text-base lg:mb-9">
+        {summary}
+      </div>
+      <div className="flex items-center text-sm">
+        Read more{" "}
+        <ArrowRight className="ml-2 size-5 transition-transform group-hover:translate-x-1" />
+      </div>
+    </a>
+  );
+};
+
+export { GalleryCard };
+```
+
+### **2. Database Schema**
+#### **Prisma Schema**
+```prisma
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleType {
+  student
+  teacher
+  universityPartner
+}
+
+enum DifficultyType {
+  easy
+  medium
+  hard
+}
+
+enum InteractionType {
+  text
+  image
+  audio
+}
+
+model MinimisUser {
+  userID      Int      @id @default(autoincrement())
+  email       String   @unique @db.VarChar(100)
+  userRole    RoleType
+  isBanned    Boolean
+  isModerator Boolean
+
+  modelComments          ModelComment[]
+  modelCreations         ModelCreation[]
+  modelCreationComments  ModelCreationComments[]
+}
+
+enum SizeType {
+  small
+  medium
+  large
+}
+
+model Model {
+  modelID          Int              @id @default(autoincrement())
+  title            String           @db.VarChar(50)
+  slug             String           @unique @db.VarChar(50)
+  repoLink         String?          @db.VarChar(255)
+
+  // New fields
+  tagline          String           @db.VarChar(200)
+  hardwareReqs     String           @db.VarChar(255)
+  instructions     String[]         // Array of steps
+  exampleUsage     String           @db.VarChar(500)
+  ethicalUse       String           @db.VarChar(500)
+  additionalResources String[]      // Array of resources
+  demoMediaUrl     String           @db.VarChar(255)
+  useCases         String[]         // Array of use cases
+
+  // Existing fields
+  downloadFilePath String           @db.VarChar(255)
+  videoFilePath    String           @db.VarChar(255)
+  modelType        InteractionType
+  modelSize        SizeType
+  modelDifficulty  DifficultyType
+  summary          String           @db.VarChar(400)
+  imageUrl         String           @db.VarChar(100)
+  fullDescription  String           @db.VarChar(1000)
+
+  // Relations
+  modelComments    ModelComment[]
+  modelCreations   ModelCreation[]
+}
+
+model ModelComment {
+  commentID      Int      @id @default(autoincrement())
+  commentContent String   @db.VarChar(750)
+  modelID        Int
+  userID         Int
+  model          Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model ModelCreation {
+  creationID        Int      @id @default(autoincrement())
+  title             String   @db.VarChar(150)
+  description       String   @db.VarChar(1000)
+  summary           String   @db.VarChar(400)
+  numberOfUpvote    Int
+  numberOfDownvote  Int
+  modelID           Int
+  userID            Int
+  timePosted        DateTime @default(now())
+  promptsUsed       String   @db.VarChar(255)
+  url               String   @db.VarChar(100)
+  imageUrl          String   @db.VarChar(100)
+
+  model         Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user          MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  modelCreationComments ModelCreationComments[]
+}
+
+model ModelCreationComments {
+  creationCommentID      Int      @id @default(autoincrement())
+  creationCommentContent String   @db.VarChar(750)
+  creationID             Int
+  userID                 Int
+
+  creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
+  user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+```
+
+#### **Seed Data**
+```ts
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+async function main() {
+
+  // Seeding Models
+  const model1 = await prisma.model.upsert({
+    where: {
+        modelID: 1 // StableDiffusion
+    },
+    update: {},
+    create: {
+        title: 'Stable Diffusion',
+        slug: 'stable-diffusion',
+        repoLink: 'https://github.com/leejet/stable-diffusion.cpp',
+        tagline: 'AI Image Generation Made Simple',
+        hardwareReqs: '✅ 4GB RAM | Windows/macOS/Linux',
+        instructions: [
+          'Download the model',
+          'Run the executable',
+          'Input a creative prompt to generate images'
+        ],
+        exampleUsage: "Try: 'A futuristic city at night'",
+        ethicalUse: 'Avoid generating harmful or explicit content.',
+        additionalResources: [
+          'Installation guide',
+          'Prompt tips',
+          'Community discussions'
+        ],
+        demoMediaUrl: '/models/stable-diffusion-demo.gif',
+        useCases: [
+          'Art',
+          'Creative storytelling',
+          'Classroom projects'
+        ],
+        downloadFilePath: '/models/StableDiffusion.exe',
+        videoFilePath: '/models/StableDiffusion.mp4',
+        modelType: 'image',
+        modelSize: 'small',
+        modelDifficulty: 'medium',
+        summary: 'State-of-the-art image generation model for creating stunning visuals from text descriptions.',
+        imageUrl: 'https://blog.marvik.ai/wp-content/uploads/2023/11/an_intro_to_diffusion_models_img_1-2.png',
+        fullDescription: 'A pure C/C++ implementation of Stable Diffusion that generates high-quality images from text prompts.'
+    }
+  });
+
+  const model2 = await prisma.model.upsert({
+    where: {
+        modelID: 2 // NewModel
+    },
+    update: {},
+    create: {
+        title: 'Whisper',
+        slug: 'whisper',
+        repoLink: 'https://github.com/ggerganov/whisper.cpp',
+        tagline: 'Lightweight Speech-to-Text',
+        hardwareReqs: '✅ 4GB RAM | Windows/macOS/Linux',
+        instructions: [
+          'Download the executable',
+          'Run from your terminal',
+          'Provide an audio file or use your mic'
+        ],
+        exampleUsage: "Try: 'What's the weather like today?'",
+        ethicalUse: 'Ensure privacy when transcribing personal conversations.',
+        additionalResources: [
+          'Documentation',
+          'GitHub issues',
+          'Community forum'
+        ],
+        demoMediaUrl: '/models/whisper-demo.gif',
+        useCases: [
+          'Transcribing lectures',
+          'Real-time note taking',
+          'Accessibility'
+        ],
+        downloadFilePath: '/models/Whisper.exe',
+        videoFilePath: '/models/Whisper.mp4',
+        modelType: 'audio', // Enum value should be capitalized
+        modelSize: 'small',    // Use number for modelSize
+        modelDifficulty: 'medium', // Enum value should be capitalized
+        summary: 'A powerful AI that listens to your words and magically transforms them into accurate transcriptions, no matter the language!',
+        imageUrl: 'https://nordicapis.com/5-best-speech-to-text-apis/',
+        fullDescription: "A C/C++ implementation of OpenAI's Whisper model for efficient speech recognition in low-resource environments. Perfect for transcribing lectures, creating real-time notes, and making content more accessible."
+    }
+  });
+
+  const model3 = await prisma.model.upsert({
+    where: {
+      modelID: 3
+    },
+    update: {},
+    create: {
+      title: 'GPT-2',
+      slug: 'gpt-2',
+      repoLink: 'https://github.com/ggerganov/llama.cpp',
+      tagline: 'Efficient Language Model Inference',
+      hardwareReqs: '✅ 8GB RAM recommended | Windows/macOS/Linux',
+      instructions: [
+        'Download and compile the code',
+        'Run with a text prompt',
+        'Interact with the output'
+      ],
+      exampleUsage: "Try: 'Write a short story about a dragon and a princess'",
+      ethicalUse: 'Monitor for biases and use for educational purposes.',
+      additionalResources: [
+        'User guide',
+        'Prompt engineering tips',
+        'Community forum'
+      ],
+      demoMediaUrl: '/models/llama-cpp-demo.gif',
+      useCases: [
+        'Essay writing',
+        'Creative storytelling',
+        'Code generation'
+      ],
+      downloadFilePath: '/models/gpt.exe',
+      videoFilePath: '/models/gpt.mp4',
+      modelType: 'text',
+      modelSize: 'small',
+      modelDifficulty: 'easy',
+      summary: "Natural language processing model capable of generating human-like text across various topics.",
+      imageUrl: 'https://www.cos.net.au/c/wp-content/uploads/2023/05/64063dbcad97bd421b437096_chatgpt.jpg',
+      fullDescription: 'An optimized C/C++ implementation of GPT-2 for local text generation and natural language processing, designed for efficient inference on consumer hardware.'
+    }
+  });
+
+  const user1 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 1 // new user
+    },
+    update: {},
+    create: {
+      email: 'abc@gmail.com',
+      userRole: 'student',
+      isBanned:   false,
+      isModerator: false,
+    }
+  });
+
+  const modelCreation1 = await prisma.modelCreation.upsert({
+    where: {
+        creationID: 1 // new creation
+    },
+    update: {},
+    create: {
+      title: "AI Art Gallery",
+      description: "A collection of community-created artwork using our AI models.",
+      summary: "A collection of community-created artwork using our AI models.",
+      numberOfUpvote: 95,
+      numberOfDownvote: 5,
+      modelID: 1,
+      userID: 1,
+      timePosted: new Date('2025-02-20T19:45:00Z'),
+      promptsUsed: "A futuristic cityscape at night",
+
+      url: "/projects/ai-art",
+      imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
+    }
+  });
+
+
+  const modelCreation2 = await prisma.modelCreation.upsert({
+    where: {
+        creationID: 2 // new creation
+    },
+    update: {},
+    create: {
+      title: "Text Adventure Game",
+      description: "Lord of The Rings inspired game!",
+      summary: "An interactive story generator powered by AI language models.",
+      numberOfUpvote: 1,
+      numberOfDownvote: 0,
+      modelID: 3,
+      userID: 1,
+      timePosted: new Date('2025-02-21T19:45:00Z'),
+      promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
+
+      url: "/projects/text-adventure",
+      imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
+    }
+  });
+
+  const modelCreation3 = await prisma.modelCreation.upsert({
+    where: {
+        creationID: 3 // new creation
+    },
+    update: {},
+    create: {
+      title: "Transformers 3: Dark of The Moon Subtitles",
+      description: "The best movie's subtitles",
+      summary: "Subtitles for the movie Transformers 3: Dark of The Moon",
+      numberOfUpvote: 1000,
+      numberOfDownvote: 0,
+      modelID: 2,
+      userID: 1,
+      timePosted: new Date('2025-02-22T19:45:00Z'),
+      promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
+
+      url: "/projects/transformers-subtitles",
+      imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
+    }
+  });
+
+
+  console.log('Database seeded!');
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
+```
+
+### **3. Reference Implementations**
+#### **Existing Models Page**
+```tsx
+import { GalleryCard } from "@/components/GalleryCard";
+import { FilterableGallery } from "@/components/FilterableGallery";
+import { prisma } from "@/lib/prisma";
+
+const modelFilters = [
+  { name: "Category", values: ["None", "AI", "ML", "NLP"] },
+  { name: "Complexity", values: ["None", "Basic", "Intermediate", "Advanced"] },
+  // Add more relevant filters
+];
+
+export default async function Models() {
+    const models = await prisma.model.findMany({
+        orderBy: {
+            modelID: 'desc'
+        }
+    });
+
+    return (
+        <FilterableGallery title="All Models" filters={modelFilters}>
+            {models.map((model) => (
+                <GalleryCard
+                    key={model.modelID}
+                    id={model.modelID}
+                    title={model.title}
+                    summary={model.summary}
+                    url={`/models/${model.slug}`}
+                    image={model.imageUrl || '/placeholder-model.png'}
+                />
+            ))}
+        </FilterableGallery>
+    );
+}
+```
