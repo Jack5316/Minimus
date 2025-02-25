@@ -75,7 +75,7 @@ export default async function ModelPage({ params }: { params: { slug: string } }
             </div>
 
             <Tabs defaultValue="overview" className="mt-8">
-              <TabsList className="w-full justify-start">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="ethics">Ethics</TabsTrigger>
                 <TabsTrigger value="resources">Resources</TabsTrigger>
