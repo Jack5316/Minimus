@@ -57,7 +57,7 @@ const Footer2 = ({
   ],
   copyright = "© 2025 Copyright. All rights reserved.",
   bottomLinks = [
-    { text: "Terms and Conditions", url: "#" },
+    { text: "Terms and Conditions", url: "/terms" },
     { text: "Privacy Policy", url: "#" },
   ],
 }: Footer2Props) => {
@@ -100,7 +100,7 @@ const Footer2 = ({
             <p>{copyright}</p>
             <ul className="flex gap-4">
               {bottomLinks.map((link, linkIdx) => (
-                <li key={linkIdx} className="underline hover:text-primary">
+                <li key={linkIdx} className="underline hover:text-white transition-colors">
                   <a href={link.url}>{link.text}</a>
                 </li>
               ))}
