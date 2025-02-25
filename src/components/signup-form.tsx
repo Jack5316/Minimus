@@ -100,19 +100,10 @@ export function SignUpForm({
           <div className="relative hidden bg-muted md:block">
             <div className="absolute inset-0 bg-zinc-900/80" />
             <div className="relative flex h-full items-center justify-center p-6">
-              <div className="relative z-10 text-white">
-                <blockquote className="space-y-2">
-                  <p className="text-lg">
-                    &ldquo;Minimis has revolutionized how we teach AI in our classrooms.
-                    The pre-compiled models make it accessible for students of all skill levels.&rdquo;
-                  </p>
-                  <footer className="text-sm">- Dr. Sarah Chen, Computer Science Professor</footer>
-                </blockquote>
-              </div>
               <img
-                src="/placeholder.svg"  // Replace with your image
+                src="/signup.jpeg"
                 alt="AI Education"
-                className="absolute inset-0 h-full w-full object-cover opacity-30"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
           </div>
