@@ -161,9 +161,10 @@ export default async function ModelPage({ params }: { params: { slug: string } }
                           <li key={index}>{instruction}</li>
                         ))}
                       </ol>
-                      <DownloadButton>
+                      <Button size="lg" className="w-full mt-4 flex gap-2">
+                        <Download className="h-4 w-4" />
                         Download for Windows
-                      </DownloadButton>
+                      </Button>
                     </div>
                   </TabsContent>
 
