@@ -31,7 +31,7 @@ export function SignUpForm({
               <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold">Join Minimis</h1>
                 <p className="text-balance text-muted-foreground">
-                  Create your account to start sharing your models and creations
+                  Create your account to start sharing now
                 </p>
               </div>
               <div className="grid gap-2">
