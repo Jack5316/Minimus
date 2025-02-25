@@ -48,7 +48,7 @@ export default function RootLayout({
             ]}
             auth={{
               login: { text: "Login", url: "/login" },
-              signup: { text: "Sign Up", url: "/register" }
+              signup: { text: "Sign Up", url: "/signup" }
             }}
           />
           <main>
