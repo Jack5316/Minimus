@@ -34,9 +34,9 @@ const Footer2 = ({
     {
       title: "Platform",
       links: [
-        { text: "Home", url: "#" },
-        { text: "AI Models", url: "#" },
-        { text: "Creations", url: "#" },
+        { text: "Home", url: "/" },
+        { text: "AI Models", url: "/models" },
+        { text: "Creations", url: "/creations" },
         { text: "Contribute", url: "#" },
       ],
     },
