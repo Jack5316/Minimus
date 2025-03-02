@@ -83,6 +83,8 @@ export function SignUpForm({
                   type="email"
                   placeholder="minimis@example.com"
                   required
+                  value = {email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div className="grid gap-2">
@@ -110,6 +112,8 @@ export function SignUpForm({
                   type="text"
                   placeholder="coolAIexplorer123"
                   required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                 />
                 <p className="text-sm text-muted-foreground">
                   Choose a fun, anonymous username
@@ -117,7 +121,10 @@ export function SignUpForm({
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="accountType">Account Type</Label>
-                <Select>
+                <Select
+                  value={role}
+                  onValueChange={(val) => setRole(val)}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Select your role" />
                   </SelectTrigger>
