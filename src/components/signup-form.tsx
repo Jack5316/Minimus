@@ -1,3 +1,7 @@
+"use client";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -22,11 +26,49 @@ export function SignUpForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const router = useRouter();
+
+  // Local state for form fields
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("student"); // "student", "teacher", or "universityPartner"
+  const [username, setUsername] = useState("");
+
+  // Handle form submission
+  async function handleSignUp(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    try {
+      // Call your /api/signup endpoint
+      const response = await fetch("/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          userRole: role, // Must match the Prisma enum: "student" | "teacher" | "universityPartner"
+        }),
+      });
+
+      if (!response.ok) {
+        console.error("Signup failed");
+        return;
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        // Signup successful; redirect to login or show success message
+        router.push("/login");
+      } else {
+        console.error(data.error || "Unknown signup error");
+      }
+    } catch (error) {
+      console.error("Signup error:", error);
+    }
+  }
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden">
         <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8">
+          <form onSubmit={handleSignUp} className="p-6 md:p-8">
             <div className="flex flex-col gap-6">
               <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold">Join Minimis</h1>
@@ -41,6 +83,8 @@ export function SignUpForm({
                   type="email"
                   placeholder="minimis@example.com"
                   required
+                  value = {email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div className="grid gap-2">
@@ -68,6 +112,8 @@ export function SignUpForm({
                   type="text"
                   placeholder="coolAIexplorer123"
                   required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                 />
                 <p className="text-sm text-muted-foreground">
                   Choose a fun, anonymous username
@@ -75,7 +121,10 @@ export function SignUpForm({
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="accountType">Account Type</Label>
-                <Select>
+                <Select
+                  value={role}
+                  onValueChange={(val) => setRole(val)}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Select your role" />
                   </SelectTrigger>
