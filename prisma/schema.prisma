@@ -38,9 +38,9 @@ model MinimisUser {
   isBanned    Boolean
   isModerator Boolean
 
-  modelComments          ModelComment[]
-  modelCreations         ModelCreation[]
-  modelCreationComments  ModelCreationComments[]
+  modelComments         ModelComment[]
+  modelCreations        ModelCreation[]
+  modelCreationComments ModelCreationComments[]
 }
 
 enum SizeType {
@@ -50,70 +50,78 @@ enum SizeType {
 }
 
 model Model {
-  modelID          Int              @id @default(autoincrement())
-  title            String           @db.VarChar(50)
-  slug             String           @unique @db.VarChar(50)
-  repoLink         String?          @db.VarChar(255)
+  modelID  Int     @id @default(autoincrement())
+  title    String  @db.VarChar(50)
+  slug     String  @unique @db.VarChar(50)
+  repoLink String? @db.VarChar(255)
 
   // New fields
-  tagline          String           @db.VarChar(200)
-  hardwareReqs     String           @db.VarChar(255)
-  instructions     String[]         // Array of steps
-  exampleUsage     String           @db.VarChar(500)
-  ethicalUse       String           @db.VarChar(500)
-  additionalResources String[]      // Array of resources
-  demoMediaUrl     String           @db.VarChar(255)
-  useCases         String[]         // Array of use cases
+  tagline             String   @db.VarChar(200)
+  hardwareReqs        String   @db.VarChar(255)
+  instructions        String[] // Array of steps
+  exampleUsage        String   @db.VarChar(500)
+  ethicalUse          String   @db.VarChar(500)
+  additionalResources String[] // Array of resources
+  demoMediaUrl        String   @db.VarChar(255)
+  useCases            String[] // Array of use cases
 
   // Existing fields
-  downloadFilePath String           @db.VarChar(255)
-  videoFilePath    String           @db.VarChar(255)
+  downloadFilePath String          @db.VarChar(255)
+  videoFilePath    String          @db.VarChar(255)
   modelType        InteractionType
   modelSize        SizeType
   modelDifficulty  DifficultyType
-  summary          String           @db.VarChar(400)
-  imageUrl         String           @db.VarChar(100)
-  fullDescription  String           @db.VarChar(1000)
+  summary          String          @db.VarChar(400)
+  imageUrl         String          @db.VarChar(100)
+  fullDescription  String          @db.VarChar(1000)
 
   // Relations
-  modelComments    ModelComment[]
-  modelCreations   ModelCreation[]
+  modelComments  ModelComment[]
+  modelCreations ModelCreation[]
 }
 
 model ModelComment {
-  commentID      Int      @id @default(autoincrement())
-  commentContent String   @db.VarChar(750)
+  commentID      Int         @id @default(autoincrement())
+  commentContent String      @db.VarChar(750)
   modelID        Int
   userID         Int
-  model          Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  model          Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
   user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
 }
 
 model ModelCreation {
-  creationID        Int      @id @default(autoincrement())
-  title             String   @db.VarChar(150)
-  description       String   @db.VarChar(1000)
-  summary           String   @db.VarChar(400)
-  numberOfUpvote    Int
-  numberOfDownvote  Int
-  modelID           Int
-  userID            Int
-  timePosted        DateTime @default(now())
-  promptsUsed       String   @db.VarChar(255)
-  url               String   @db.VarChar(100)
-  imageUrl          String   @db.VarChar(100)
+  creationID       Int      @id @default(autoincrement())
+  title            String   @db.VarChar(150)
+  description      String   @db.VarChar(1000)
+  summary          String   @db.VarChar(400)
+  numberOfUpvote   Int
+  numberOfDownvote Int
+  modelID          Int
+  userID           Int
+  timePosted       DateTime @default(now())
+  promptsUsed      String   @db.VarChar(255)
+  url              String   @db.VarChar(100)
+  imageUrl         String   @db.VarChar(100)
 
-  model         Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
-  user          MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  model                 Model                   @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user                  MinimisUser             @relation(fields: [userID], references: [userID], onDelete: Cascade)
   modelCreationComments ModelCreationComments[]
 }
 
 model ModelCreationComments {
-  creationCommentID      Int      @id @default(autoincrement())
-  creationCommentContent String   @db.VarChar(750)
+  creationCommentID      Int    @id @default(autoincrement())
+  creationCommentContent String @db.VarChar(750)
   creationID             Int
   userID                 Int
 
   creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model MagicLink {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  email     String
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
 }
