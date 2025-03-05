@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Book, Menu, Sunset, Trees, Zap, User, LogOut } from "lucide-react";
 
 import {
@@ -156,6 +157,7 @@ const Navbar1 = ({
   },
   currentUser
 }: Navbar1Props) => {
+  const router = useRouter();
   const [user, setUser] = useState<User>(null);
   const [loading, setLoading] = useState(true);
 
@@ -204,7 +206,7 @@ const Navbar1 = ({
     if (user) {
       return (
         <div className="flex gap-2 flex-shrink-0 w-[200px] justify-end">
-          <Button variant="ghost" size="sm" className="gap-2">
+          <Button variant="ghost" size="sm" className="gap-2" onClick={() => router.push("/profile")}>
             <User className="h-4 w-4" />
             {user.email}
           </Button>
@@ -293,7 +295,7 @@ const Navbar1 = ({
                   <div className="flex flex-col gap-3">
                     {user ? (
                       <>
-                        <Button variant="ghost" className="gap-2">
+                        <Button variant="ghost" className="gap-2" onClick={() => router.push("/profile")}>
                           <User className="h-4 w-4" />
                           {user.email}
                         </Button>
