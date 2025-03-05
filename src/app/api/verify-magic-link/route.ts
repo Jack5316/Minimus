@@ -46,8 +46,8 @@ export async function GET(request: Request) {
       { expiresIn: "7d" }
     );
 
-    // Set the cookie and redirect to dashboard
-    const response = NextResponse.redirect(new URL("/dashboard", request.url));
+    // Set the cookie and redirect to profile
+    const response = NextResponse.redirect(new URL("/profile", request.url));
     response.cookies.set("session", sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
