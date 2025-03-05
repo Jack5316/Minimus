@@ -1,4 +1,7 @@
-import { Book, Menu, Sunset, Trees, Zap } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { Book, Menu, Sunset, Trees, Zap, User, LogOut } from "lucide-react";
 
 import {
   Accordion,
@@ -31,6 +34,12 @@ interface MenuItem {
   items?: MenuItem[];
 }
 
+// Add a type for the user
+type User = {
+  email: string;
+  userRole: string;
+} | null;
+
 interface Navbar1Props {
   logo?: {
     url: string;
@@ -53,6 +62,7 @@ interface Navbar1Props {
       url: string;
     };
   };
+  currentUser?: User;
 }
 
 const Navbar1 = ({
@@ -141,10 +151,82 @@ const Navbar1 = ({
     { name: "Sitemap", url: "#" },
   ],
   auth = {
-    login: { text: "Log in", url: "#" },
-    signup: { text: "Sign up", url: "#" },
+    login: { text: "Log in", url: "/auth/login" },
+    signup: { text: "Sign up", url: "/auth/signup" }
   },
+  currentUser
 }: Navbar1Props) => {
+  const [user, setUser] = useState<User>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        console.log("Checking auth...");
+        const response = await fetch("/api/user");
+        const data = await response.json();
+        console.log("Auth response:", data);
+        if (response.ok) {
+          setUser(data.user);
+          console.log("User set to:", data.user);
+        }
+      } catch (error) {
+        console.error("Auth check failed:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      const response = await fetch("/api/logout", {
+        method: "POST",
+      });
+
+      if (response.ok) {
+        setUser(null);
+        window.location.href = "/";
+      }
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
+  // Update the auth buttons section in your desktop nav
+  const renderAuthButtons = () => {
+    if (loading) {
+      return <div className="w-[200px] h-8 animate-pulse bg-muted rounded" />;
+    }
+
+    if (user) {
+      return (
+        <div className="flex gap-2 flex-shrink-0 w-[200px] justify-end">
+          <Button variant="ghost" size="sm" className="gap-2">
+            <User className="h-4 w-4" />
+            {user.email}
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleLogout}>
+            <LogOut className="h-4 w-4" />
+          </Button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex gap-2 flex-shrink-0 w-[200px] justify-end">
+        <Button asChild variant="outline" size="sm">
+          <a href={auth.login.url}>{auth.login.text}</a>
+        </Button>
+        <Button asChild size="sm">
+          <a href={auth.signup.url}>{auth.signup.text}</a>
+        </Button>
+      </div>
+    );
+  };
+
   return (
     <section className="py-4">
       <div className="container">
@@ -162,14 +244,7 @@ const Navbar1 = ({
               </NavigationMenuList>
             </NavigationMenu>
           </div>
-          <div className="flex gap-2 flex-shrink-0 w-[200px] justify-end">
-            <Button asChild variant="outline" size="sm">
-              <a href={auth.login.url}>{auth.login.text}</a>
-            </Button>
-            <Button asChild size="sm">
-              <a href={auth.signup.url}>{auth.signup.text}</a>
-            </Button>
-          </div>
+          {renderAuthButtons()}
         </nav>
         <div className="block lg:hidden">
           <div className="flex items-center justify-between">
@@ -216,17 +291,35 @@ const Navbar1 = ({
                     </div>
                   </div>
                   <div className="flex flex-col gap-3">
-                    <Button asChild variant="outline">
-                      <a href={auth.login.url}>{auth.login.text}</a>
-                    </Button>
-                    <Button asChild>
-                      <a href={auth.signup.url}>{auth.signup.text}</a>
-                    </Button>
+                    {user ? (
+                      <>
+                        <Button variant="ghost" className="gap-2">
+                          <User className="h-4 w-4" />
+                          {user.email}
+                        </Button>
+                        <Button variant="outline" onClick={handleLogout}>
+                          <LogOut className="h-4 w-4" />
+                          Log out
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button asChild variant="outline">
+                          <a href={auth.login.url}>{auth.login.text}</a>
+                        </Button>
+                        <Button asChild>
+                          <a href={auth.signup.url}>{auth.signup.text}</a>
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </SheetContent>
             </Sheet>
           </div>
+        </div>
+        <div className="fixed top-0 right-0 bg-black text-white p-2 text-xs">
+          {loading ? "Loading..." : user ? `Logged in as ${user.email}` : "Not logged in"}
         </div>
       </div>
     </section>
@@ -316,4 +409,4 @@ const renderMobileMenuItem = (item: MenuItem) => {
   );
 };
 
-export { Navbar1 };
+export default Navbar1;
