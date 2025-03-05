@@ -40,8 +40,9 @@ export function LoginForm({
       const data = await response.json();
       if (data.success) {
         // Show success or redirect
-        alert("Check your email for the magic link!");
-        router.push("/");
+        // alert("Check your email for the magic link!");
+        // Pass email as a URL parameter
+        router.push(`/check-email?email=${encodeURIComponent(email)}`);
       } else {
         console.error(data.error || "Unknown error");
       }
