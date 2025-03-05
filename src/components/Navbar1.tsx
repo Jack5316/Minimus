@@ -318,9 +318,6 @@ const Navbar1 = ({
             </Sheet>
           </div>
         </div>
-        <div className="fixed top-0 right-0 bg-black text-white p-2 text-xs">
-          {loading ? "Loading..." : user ? `Logged in as ${user.email}` : "Not logged in"}
-        </div>
       </div>
     </section>
   );
