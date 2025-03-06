@@ -109,7 +109,7 @@ const Hero3 = ({
                 ))}
               </div>
               <p className="text-muted-foreground text-left font-medium">
-                from {reviews.count}+ reviews
+                from {reviews.count}+ members
               </p>
             </div>
           </div>

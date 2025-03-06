@@ -98,12 +98,12 @@ export default async function Home() {
         description="Download precompiled, open-sourced, and ready-to-run AI models or get inspired by our community's creative projects – all for free!"
         buttons={{
           primary: {
-            text: "Discover Our Models",
+            text: "Explore Our Models",
             url: "/models"
           },
           secondary: {
-            text: "View Community Creations",
-            url: "/creations"
+            text: "Learn More About Minimis",
+            url: "/about"
           }
         }}
         image={{
