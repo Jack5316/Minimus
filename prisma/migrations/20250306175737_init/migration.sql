@@ -14,6 +14,7 @@ CREATE TYPE "SizeType" AS ENUM ('small', 'medium', 'large');
 CREATE TABLE "MinimisUser" (
     "userID" SERIAL NOT NULL,
     "email" VARCHAR(100) NOT NULL,
+    "username" VARCHAR(50) NOT NULL,
     "userRole" "RoleType" NOT NULL,
     "isBanned" BOOLEAN NOT NULL,
     "isModerator" BOOLEAN NOT NULL,
@@ -25,13 +26,22 @@ CREATE TABLE "MinimisUser" (
 CREATE TABLE "Model" (
     "modelID" SERIAL NOT NULL,
     "title" VARCHAR(50) NOT NULL,
+    "slug" VARCHAR(50) NOT NULL,
+    "repoLink" VARCHAR(255),
+    "tagline" VARCHAR(200) NOT NULL,
+    "hardwareReqs" VARCHAR(255) NOT NULL,
+    "instructions" TEXT[],
+    "exampleUsage" VARCHAR(500) NOT NULL,
+    "ethicalUse" VARCHAR(500) NOT NULL,
+    "additionalResources" TEXT[],
+    "demoMediaUrl" VARCHAR(255) NOT NULL,
+    "useCases" TEXT[],
     "downloadFilePath" VARCHAR(255) NOT NULL,
     "videoFilePath" VARCHAR(255) NOT NULL,
     "modelType" "InteractionType" NOT NULL,
     "modelSize" "SizeType" NOT NULL,
     "modelDifficulty" "DifficultyType" NOT NULL,
     "summary" VARCHAR(400) NOT NULL,
-    "url" VARCHAR(100) NOT NULL,
     "imageUrl" VARCHAR(100) NOT NULL,
     "fullDescription" VARCHAR(1000) NOT NULL,
 
@@ -76,8 +86,28 @@ CREATE TABLE "ModelCreationComments" (
     CONSTRAINT "ModelCreationComments_pkey" PRIMARY KEY ("creationCommentID")
 );
 
+-- CreateTable
+CREATE TABLE "MagicLink" (
+    "id" SERIAL NOT NULL,
+    "token" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "used" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "MagicLink_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "MinimisUser_email_key" ON "MinimisUser"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "MinimisUser_username_key" ON "MinimisUser"("username");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Model_slug_key" ON "Model"("slug");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "MagicLink_token_key" ON "MagicLink"("token");
 
 -- AddForeignKey
 ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;

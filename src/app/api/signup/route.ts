@@ -6,13 +6,13 @@ import { RoleType } from "@prisma/client"; // So you can reference the enum if n
 interface SignupBody {
   email: string;
   userRole: RoleType; // "student" | "teacher" | "universityPartner"
-  // Add "username" if you store it, or other fields as needed
+  username: string;
 }
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as SignupBody;
-    const { email, userRole } = body;
+    const { email, userRole, username } = body;
 
     // Check if user already exists
     const existingUser = await prisma.minimisUser.findUnique({ where: { email } });
@@ -28,6 +28,7 @@ export async function POST(request: Request) {
       data: {
         email,
         userRole,
+        username,
         isBanned: false,
         isModerator: false,
       },

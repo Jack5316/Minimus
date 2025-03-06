@@ -41,7 +41,11 @@ export async function GET(request: Request) {
 
     // Create a JWT with user info (ID + role)
     const sessionToken = jwt.sign(
-      { userID: user.userID.toString(), role: user.userRole },
+      { userID: user.userID.toString(), 
+        role: user.userRole,
+        username: user.username,
+        isBanned: user.isBanned,
+        isModerator: user.isModerator},
       process.env.JWT_SECRET! || "dev_secret",
       { expiresIn: "7d" }
     );

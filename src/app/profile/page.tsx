@@ -65,8 +65,8 @@ export default function ProfilePage() {
         <CardContent>
           <div className="space-y-4">
             <div>
-              <h3 className="text-sm font-medium text-muted-foreground">Email</h3>
-              <p className="mt-1">{user.email}</p>
+              <h3 className="text-sm font-medium text-muted-foreground">Username</h3>
+              <p className="mt-1">{user.username}</p>
             </div>
             <div>
               <h3 className="text-sm font-medium text-muted-foreground">Role</h3>

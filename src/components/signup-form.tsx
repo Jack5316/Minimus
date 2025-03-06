@@ -60,6 +60,7 @@ export function SignUpForm({
         body: JSON.stringify({
           email,
           userRole: role, // Must match the Prisma enum: "student" | "teacher" | "universityPartner"
+          username,
         }),
       });
 

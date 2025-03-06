@@ -13,21 +13,22 @@ export async function GET() {
     }
 
     // Verify the JWT token
-    const decoded = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
-      userID: string;
-      role: string;
+    const user = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
+      username: string;
+      userRole: string;
+      isBanned: boolean;
+      isModerator: boolean;
     };
 
-    // Get user from database
-    const user = await prisma.minimisUser.findUnique({
-      where: { userID: parseInt(decoded.userID) },
-      select: {
-        email: true,
-        userRole: true,
-      },
-    });
+    //console.log("Bobby found:", user);
 
-    return NextResponse.json({ user });
+    return NextResponse.json({user: {
+      username: user.username,
+      userRole: user.userRole,
+      isBanned: user.isBanned,
+      isModerator: user.isModerator,
+    }});
+
   } catch (error) {
     console.error("User fetch error:", error);
     return NextResponse.json({ user: null });
