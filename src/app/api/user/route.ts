@@ -15,15 +15,16 @@ export async function GET() {
     // Verify the JWT token
     const decoded = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
       userID: string;
-      role: string;
     };
 
     // Get user from database
     const user = await prisma.minimisUser.findUnique({
       where: { userID: parseInt(decoded.userID) },
       select: {
-        email: true,
+        username: true,
         userRole: true,
+        isModerator: true,
+        isBanned: true,
       },
     });
 
