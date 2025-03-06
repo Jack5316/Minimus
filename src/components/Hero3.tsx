@@ -76,7 +76,7 @@ const Hero3 = ({
   },
 }: Hero3Props) => {
   return (
-    <section>
+    <section className="py-32">
       <div className="container grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
         <div className="mx-auto flex flex-col items-center text-center md:ml-auto lg:max-w-3xl lg:items-start lg:text-left">
           {badge && (
