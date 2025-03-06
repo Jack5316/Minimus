@@ -20,36 +20,39 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
-      // Call your /api/send-magic-link endpoint
       const response = await fetch("/api/send-magic-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        console.error("Magic link request failed");
+        if (response.status === 404) {
+          router.push(`/signup?email=${encodeURIComponent(email)}`);
+          return;
+        }
+        // For other errors, we could show a toast notification instead
+        console.error("Failed to send magic link:", data.error);
         return;
       }
 
-      const data = await response.json();
-      if (data.success) {
-        // Show success or redirect
-        // alert("Check your email for the magic link!");
-        // Pass email as a URL parameter
-        router.push(`/check-email?email=${encodeURIComponent(email)}`);
-      } else {
-        console.error(data.error || "Unknown error");
-      }
+      router.push("/auth/check-email");
     } catch (error) {
-      console.error("Login error:", error);
+      console.error("An unexpected error occurred:", error);
+    } finally {
+      setLoading(false);
     }
-  }
+  };
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -73,13 +76,13 @@ export function LoginForm({
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
-              <Button type="submit" className="w-full">
-                Send Magic Link
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Sending..." : "Send Magic Link"}
               </Button>
             </div>
             <div className="mt-4 text-center text-sm">
               Don&apos;t have an account?{" "}
-              <a href="/signup" className="underline underline-offset-4">
+              <a href="/auth/signup" className="underline underline-offset-4">
                 Sign up
               </a>
             </div>
