@@ -80,6 +80,17 @@ export function SignUpForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
+
+      {showWelcomeMessage && (
+        <Alert>
+          <Sparkles className="h-4 w-4" />
+          <AlertTitle>Welcome to Minimis!</AlertTitle>
+          <AlertDescription>
+            We noticed you don't have an account yet. Let's create one for you!
+          </AlertDescription>
+        </Alert>
+
+      )}
       <Card className="overflow-hidden">
         <CardContent className="grid p-0 md:grid-cols-2">
           <form onSubmit={handleSignUp} className="p-6 md:p-8">
@@ -90,15 +101,7 @@ export function SignUpForm({
                   Create your account to start sharing now
                 </p>
               </div>
-              {showWelcomeMessage && (
-                <Alert>
-                  <Sparkles className="h-4 w-4" />
-                  <AlertTitle>Welcome to Minimis!</AlertTitle>
-                  <AlertDescription>
-                    We noticed you don't have an account yet. Let's create one for you!
-                  </AlertDescription>
-                </Alert>
-              )}
+
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
