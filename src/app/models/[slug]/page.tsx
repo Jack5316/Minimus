@@ -29,21 +29,24 @@ import DownloadButton from '@/components/ui/download-button';
 import { Metadata } from 'next';
 
 
-export const generateMetadata = async ({ params }: { params: { slug: string } }): Metadata => {
+export const generateMetadata = async ({ params }: { params: { slug: string } }): Promise<Metadata> => {
+  const { slug } = await params;
+  const model = await getModelBySlug(slug);
 
-  const model = await getModelBySlug(params.slug);
   if (!model) {
     notFound();
   }
 
   return {
-    title: `AI Model: ${model?.title}`
-  }
-}
+    title: model.title,
+    description: model.summary,
+  };
+};
 
 export default async function ModelPage({ params }: { params: { slug: string } }) {
-  
-  const model = await getModelBySlug(params.slug);
+  const { slug } = await params;
+  const model = await getModelBySlug(slug);
+
   if (!model) {
     notFound();
   }

@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Space_Mono, Silkscreen } from "next/font/google";
 import "./globals.css";
-import { Navbar1 } from "@/components/Navbar1";
+import Navbar1 from "@/components/Navbar1";
 import { Footer2 } from "@/components/Footer2";
 
 const spaceMono = Space_Mono({
