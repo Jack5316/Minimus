@@ -16,11 +16,8 @@ const silkscreen = Silkscreen({
   variable: '--font-silkscreen',
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Minimis: AI Learining Platform",
-    template: "%s | Minimis",
-  },
+export const metadata = {
+  title: "Minimis - AI For Everyone",
   description: "Explore AI models and learn how they work!",
 };
 
