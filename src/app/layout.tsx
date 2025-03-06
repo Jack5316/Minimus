@@ -19,9 +19,6 @@ const silkscreen = Silkscreen({
 export const metadata = {
   title: "Minimis - AI Learning Platform",
   description: "Explore AI models and learn how they work!",
-  icons: {
-    icon: "🤖"
-  }
 };
 
 export default function RootLayout({
