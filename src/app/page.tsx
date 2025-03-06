@@ -1,4 +1,5 @@
 import { Hero1 } from "@/components/Hero1";
+import { Hero3 } from "@/components/Hero3";
 import { Gallery6 } from "@/components/Gallery6";
 import { Logos7 } from "@/components/Logos7";
 
@@ -71,7 +72,6 @@ export default async function Home() {
 
   return (
     <>
-
       <Hero1
         badge="⚡ Stable Diffusion Now Supported!"
         heading="AI for Everyone"
@@ -87,12 +87,56 @@ export default async function Home() {
           }
         }}
         image={{
-          src: "/hero-image.jpeg", // Make sure to add an image to your public folder
+          src: "/hero-image.jpeg",
           alt: "Minimis AI Platform Interface"
         }}
       />
 
-      {/* Project Partners Logos section */}
+      <Hero3
+        badge="⚡ Stable Diffusion Now Supported!"
+        heading="AI for Everyone"
+        description="Download precompiled, open-sourced, and ready-to-run AI models or get inspired by our community's creative projects – all for free!"
+        buttons={{
+          primary: {
+            text: "Discover Our Models",
+            url: "/models"
+          },
+          secondary: {
+            text: "View Community Creations",
+            url: "/creations"
+          }
+        }}
+        image={{
+          src: "/hero-image.jpeg",
+          alt: "Minimis AI Platform Interface"
+        }}
+        reviews={{
+          count: 50,
+          avatars: [
+            {
+              src: "https://www.shadcnblocks.com/images/block/avatar-1.webp",
+              alt: "Community Member 1",
+            },
+            {
+              src: "https://www.shadcnblocks.com/images/block/avatar-2.webp",
+              alt: "Community Member 2",
+            },
+            {
+              src: "https://www.shadcnblocks.com/images/block/avatar-3.webp",
+              alt: "Community Member 3",
+            },
+            {
+              src: "https://www.shadcnblocks.com/images/block/avatar-4.webp",
+              alt: "Community Member 4",
+            },
+            {
+              src: "https://www.shadcnblocks.com/images/block/avatar-5.webp",
+              alt: "Community Member 5",
+            },
+          ],
+        }}
+      />
+
       <Logos7 />
 
       <Gallery6
