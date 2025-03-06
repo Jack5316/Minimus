@@ -68,8 +68,8 @@ export function SignUpForm({
 
       const data = await response.json();
       if (data.success) {
-        // Signup successful; redirect to login or show success message
-        router.push("/login");
+        // Signup successful; redirect to login with email parameter
+        router.push(`/login?email=${encodeURIComponent(email)}&new=true`);
       } else {
         console.error(data.error || "Unknown signup error");
       }

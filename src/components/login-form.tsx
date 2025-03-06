@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,14 +13,31 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Sparkles } from "lucide-react"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showWelcomeMessage, setShowWelcomeMessage] = useState(false);
+
+  // Check for email parameter in URL
+  useEffect(() => {
+    const emailParam = searchParams.get("email");
+    const isNewUser = searchParams.get("new") === "true";
+
+    if (emailParam) {
+      setEmail(emailParam);
+      if (isNewUser) {
+        setShowWelcomeMessage(true);
+      }
+    }
+  }, [searchParams]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,6 +72,15 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
+      {showWelcomeMessage && (
+        <Alert>
+          <Sparkles className="h-4 w-4" />
+          <AlertTitle>Welcome to Minimis!</AlertTitle>
+          <AlertDescription>
+            Your account has been successfully created! Please log in to continue.
+          </AlertDescription>
+        </Alert>
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">🤖 Login to Minimis</CardTitle>
