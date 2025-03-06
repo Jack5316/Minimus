@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/tooltip"
 import { InfoCircledIcon } from "@radix-ui/react-icons"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Sparkles } from "lucide-react"
+import { Sparkles, AlertCircle } from "lucide-react"
 
 export function SignUpForm({
   className,
@@ -31,6 +31,7 @@ export function SignUpForm({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showWelcomeMessage, setShowWelcomeMessage] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Local state for form fields
   const [email, setEmail] = useState("");
@@ -49,6 +50,7 @@ export function SignUpForm({
   // Handle form submission
   async function handleSignUp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError(null);
 
     try {
       // Call your /api/signup endpoint
@@ -61,26 +63,30 @@ export function SignUpForm({
         }),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        console.error("Signup failed");
+        if (response.status === 409) {
+          setError("An account with this email already exists. Please log in instead.");
+          return;
+        }
+        setError(data.error || "Failed to create account. Please try again.");
         return;
       }
 
-      const data = await response.json();
       if (data.success) {
         // Signup successful; redirect to login with email parameter
         router.push(`/login?email=${encodeURIComponent(email)}&new=true`);
       } else {
-        console.error(data.error || "Unknown signup error");
+        setError(data.error || "Unknown signup error");
       }
     } catch (error) {
-      console.error("Signup error:", error);
+      setError("An unexpected error occurred. Please try again.");
     }
   }
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-
       {showWelcomeMessage && (
         <Alert>
           <Sparkles className="h-4 w-4" />
@@ -89,7 +95,13 @@ export function SignUpForm({
             We noticed you don't have an account yet. Let's create one for you!
           </AlertDescription>
         </Alert>
-
+      )}
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
       <Card className="overflow-hidden">
         <CardContent className="grid p-0 md:grid-cols-2">
