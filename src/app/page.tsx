@@ -1,5 +1,6 @@
 import { Hero1 } from "@/components/Hero1";
 import { Gallery6 } from "@/components/Gallery6";
+import { Logos7 } from "@/components/Logos7";
 
 import { getAllModels } from "@/lib/services/modelServices";
 import { getAllModelCreations } from "@/lib/services/modelCreations";
@@ -90,6 +91,8 @@ export default async function Home() {
           alt: "Minimis AI Platform Interface"
         }}
       />
+
+      <Logos7 />
 
       {/* Sponsor Logos Section */}
     <section className="py-12">
