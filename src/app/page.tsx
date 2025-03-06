@@ -2,6 +2,7 @@ import { Hero3 } from "@/components/Hero3";
 import { Gallery6 } from "@/components/Gallery6";
 import { Logos7 } from "@/components/Logos7";
 import { Faq3 } from "@/components/Faq3";
+import { Cta17 } from "@/components/Cta17";
 import { generalFaqs } from "@/lib/data/faqs";
 
 import { getAllModels } from "@/lib/services/modelServices";
@@ -104,6 +105,8 @@ export default async function Home() {
       />
 
       <Faq3 {...generalFaqs} />
+
+      <Cta17 />
     </>
   );
 }
