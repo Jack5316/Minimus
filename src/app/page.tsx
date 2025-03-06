@@ -1,4 +1,3 @@
-import { Hero1 } from "@/components/Hero1";
 import { Hero3 } from "@/components/Hero3";
 import { Gallery6 } from "@/components/Gallery6";
 import { Logos7 } from "@/components/Logos7";
@@ -72,26 +71,6 @@ export default async function Home() {
 
   return (
     <>
-      <Hero1
-        badge="⚡ Stable Diffusion Now Supported!"
-        heading="AI for Everyone"
-        description="Download precompiled, open-sourced, and ready-to-run AI models or get inspired by our community's creative projects – all for free!"
-        buttons={{
-          primary: {
-            text: "Discover Our Models",
-            url: "/models"
-          },
-          secondary: {
-            text: "View Community Creations",
-            url: "/creations"
-          }
-        }}
-        image={{
-          src: "/hero-image.jpeg",
-          alt: "Minimis AI Platform Interface"
-        }}
-      />
-
       <Hero3
         badge="⚡ Stable Diffusion Now Supported!"
         heading="AI for Everyone"
