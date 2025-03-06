@@ -37,7 +37,7 @@ interface MenuItem {
 
 // Add a type for the user
 type User = {
-  email: string;
+  username: string;
   userRole: string;
 } | null;
 
@@ -208,7 +208,7 @@ const Navbar1 = ({
         <div className="flex gap-2 flex-shrink-0 w-[200px] justify-end">
           <Button variant="ghost" size="sm" className="gap-2" onClick={() => router.push("/profile")}>
             <User className="h-4 w-4" />
-            {user.email}
+            {user.username}
           </Button>
           <Button variant="outline" size="sm" onClick={handleLogout}>
             <LogOut className="h-4 w-4" />
@@ -297,7 +297,7 @@ const Navbar1 = ({
                       <>
                         <Button variant="ghost" className="gap-2" onClick={() => router.push("/profile")}>
                           <User className="h-4 w-4" />
-                          {user.email}
+                          {user.username}
                         </Button>
                         <Button variant="outline" onClick={handleLogout}>
                           <LogOut className="h-4 w-4" />
