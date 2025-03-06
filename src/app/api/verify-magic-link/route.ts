@@ -48,7 +48,8 @@ export async function GET(request: Request) {
 
     // Set the cookie and redirect to profile
     const response = NextResponse.redirect(new URL("/profile", request.url));
-    response.cookies.set("session", sessionToken, {
+    const cookieStore = await cookies();
+    cookieStore.set("session", sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       path: "/",

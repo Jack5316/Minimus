@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Book, Menu, Sunset, Trees, Zap, User, LogOut } from "lucide-react";
 

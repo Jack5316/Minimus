@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
-    const sessionToken = cookies().get("session")?.value;
+    const cookieStore = await cookies();
+    const sessionToken = cookieStore.get("session")?.value;
 
     if (!sessionToken) {
       return NextResponse.json({ user: null });

@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 
 export async function POST() {
   // Clear the session cookie
-  cookies().delete("session");
+  const cookieStore = await cookies();
+  cookieStore.delete("session");
 
   return NextResponse.json({ success: true });
 }
