@@ -92,26 +92,8 @@ export default async function Home() {
         }}
       />
 
+      {/* Project Partners Logos section */}
       <Logos7 />
-
-      {/* Sponsor Logos Section */}
-    <section className="py-12">
-      <h2 className="text-center text-2xl font-bold mb-8">In Collaboration With</h2>
-      <div className="flex flex-wrap justify-center gap-12">
-        {[
-          { src: "/IBM_logo.svg.png", alt: "Sponsor 1" },
-          { src: "/Intel_logo_2023.svg.png", alt: "Sponsor 2" },
-          { src: "/University_College_London_logo.svg.png", alt: "Sponsor 3" },
-        ].map((sponsor, index) => (
-          <img
-            key={index}
-            src={sponsor.src}
-            alt={sponsor.alt}
-            className="h-16 w-36 object-contain"
-          />
-        ))}
-      </div>
-    </section>
 
       <Gallery6
         heading="Featured AI Models"

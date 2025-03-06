@@ -55,7 +55,7 @@ const Logos7 = () => {
             In Collaboration With
             <br />
             <span className="text-muted-foreground">
-              Our Industry Partners and Academic Institution
+              Our Industry Partners
             </span>
           </h2>
         </div>
