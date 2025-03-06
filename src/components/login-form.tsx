@@ -62,7 +62,7 @@ export function LoginForm({
         return;
       }
 
-      router.push("/auth/check-email");
+      router.push("/check-email");
     } catch (error) {
       console.error("An unexpected error occurred:", error);
     } finally {
