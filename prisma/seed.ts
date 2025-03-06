@@ -80,7 +80,7 @@ async function main() {
         modelSize: 'small',    // Use number for modelSize
         modelDifficulty: 'medium', // Enum value should be capitalized
         summary: 'A powerful AI that listens to your words and magically transforms them into accurate transcriptions, no matter the language!',
-        imageUrl: 'https://nordicapis.com/5-best-speech-to-text-apis/',
+        imageUrl: 'https://nordicapis.com/wp-content/uploads/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
         fullDescription: "A C/C++ implementation of OpenAI's Whisper model for efficient speech recognition in low-resource environments. Perfect for transcribing lectures, creating real-time notes, and making content more accessible."
     }
   });
@@ -132,6 +132,7 @@ async function main() {
     update: {},
     create: {
       email: 'abc@gmail.com',
+      username: 'Bobby',
       userRole: 'student',
       isBanned:   false,
       isModerator: false,
