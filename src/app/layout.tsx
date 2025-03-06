@@ -17,7 +17,7 @@ const silkscreen = Silkscreen({
 });
 
 export const metadata = {
-  title: "Minimis - AI Learning Platform",
+  title: "Minimis - AI For Everyone",
   description: "Explore AI models and learn how they work!",
 };
 
