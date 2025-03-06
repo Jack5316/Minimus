@@ -1,6 +1,8 @@
 import { Hero3 } from "@/components/Hero3";
 import { Gallery6 } from "@/components/Gallery6";
 import { Logos7 } from "@/components/Logos7";
+import { Faq3 } from "@/components/Faq3";
+import { generalFaqs } from "@/lib/data/faqs";
 
 import { getAllModels } from "@/lib/services/modelServices";
 import { getAllModelCreations } from "@/lib/services/modelCreations";
@@ -139,6 +141,8 @@ export default async function Home() {
           url: "/creations"
         }}
       />
+
+      <Faq3 {...generalFaqs} />
     </>
   );
 }
