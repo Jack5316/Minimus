@@ -21,6 +21,7 @@ interface Faq3Props {
   supportDescription: string;
   supportButtonText: string;
   supportButtonUrl: string;
+  className?: string;
 }
 
 const faqItems = [
@@ -75,9 +76,10 @@ const Faq3 = ({
   supportDescription = "Our dedicated support team is here to help you with any questions or concerns. Get in touch with us for personalized assistance.",
   supportButtonText = "Contact Support",
   supportButtonUrl = "https://www.shadcnblocks.com",
+  className = "",
 }: Faq3Props) => {
   return (
-    <section className="py-32">
+    <section className={`py-32 ${className}`}>
       <div className="container space-y-16">
         <div className="mx-auto flex max-w-3xl flex-col text-left md:text-center">
           <h2 className="mb-3 text-3xl font-semibold md:mb-4 lg:mb-6 lg:text-4xl">
