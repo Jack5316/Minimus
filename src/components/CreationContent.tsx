@@ -7,6 +7,7 @@ import { ImageCarousel } from "@/components/ImageCarousel";
 import { CreationHeader } from "@/components/CreationHeader";
 import { CreationSidebar } from "@/components/CreationSidebar";
 import { CreationEngagement } from "@/components/CreationEngagement";
+import { CreationComments } from "@/components/CreationComments";
 
 interface CreationContentProps {
   creation: ModelCreation & {
@@ -110,8 +111,10 @@ export function CreationContent({ creation }: CreationContentProps) {
           ref={(ref) => addSectionRef("comments", ref)}
           className="prose mb-8"
         >
-          <h2>Comments</h2>
-          {/* Comments will go here */}
+          <CreationComments
+            comments={creation.comments}
+            creationId={creation.creationID}
+          />
         </section>
       </div>
 

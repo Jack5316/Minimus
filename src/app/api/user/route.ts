@@ -12,22 +12,30 @@ export async function GET() {
       return NextResponse.json({ user: null });
     }
 
+    // Add debug logging
+    console.log("Session token in /api/user:", sessionToken);
+
     // Verify the JWT token
-    const user = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
+    const decoded = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
+      userID: string;
       username: string;
       userRole: string;
       isBanned: boolean;
       isModerator: boolean;
     };
 
-    //console.log("Bobby found:", user);
+    // Add debug logging
+    console.log("Decoded user in /api/user:", decoded);
 
-    return NextResponse.json({user: {
-      username: user.username,
-      userRole: user.userRole,
-      isBanned: user.isBanned,
-      isModerator: user.isModerator,
-    }});
+    return NextResponse.json({
+      user: {
+        userID: parseInt(decoded.userID),
+        username: decoded.username,
+        userRole: decoded.userRole,
+        isBanned: decoded.isBanned,
+        isModerator: decoded.isModerator,
+      }
+    });
 
   } catch (error) {
     console.error("User fetch error:", error);

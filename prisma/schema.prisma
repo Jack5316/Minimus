@@ -145,10 +145,11 @@ model ModelCreation {
 }
 
 model ModelCreationComments {
-  creationCommentID      Int    @id @default(autoincrement())
-  creationCommentContent String @db.VarChar(750)
+  creationCommentID      Int      @id @default(autoincrement())
+  creationCommentContent String   @db.VarChar(750)
   creationID             Int
   userID                 Int
+  createdAt              DateTime @default(now())
 
   creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
