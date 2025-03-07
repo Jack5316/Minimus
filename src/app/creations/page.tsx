@@ -13,18 +13,18 @@ interface CreationsPageProps {
 export default async function Creations({ searchParams }: CreationsPageProps) {
     const filterConditions: any = {};
 
- 
+
     if (searchParams.category && typeof searchParams.category === "string") {
         filterConditions.category = searchParams.category;
     }
 
- 
-    let orderByCondition = { creationID: 'desc' }; 
+
+    let orderByCondition = { creationID: 'desc' };
     if (searchParams.popularity === "Most Liked") {
         orderByCondition = { numberOfUpvote: 'desc' };
     }
 
-   
+
     const creations = await prisma.modelCreation.findMany({
         where: filterConditions,
         orderBy: orderByCondition,
@@ -38,7 +38,7 @@ export default async function Creations({ searchParams }: CreationsPageProps) {
                     id={creation.creationID}
                     title={creation.title}
                     summary={creation.summary}
-                    url={`/creations/${creation.creationID}`}
+                    url={`/creations/${creation.slug}`}
                     image={creation.imageUrl || "/placeholder-creation.png"}
 
                 />
