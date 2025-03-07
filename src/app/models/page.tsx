@@ -53,7 +53,7 @@ export default async function Models({
                 id={model.modelID}
                 title={model.title}
                 summary={model.summary}
-                url={`/models/${model.slug}`}
+                slug={`/models/${model.slug}`}
                 image={model.imageUrl || '/placeholder-model.png'}
             />
         ))}

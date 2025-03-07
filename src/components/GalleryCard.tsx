@@ -4,14 +4,14 @@ interface GalleryCardProps {
   id: number;
   title: string;
   summary: string;
-  url: string;
+  slug: string;
   image: string;
 }
 
-const GalleryCard = ({ id, title, summary, url, image }: GalleryCardProps) => {
+const GalleryCard = ({ id, title, summary, slug, image }: GalleryCardProps) => {
   return (
     <a
-      href={url}
+      href={slug}
       className="group flex flex-col justify-between"
     >
       <div>
