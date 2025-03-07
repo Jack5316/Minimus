@@ -29,7 +29,7 @@ export default async function Home() {
     id: modelCreation.creationID,
     title: modelCreation.title,
     summary: modelCreation.summary || "No summary available",  // Default if no summary exists
-    url: `${modelCreation.url}`,
+    url: `/creations/${modelCreation.slug}`,
     image: modelCreation.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
 
