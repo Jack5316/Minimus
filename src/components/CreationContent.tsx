@@ -1,19 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Model, type MinimisUser, type ModelCreation } from "@prisma/client";
+import { type Model, type MinimisUser, type ModelCreation, type ModelCreationComments, type CreationFile } from "@prisma/client";
 import { cn } from "@/lib/utils";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { CreationHeader } from "@/components/CreationHeader";
 import { CreationSidebar } from "@/components/CreationSidebar";
+import { CreationEngagement } from "@/components/CreationEngagement";
 
 interface CreationContentProps {
-  creation: ModelCreation;
-  model: Model;
-  user: MinimisUser;
+  creation: ModelCreation & {
+    comments: ModelCreationComments[];
+    files: CreationFile[];
+    model: Model;
+    user: MinimisUser;
+  };
 }
 
-export function CreationContent({ creation, model, user }: CreationContentProps) {
+export function CreationContent({ creation }: CreationContentProps) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement>>({});
 
@@ -56,12 +60,28 @@ export function CreationContent({ creation, model, user }: CreationContentProps)
       <div className="order-2 lg:order-none lg:col-span-8">
         <CreationHeader
           title={creation.title}
-          modelName={model.title}
-          modelSlug={model.slug}
-          creatorName={user.username}
+          modelName={creation.model.title}
+          modelSlug={creation.model.slug}
+          creatorName={creation.user.username}
         />
 
         <ImageCarousel />
+
+        <CreationEngagement
+          upvotes={creation.numberOfUpvote}
+          downvotes={creation.numberOfDownvote}
+          commentsCount={creation.comments.length}
+          downloadsCount={creation.downloads}
+          onLike={() => {
+            // Implement like functionality
+          }}
+          onShare={() => {
+            // Implement share functionality
+          }}
+          onDownload={() => {
+            // Implement download functionality
+          }}
+        />
 
         {/* Description Section */}
         <section

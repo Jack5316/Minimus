@@ -24,6 +24,9 @@ async function getCreation(slug: string) {
     include: {
       model: true,
       user: true,
+      comments: true,
+      files: true,
+      tags: true
     },
   });
 
@@ -35,7 +38,8 @@ async function getCreation(slug: string) {
 }
 
 export default async function Page({ params }: PageProps) {
-  const creation = await getCreation(params.slug);
+  const slug = await params.slug;
+  const creation = await getCreation(slug);
 
   if (!creation) {
     notFound();
