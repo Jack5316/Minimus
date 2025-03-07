@@ -1,7 +1,11 @@
-export default function Upload() {
-    return (
-        <div>
-        <h1>Upload</h1>
-        </div>
-    );
+import { CreationUploadForm } from "@/components/CreationUploadForm"
+
+export default function UploadPage() {
+  return (
+    <section className="py-32">
+      <div className="container">
+        <CreationUploadForm />
+      </div>
+    </section>
+  )
 }
