@@ -1,5 +1,4 @@
-import { NextRequest } from 'next/server';
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
@@ -50,7 +49,6 @@ export const POST = async (
         creationCommentContent: content,
         creationID: parseInt(params.creationId),
         userID: parseInt(decoded.userID),
-        createdAt: new Date()
       },
       include: {
         user: true,
@@ -69,5 +67,3 @@ export const POST = async (
     );
   }
 };
-
-export const runtime = 'edge';
