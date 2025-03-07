@@ -1,6 +1,7 @@
 import { type FC } from 'react';
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import Link from 'next/link';
+import { formatDistanceToNow } from 'date-fns';
 
 interface CreationHeaderProps {
   title: string;
@@ -8,6 +9,7 @@ interface CreationHeaderProps {
   modelSlug: string;
   creatorName: string;
   creatorAvatar?: string;
+  timePosted: Date;
 }
 
 export const CreationHeader: FC<CreationHeaderProps> = ({
@@ -15,7 +17,8 @@ export const CreationHeader: FC<CreationHeaderProps> = ({
   modelName,
   modelSlug,
   creatorName,
-  creatorAvatar = "https://github.com/shadcn.png" // default avatar
+  creatorAvatar = "https://github.com/shadcn.png", // default avatar
+  timePosted
 }) => {
   return (
     <div>
@@ -32,11 +35,15 @@ export const CreationHeader: FC<CreationHeaderProps> = ({
         <Avatar className="h-8 w-8 border">
           <AvatarImage src={creatorAvatar} />
         </Avatar>
-        <span>
+        <div className="flex items-center gap-2">
           <Link href="#" className="font-medium hover:underline">
             {creatorName}
           </Link>
-        </span>
+          <span className="text-muted-foreground">•</span>
+          <time dateTime={timePosted.toISOString()} className="text-muted-foreground">
+            {formatDistanceToNow(timePosted, { addSuffix: true })}
+          </time>
+        </div>
       </div>
     </div>
   );

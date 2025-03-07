@@ -63,6 +63,7 @@ export function CreationContent({ creation }: CreationContentProps) {
           modelName={creation.model.title}
           modelSlug={creation.model.slug}
           creatorName={creation.user.username}
+          timePosted={creation.timePosted}
         />
 
         <ImageCarousel />
