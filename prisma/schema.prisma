@@ -118,21 +118,22 @@ model License {
 
 model ModelCreation {
   creationID       Int      @id @default(autoincrement())
-  title            String    @db.VarChar(150)
-  description      String    @db.Text        // Changed to Text for longer content
-  summary          String    @db.VarChar(400)
-  numberOfUpvote   Int       @default(0)     // Added default
-  numberOfDownvote Int       @default(0)     // Added default
-  downloads        Int       @default(0)     // New field
-  views            Int       @default(0)     // New field
-  featured         Boolean   @default(false) // New field
+  title            String   @db.VarChar(150)
+  slug             String   @unique @db.VarChar(50)
+  description      String   @db.Text
+  summary          String   @db.VarChar(400)
+  numberOfUpvote   Int      @default(0)
+  numberOfDownvote Int      @default(0)
+  downloads        Int      @default(0)
+  views            Int      @default(0)
+  featured         Boolean  @default(false)
   modelID          Int
   userID           Int
-  timePosted       DateTime  @default(now())
-  promptsUsed      String    @db.VarChar(255)
-  url              String    @db.VarChar(100)
-  imageUrl         String    @db.VarChar(100)
-  licenseId        Int                       // New field
+  timePosted       DateTime @default(now())
+  promptsUsed      String   @db.VarChar(255)
+  url              String   @db.VarChar(100)
+  imageUrl         String   @db.VarChar(100)
+  licenseId        Int
 
   // Relations
   model            Model     @relation(fields: [modelID], references: [modelID], onDelete: Cascade)

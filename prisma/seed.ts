@@ -171,11 +171,12 @@ async function main() {
 
   const modelCreation1 = await prisma.modelCreation.upsert({
     where: {
-        creationID: 1 // new creation
+      creationID: 1
     },
     update: {},
     create: {
       title: "AI Art Gallery",
+      slug: "ai-art-gallery",
       description: "A collection of community-created artwork using our AI models.",
       summary: "A collection of community-created artwork using our AI models.",
       numberOfUpvote: 95,
@@ -184,21 +185,20 @@ async function main() {
       userID: 1,
       timePosted: new Date('2025-02-20T19:45:00Z'),
       promptsUsed: "A futuristic cityscape at night",
-
       url: "/projects/ai-art",
       imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
       licenseId: ccLicense.id
     }
   });
 
-
   const modelCreation2 = await prisma.modelCreation.upsert({
     where: {
-        creationID: 2 // new creation
+      creationID: 2
     },
     update: {},
     create: {
       title: "Text Adventure Game",
+      slug: "text-adventure-game",
       description: "Lord of The Rings inspired game!",
       summary: "An interactive story generator powered by AI language models.",
       numberOfUpvote: 1,
@@ -207,7 +207,6 @@ async function main() {
       userID: 1,
       timePosted: new Date('2025-02-21T19:45:00Z'),
       promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
-
       url: "/projects/text-adventure",
       imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
       licenseId: mitLicense.id
@@ -216,11 +215,12 @@ async function main() {
 
   const modelCreation3 = await prisma.modelCreation.upsert({
     where: {
-        creationID: 3 // new creation
+      creationID: 3
     },
     update: {},
     create: {
       title: "Transformers 3: Dark of The Moon Subtitles",
+      slug: "transformers-3-subtitles",
       description: "The best movie's subtitles",
       summary: "Subtitles for the movie Transformers 3: Dark of The Moon",
       numberOfUpvote: 1000,
@@ -229,7 +229,6 @@ async function main() {
       userID: 1,
       timePosted: new Date('2025-02-22T19:45:00Z'),
       promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
-
       url: "/projects/transformers-subtitles",
       imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
       licenseId: apacheLicense.id
