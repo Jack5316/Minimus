@@ -3,6 +3,36 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+  // First create licenses (move this to the top before model creations)
+  const mitLicense = await prisma.license.upsert({
+    where: { name: "MIT License" },
+    update: {},
+    create: {
+      name: "MIT License",
+      description: "A permissive license that allows for reuse with few restrictions",
+      url: "https://opensource.org/licenses/MIT"
+    }
+  });
+
+  const ccLicense = await prisma.license.upsert({
+    where: { name: "Creative Commons BY-SA 4.0" },
+    update: {},
+    create: {
+      name: "Creative Commons BY-SA 4.0",
+      description: "Share and adapt with attribution and share-alike terms",
+      url: "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  });
+
+  const apacheLicense = await prisma.license.upsert({
+    where: { name: "Apache 2.0" },
+    update: {},
+    create: {
+      name: "Apache 2.0",
+      description: "A permissive license with patent rights and trademark requirements",
+      url: "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+  });
 
   // Seeding Models
   const model1 = await prisma.model.upsert({
@@ -157,6 +187,7 @@ async function main() {
 
       url: "/projects/ai-art",
       imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
+      licenseId: ccLicense.id
     }
   });
 
@@ -179,6 +210,7 @@ async function main() {
 
       url: "/projects/text-adventure",
       imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
+      licenseId: mitLicense.id
     }
   });
 
@@ -200,9 +232,26 @@ async function main() {
 
       url: "/projects/transformers-subtitles",
       imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
+      licenseId: apacheLicense.id
     }
   });
 
+  // Create some tags
+  const tags = await Promise.all([
+    "Image Generation",
+    "Text Generation",
+    "Audio Processing",
+    "Computer Vision",
+    "NLP",
+    "Beginner Friendly",
+    "Advanced"
+  ].map(tagName =>
+    prisma.creationTag.upsert({
+      where: { name: tagName },
+      update: {},
+      create: { name: tagName }
+    })
+  ));
 
   console.log('Database seeded!');
 }
