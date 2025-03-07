@@ -1,27 +1,41 @@
 import { type FC } from 'react';
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import Link from 'next/link';
 
 interface CreationHeaderProps {
-  // Add props if needed
+  title: string;
+  modelName: string;
+  modelSlug: string;
+  creatorName: string;
+  creatorAvatar?: string;
 }
 
-export const CreationHeader: FC<CreationHeaderProps> = () => {
+export const CreationHeader: FC<CreationHeaderProps> = ({
+  title,
+  modelName,
+  modelSlug,
+  creatorName,
+  creatorAvatar = "https://github.com/shadcn.png" // default avatar
+}) => {
   return (
     <div>
-      <h1 className="mb-7 mt-9 max-w-3xl text-4xl font-bold md:mb-10 md:text-7xl">
-        Creation Title
-      </h1>
+      <div className="mb-8">
+        <h1 className="mb-2 max-w-3xl text-4xl font-bold md:text-7xl">
+          {title}
+        </h1>
+        <p className="text-muted-foreground">
+          powered by <Link href={`/models/${modelSlug}`} className="hover:underline">{modelName}</Link>
+        </p>
+      </div>
+
       <div className="flex items-center gap-3 text-sm md:text-base">
         <Avatar className="h-8 w-8 border">
-          <AvatarImage src="https://github.com/shadcn.png" />
+          <AvatarImage src={creatorAvatar} />
         </Avatar>
         <span>
-          <a href="#" className="font-medium">
-            Creator Name
-          </a>
-          <span className="ml-1 text-muted-foreground">
-            powered by <a href="#">Model Name</a>
-          </span>
+          <Link href="#" className="font-medium hover:underline">
+            {creatorName}
+          </Link>
         </span>
       </div>
     </div>

@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { type Model, type MinimisUser, type ModelCreation } from "@prisma/client";
 import { cn } from "@/lib/utils";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { CreationHeader } from "@/components/CreationHeader";
 import { CreationSidebar } from "@/components/CreationSidebar";
 
 interface CreationContentProps {
-  slug: string;
+  creation: ModelCreation;
+  model: Model;
+  user: MinimisUser;
 }
 
-export function CreationContent({ slug }: CreationContentProps) {
+export function CreationContent({ creation, model, user }: CreationContentProps) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement>>({});
 
@@ -51,7 +54,12 @@ export function CreationContent({ slug }: CreationContentProps) {
     <div className="relative mt-12 grid max-w-screen-xl gap-14 lg:mt-14 lg:grid lg:grid-cols-12 lg:gap-6">
       {/* Main Content Column */}
       <div className="order-2 lg:order-none lg:col-span-8">
-        <CreationHeader />
+        <CreationHeader
+          title={creation.title}
+          modelName={model.title}
+          modelSlug={model.slug}
+          creatorName={user.username}
+        />
 
         <ImageCarousel />
 

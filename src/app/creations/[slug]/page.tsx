@@ -1,4 +1,7 @@
 import { Home } from "lucide-react";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma"; // You'll need to create this if you haven't already
+
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,8 +18,29 @@ interface PageProps {
   };
 }
 
-// Remove async unless we're doing data fetching
-export default function Page({ params }: PageProps) {
+async function getCreation(slug: string) {
+  const creation = await prisma.modelCreation.findUnique({
+    where: { slug },
+    include: {
+      model: true,
+      user: true,
+    },
+  });
+
+  if (!creation) {
+    return null;
+  }
+
+  return creation;
+}
+
+export default async function Page({ params }: PageProps) {
+  const creation = await getCreation(params.slug);
+
+  if (!creation) {
+    notFound();
+  }
+
   return (
     <section className="py-32">
       <div className="container">
@@ -33,12 +57,16 @@ export default function Page({ params }: PageProps) {
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>{params.slug}</BreadcrumbPage>
+              <BreadcrumbPage>{creation.title}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
 
-        <CreationContent slug={params.slug} />
+        <CreationContent
+          creation={creation}
+          model={creation.model}
+          user={creation.user}
+        />
       </div>
     </section>
   );
