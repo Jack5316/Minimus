@@ -24,6 +24,9 @@ import {
 } from "@/components/ui/select"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { toast } from "sonner"
 
 // Form schema based on ModelCreation
 const creationFormSchema = z.object({
@@ -41,6 +44,9 @@ const creationFormSchema = z.object({
 type CreationFormValues = z.infer<typeof creationFormSchema>
 
 export function CreationUploadForm() {
+  const router = useRouter()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
   const form = useForm<CreationFormValues>({
     resolver: zodResolver(creationFormSchema),
     defaultValues: {
@@ -51,9 +57,35 @@ export function CreationUploadForm() {
     },
   })
 
-  function onSubmit(data: CreationFormValues) {
-    console.log(data)
-    // We'll implement this later
+  async function onSubmit(data: CreationFormValues) {
+    try {
+      setIsSubmitting(true)
+
+      const response = await fetch("/api/creations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to create creation")
+      }
+
+      // Show success message
+      toast.success("Creation uploaded successfully!")
+
+      // Redirect to the new creation page
+      router.push(`/creations/${result.slug}`)
+    } catch (error) {
+      console.error("Submission error:", error)
+      toast.error("Failed to upload creation. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -169,7 +201,9 @@ export function CreationUploadForm() {
               />
             </div>
 
-            <Button type="submit">Upload Creation</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Uploading..." : "Upload Creation"}
+            </Button>
           </form>
         </Form>
       </CardContent>
