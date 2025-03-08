@@ -36,9 +36,9 @@ export const CreationHeader: FC<CreationHeaderProps> = ({
           <AvatarImage src={creatorAvatar} />
         </Avatar>
         <div className="flex items-center gap-2">
-          <Link href="#" className="font-medium hover:underline">
+          <p className="font-medium">
             by {creatorName}
-          </Link>
+          </p>
           <span className="text-muted-foreground">•</span>
           <time dateTime={timePosted.toISOString()} className="text-muted-foreground">
             {formatDistanceToNow(timePosted, { addSuffix: true })}
