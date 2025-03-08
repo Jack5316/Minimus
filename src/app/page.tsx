@@ -21,7 +21,7 @@ export default async function Home() {
     id: model.modelID,
     title: model.title,
     summary: model.summary || "No summary available",  // Default if no summary exists
-    url: `/models/${model.slug}`,
+    slug: `/models/${model.slug}`,
     image: model.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
 
@@ -29,7 +29,7 @@ export default async function Home() {
     id: modelCreation.creationID,
     title: modelCreation.title,
     summary: modelCreation.summary || "No summary available",  // Default if no summary exists
-    url: `${modelCreation.url}`,
+    slug: `/creations/${modelCreation.slug}`,
     image: modelCreation.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
 

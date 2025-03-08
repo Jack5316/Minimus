@@ -90,30 +90,65 @@ model ModelComment {
   user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
 }
 
+model CreationFile {
+  id          Int           @id @default(autoincrement())
+  creationId  Int
+  fileName    String
+  fileUrl     String
+  fileSize    Int          // in bytes
+  fileType    String       // MIME type
+  isThumbail  Boolean      @default(false)
+  uploadedAt  DateTime     @default(now())
+  creation    ModelCreation @relation(fields: [creationId], references: [creationID], onDelete: Cascade)
+}
+
+model CreationTag {
+  id          Int             @id @default(autoincrement())
+  name        String          @unique
+  creations   ModelCreation[] @relation("CreationToTag")
+}
+
+model License {
+  id            Int             @id @default(autoincrement())
+  name          String          @unique
+  description   String
+  url           String?         // Link to license details
+  creations     ModelCreation[]
+}
+
 model ModelCreation {
   creationID       Int      @id @default(autoincrement())
   title            String   @db.VarChar(150)
-  description      String   @db.VarChar(1000)
+  slug             String   @unique @db.VarChar(50)
+  description      String   @db.Text
   summary          String   @db.VarChar(400)
-  numberOfUpvote   Int
-  numberOfDownvote Int
+  numberOfUpvote   Int      @default(0)
+  numberOfDownvote Int      @default(0)
+  downloads        Int      @default(0)
+  views            Int      @default(0)
+  featured         Boolean  @default(false)
   modelID          Int
   userID           Int
   timePosted       DateTime @default(now())
   promptsUsed      String   @db.VarChar(255)
-  url              String   @db.VarChar(100)
   imageUrl         String   @db.VarChar(100)
+  licenseId        Int
 
-  model                 Model                   @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
-  user                  MinimisUser             @relation(fields: [userID], references: [userID], onDelete: Cascade)
-  modelCreationComments ModelCreationComments[]
+  // Relations
+  model            Model     @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user             MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  comments         ModelCreationComments[]
+  files            CreationFile[]
+  tags             CreationTag[] @relation("CreationToTag")
+  license          License    @relation(fields: [licenseId], references: [id])
 }
 
 model ModelCreationComments {
-  creationCommentID      Int    @id @default(autoincrement())
-  creationCommentContent String @db.VarChar(750)
+  creationCommentID      Int      @id @default(autoincrement())
+  creationCommentContent String   @db.VarChar(750)
   creationID             Int
   userID                 Int
+  createdAt              DateTime @default(now())
 
   creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)

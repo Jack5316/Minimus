@@ -16,7 +16,7 @@ interface GalleryItem {
   id: number;
   title: string;
   summary: string;
-  url: string;
+  slug: string;
   image: string;
 }
 
