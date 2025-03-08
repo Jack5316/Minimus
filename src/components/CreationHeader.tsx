@@ -1,5 +1,5 @@
 import { type FC } from 'react';
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -33,7 +33,7 @@ export const CreationHeader: FC<CreationHeaderProps> = ({
 
       <div className="flex items-center gap-3 text-sm md:text-base">
         <Avatar className="h-8 w-8 border">
-          <AvatarImage src={creatorAvatar} />
+          <AvatarFallback>{creatorName.slice(0, 2).toUpperCase()}</AvatarFallback>
         </Avatar>
         <div className="flex items-center gap-2">
           <p className="font-medium">
