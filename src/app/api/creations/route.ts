@@ -56,10 +56,10 @@ export async function POST(req: Request) {
 
     // 3. Parse the request body
     const body = await req.json();
-    const { title, description, modelId, licenseId } = body;
+    const { title, description, summary, modelId, licenseId } = body;
 
     // 4. Validate required fields
-    if (!title || !description || !modelId || !licenseId) {
+    if (!title || !description || !summary || !modelId || !licenseId) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
@@ -75,8 +75,8 @@ export async function POST(req: Request) {
       data: {
         title,
         description,
+        summary,
         slug: uniqueSlug,
-        summary: description.slice(0, 400),
         modelID: parseInt(modelId),
         userID: userID,
         licenseId: parseInt(licenseId),

@@ -33,6 +33,9 @@ const creationFormSchema = z.object({
   title: z.string()
     .min(3, "Title must be at least 3 characters")
     .max(150, "Title must be less than 150 characters"),
+  summary: z.string()
+    .min(10, "Summary must be at least 10 characters")
+    .max(400, "Summary must be less than 400 characters"),
   description: z.string()
     .min(10, "Description must be at least 10 characters")
     .max(1000, "Description must be less than 1000 characters"),
@@ -51,6 +54,7 @@ export function CreationUploadForm() {
     resolver: zodResolver(creationFormSchema),
     defaultValues: {
       title: "",
+      summary: "",
       description: "",
       modelId: "",
       licenseId: "",
@@ -131,7 +135,7 @@ export function CreationUploadForm() {
 
             {/* Creation Info Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-medium">Creation Information</h3>
+              <h3 className="text-lg font-medium">Basic Information</h3>
               <FormField
                 control={form.control}
                 name="title"
@@ -148,6 +152,28 @@ export function CreationUploadForm() {
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="summary"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Summary</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="A brief summary of your creation..."
+                        className="min-h-[80px]"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      A short summary that will appear in the gallery view (max 400 characters)
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="description"
@@ -156,7 +182,7 @@ export function CreationUploadForm() {
                     <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Describe your creation..."
+                        placeholder="Describe your creation in detail..."
                         className="min-h-[150px]"
                         {...field}
                       />
