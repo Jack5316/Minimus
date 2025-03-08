@@ -97,26 +97,6 @@ export function CreationContent({ creation }: CreationContentProps) {
           <h2 className="text-3xl font-bold">Description</h2>
 
           <div className="whitespace-pre-wrap">{creation.description}</div>
-
-          {/* License Information */}
-          <div className="mt-8 rounded-lg border p-4">
-            <div className="flex items-center gap-2">
-              <h3 className="m-0">License</h3>
-              <Badge variant="secondary">{creation.license.name}</Badge>
-              {creation.license.url && (
-                <a
-                  href={creation.license.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  View License
-                </a>
-              )}
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">{creation.license.description}</p>
-          </div>
         </section>
 
         {/* Files Section */}
@@ -143,7 +123,10 @@ export function CreationContent({ creation }: CreationContentProps) {
       </div>
 
       {/* Sidebar Column */}
-      <CreationSidebar activeSection={activeSection} />
+      <CreationSidebar
+        activeSection={activeSection}
+        license={creation.license}
+      />
     </div>
   );
 }
