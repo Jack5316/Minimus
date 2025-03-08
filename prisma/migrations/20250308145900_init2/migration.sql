@@ -59,21 +59,64 @@ CREATE TABLE "ModelComment" (
 );
 
 -- CreateTable
+CREATE TABLE "CreationFile" (
+    "id" SERIAL NOT NULL,
+    "creationId" INTEGER NOT NULL,
+    "fileName" TEXT NOT NULL,
+    "fileUrl" TEXT NOT NULL,
+    "fileSize" INTEGER NOT NULL,
+    "fileType" TEXT NOT NULL,
+    "isThumbail" BOOLEAN NOT NULL DEFAULT false,
+    "uploadedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "CreationFile_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "CreationTag" (
+    "id" SERIAL NOT NULL,
+    "name" TEXT NOT NULL,
+
+    CONSTRAINT "CreationTag_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "License" (
+    "id" SERIAL NOT NULL,
+    "name" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "url" TEXT,
+
+    CONSTRAINT "License_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "ModelCreation" (
     "creationID" SERIAL NOT NULL,
     "title" VARCHAR(150) NOT NULL,
-    "description" VARCHAR(1000) NOT NULL,
+    "slug" VARCHAR(50) NOT NULL,
+    "description" TEXT NOT NULL,
     "summary" VARCHAR(400) NOT NULL,
-    "numberOfUpvote" INTEGER NOT NULL,
-    "numberOfDownvote" INTEGER NOT NULL,
+    "downloads" INTEGER NOT NULL DEFAULT 0,
+    "views" INTEGER NOT NULL DEFAULT 0,
+    "featured" BOOLEAN NOT NULL DEFAULT false,
     "modelID" INTEGER NOT NULL,
     "userID" INTEGER NOT NULL,
     "timePosted" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "promptsUsed" VARCHAR(255) NOT NULL,
-    "url" VARCHAR(100) NOT NULL,
     "imageUrl" VARCHAR(100) NOT NULL,
+    "licenseId" INTEGER NOT NULL,
 
     CONSTRAINT "ModelCreation_pkey" PRIMARY KEY ("creationID")
+);
+
+-- CreateTable
+CREATE TABLE "ModelCreationUpvote" (
+    "creationID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "isLiked" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "ModelCreationUpvote_pkey" PRIMARY KEY ("userID","creationID")
 );
 
 -- CreateTable
@@ -82,6 +125,7 @@ CREATE TABLE "ModelCreationComments" (
     "creationCommentContent" VARCHAR(750) NOT NULL,
     "creationID" INTEGER NOT NULL,
     "userID" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "ModelCreationComments_pkey" PRIMARY KEY ("creationCommentID")
 );
@@ -97,6 +141,14 @@ CREATE TABLE "MagicLink" (
     CONSTRAINT "MagicLink_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "_CreationToTag" (
+    "A" INTEGER NOT NULL,
+    "B" INTEGER NOT NULL,
+
+    CONSTRAINT "_CreationToTag_AB_pkey" PRIMARY KEY ("A","B")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "MinimisUser_email_key" ON "MinimisUser"("email");
 
@@ -107,7 +159,19 @@ CREATE UNIQUE INDEX "MinimisUser_username_key" ON "MinimisUser"("username");
 CREATE UNIQUE INDEX "Model_slug_key" ON "Model"("slug");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "CreationTag_name_key" ON "CreationTag"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "License_name_key" ON "License"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ModelCreation_slug_key" ON "ModelCreation"("slug");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "MagicLink_token_key" ON "MagicLink"("token");
+
+-- CreateIndex
+CREATE INDEX "_CreationToTag_B_index" ON "_CreationToTag"("B");
 
 -- AddForeignKey
 ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -116,13 +180,31 @@ ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_modelID_fkey" FOREIGN KE
 ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "CreationFile" ADD CONSTRAINT "CreationFile_creationId_fkey" FOREIGN KEY ("creationId") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_licenseId_fkey" FOREIGN KEY ("licenseId") REFERENCES "License"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelCreationUpvote" ADD CONSTRAINT "ModelCreationUpvote_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelCreationUpvote" ADD CONSTRAINT "ModelCreationUpvote_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_CreationToTag" ADD CONSTRAINT "_CreationToTag_A_fkey" FOREIGN KEY ("A") REFERENCES "CreationTag"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_CreationToTag" ADD CONSTRAINT "_CreationToTag_B_fkey" FOREIGN KEY ("B") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;

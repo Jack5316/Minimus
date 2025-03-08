@@ -179,8 +179,6 @@ async function main() {
       slug: "ai-art-gallery",
       description: "A collection of community-created artwork using our AI models.",
       summary: "A collection of community-created artwork using our AI models.",
-      numberOfUpvote: 95,
-      numberOfDownvote: 5,
       modelID: 1,
       userID: 1,
       timePosted: new Date('2025-02-20T19:45:00Z'),
@@ -200,8 +198,6 @@ async function main() {
       slug: "text-adventure-game",
       description: "Lord of The Rings inspired game!",
       summary: "An interactive story generator powered by AI language models.",
-      numberOfUpvote: 1,
-      numberOfDownvote: 0,
       modelID: 3,
       userID: 1,
       timePosted: new Date('2025-02-21T19:45:00Z'),
@@ -221,8 +217,6 @@ async function main() {
       slug: "transformers-3-subtitles",
       description: "The best movie's subtitles",
       summary: "Subtitles for the movie Transformers 3: Dark of The Moon",
-      numberOfUpvote: 1000,
-      numberOfDownvote: 0,
       modelID: 2,
       userID: 1,
       timePosted: new Date('2025-02-22T19:45:00Z'),
@@ -230,6 +224,23 @@ async function main() {
       imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
       licenseId: apacheLicense.id
     }
+  });
+
+  const upvote1 = await prisma.modelCreationUpvote.upsert({
+    where: {
+      userID_creationID: {
+        userID: 1,  
+        creationID: 3,  
+      },
+    },
+    update: {
+      isLiked: false,  
+    },
+    create: {
+      userID: 1,  
+      creationID: 3,
+      isLiked: false,
+    },
   });
 
   // Create some tags
