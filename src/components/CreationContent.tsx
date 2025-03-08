@@ -110,14 +110,14 @@ export function CreationContent({ creation }: CreationContentProps) {
         </section>
 
         {/* Files Section */}
-        <section
+        {/* <section
           id="files"
           ref={(ref) => addSectionRef("files", ref)}
           className="prose mb-8"
         >
-          <h2 className="text-3xl font-bold">Files</h2>
+          <h2 className="text-3xl font-bold">Files</h2> */}
           {/* Files list will go here */}
-        </section>
+        {/* </section> */}
 
         {/* Comments Section */}
         <section
