@@ -95,6 +95,7 @@ export function CreationComments({ comments: initialComments, creationId }: Crea
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="font-medium">{comment.user.username}</div>
+                  <span className="text-muted-foreground">•</span>
                   <div className="text-xs text-muted-foreground">
                     {comment.createdAt && formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
                   </div>
