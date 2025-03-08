@@ -61,21 +61,42 @@ module.exports = {
           css: {
             maxWidth: 'none',
             color: 'hsl(var(--foreground))',
-            a: {
-              color: 'hsl(var(--primary))',
-              '&:hover': {
-                color: 'hsl(var(--primary) / 0.8)',
-              },
+            p: {
+              marginTop: '0.5em',
+              marginBottom: '0.5em',
+            },
+            pre: {
+              backgroundColor: 'hsl(var(--muted))',
+              color: 'hsl(var(--foreground))',
+              fontSize: '0.875em',
             },
             code: {
               color: 'hsl(var(--foreground))',
               backgroundColor: 'hsl(var(--muted))',
-              borderRadius: '0.375rem',
-              padding: '0.25rem',
+              fontWeight: '500',
             },
             'pre code': {
               backgroundColor: 'transparent',
+              borderWidth: '0',
+              borderRadius: '0',
               padding: '0',
+              fontWeight: '400',
+              color: 'inherit',
+              fontSize: 'inherit',
+              fontFamily: 'inherit',
+              lineHeight: 'inherit',
+            },
+            '> ul > li > *:first-child': {
+              marginTop: '0',
+            },
+            '> ul > li > *:last-child': {
+              marginBottom: '0',
+            },
+            '> ol > li > *:first-child': {
+              marginTop: '0',
+            },
+            '> ol > li > *:last-child': {
+              marginBottom: '0',
             },
           },
         },
