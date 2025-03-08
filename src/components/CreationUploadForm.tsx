@@ -27,6 +27,7 @@ import { Separator } from "@/components/ui/separator"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
+import { TiptapEditor } from "@/components/ui/tiptap-editor"
 
 // Form schema based on ModelCreation
 const creationFormSchema = z.object({
@@ -37,8 +38,7 @@ const creationFormSchema = z.object({
     .min(10, "Summary must be at least 10 characters")
     .max(400, "Summary must be less than 400 characters"),
   description: z.string()
-    .min(10, "Description must be at least 10 characters")
-    .max(1000, "Description must be less than 1000 characters"),
+    .min(10, "Description must be at least 10 characters"),
   modelId: z.string().min(1, "Please select a model"),
   licenseId: z.string().min(1, "Please select a license"),
   // We'll add file upload and tags later
@@ -181,14 +181,14 @@ export function CreationUploadForm() {
                   <FormItem>
                     <FormLabel>Description</FormLabel>
                     <FormControl>
-                      <Textarea
+                      <TiptapEditor
+                        value={field.value}
+                        onChange={field.onChange}
                         placeholder="Describe your creation in detail..."
-                        className="min-h-[150px]"
-                        {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      Provide a detailed description of your creation. Markdown is supported.
+                      Provide a detailed description of your creation. Rich text formatting is supported.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

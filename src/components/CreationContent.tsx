@@ -10,15 +10,26 @@ import { CreationEngagement } from "@/components/CreationEngagement";
 import { CreationComments } from "@/components/CreationComments";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink } from "lucide-react";
+import { RichTextContent } from "@/components/RichTextContent";
+import { Prisma } from "@prisma/client";
+
+type CreationWithRelations = Prisma.ModelCreationGetPayload<{
+  include: {
+    model: true;
+    user: true;
+    license: true;
+    comments: {
+      include: {
+        user: true;
+      };
+    };
+    files: true;
+    tags: true;
+  };
+}>;
 
 interface CreationContentProps {
-  creation: ModelCreation & {
-    comments: ModelCreationComments[];
-    files: CreationFile[];
-    model: Model;
-    user: MinimisUser;
-    license: License;
-  };
+  creation: CreationWithRelations;
 }
 
 export function CreationContent({ creation }: CreationContentProps) {
@@ -95,8 +106,7 @@ export function CreationContent({ creation }: CreationContentProps) {
           className="prose my-8 max-w-none"
         >
           <h2 className="text-3xl font-bold">Description</h2>
-
-          <div className="whitespace-pre-wrap">{creation.description}</div>
+          <RichTextContent content={creation.description} />
         </section>
 
         {/* Files Section */}
