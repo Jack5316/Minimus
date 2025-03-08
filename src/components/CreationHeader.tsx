@@ -26,7 +26,7 @@ export const CreationHeader: FC<CreationHeaderProps> = ({
         <h1 className="mb-2 max-w-3xl text-4xl font-bold md:text-7xl">
           {title}
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground italic">
           powered by <Link href={`/models/${modelSlug}`} className="hover:underline">{modelName}</Link>
         </p>
       </div>
