@@ -96,9 +96,42 @@ export function CreationUploadForm() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            {/* Basic Info Section */}
+
+             {/* Model Selection Section */}
+             <div className="space-y-4">
+              <h3 className="text-lg font-medium">Model Selection</h3>
+              <FormField
+                control={form.control}
+                name="modelId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>AI Model</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a model" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="1">Stable Diffusion</SelectItem>
+                        <SelectItem value="2">Whisper</SelectItem>
+                        <SelectItem value="3">GPT-2</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Choose the AI model used for your creation
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <Separator />
+
+            {/* Creation Info Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-medium">Basic Information</h3>
+              <h3 className="text-lg font-medium">Creation Information</h3>
               <FormField
                 control={form.control}
                 name="title"
@@ -139,37 +172,7 @@ export function CreationUploadForm() {
 
             <Separator />
 
-            {/* Model Selection Section */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Model Selection</h3>
-              <FormField
-                control={form.control}
-                name="modelId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>AI Model</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a model" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="1">Stable Diffusion</SelectItem>
-                        <SelectItem value="2">Whisper</SelectItem>
-                        <SelectItem value="3">GPT-2</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Choose the AI model you used for your creation
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
 
-            <Separator />
 
             {/* License Selection Section */}
             <div className="space-y-4">
