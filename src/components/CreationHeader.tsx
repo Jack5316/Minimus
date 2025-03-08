@@ -37,7 +37,7 @@ export const CreationHeader: FC<CreationHeaderProps> = ({
         </Avatar>
         <div className="flex items-center gap-2">
           <Link href="#" className="font-medium hover:underline">
-            {creatorName}
+            by {creatorName}
           </Link>
           <span className="text-muted-foreground">•</span>
           <time dateTime={timePosted.toISOString()} className="text-muted-foreground">
