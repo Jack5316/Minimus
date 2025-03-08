@@ -94,7 +94,8 @@ export function CreationContent({ creation }: CreationContentProps) {
           ref={(ref) => addSectionRef("description", ref)}
           className="prose my-8 max-w-none"
         >
-          <h2>Description</h2>
+          <h2 className="text-3xl font-bold">Description</h2>
+
           <div className="whitespace-pre-wrap">{creation.description}</div>
 
           {/* License Information */}
@@ -124,7 +125,7 @@ export function CreationContent({ creation }: CreationContentProps) {
           ref={(ref) => addSectionRef("files", ref)}
           className="prose mb-8"
         >
-          <h2>Files</h2>
+          <h2 className="text-3xl font-bold">Files</h2>
           {/* Files list will go here */}
         </section>
 
