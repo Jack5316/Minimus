@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Model, type MinimisUser, type ModelCreation, type ModelCreationComments, type CreationFile } from "@prisma/client";
+import { type Model, type MinimisUser, type ModelCreation, type ModelCreationComments, type CreationFile, type License } from "@prisma/client";
 import { cn } from "@/lib/utils";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { CreationHeader } from "@/components/CreationHeader";
 import { CreationSidebar } from "@/components/CreationSidebar";
 import { CreationEngagement } from "@/components/CreationEngagement";
 import { CreationComments } from "@/components/CreationComments";
+import { Badge } from "@/components/ui/badge";
+import { ExternalLink } from "lucide-react";
 
 interface CreationContentProps {
   creation: ModelCreation & {
@@ -15,6 +17,7 @@ interface CreationContentProps {
     files: CreationFile[];
     model: Model;
     user: MinimisUser;
+    license: License;
   };
 }
 
@@ -89,10 +92,30 @@ export function CreationContent({ creation }: CreationContentProps) {
         <section
           id="description"
           ref={(ref) => addSectionRef("description", ref)}
-          className="prose my-8"
+          className="prose my-8 max-w-none"
         >
           <h2>Description</h2>
-          {/* Description content will go here */}
+          <div className="whitespace-pre-wrap">{creation.description}</div>
+
+          {/* License Information */}
+          <div className="mt-8 rounded-lg border p-4">
+            <div className="flex items-center gap-2">
+              <h3 className="m-0">License</h3>
+              <Badge variant="secondary">{creation.license.name}</Badge>
+              {creation.license.url && (
+                <a
+                  href={creation.license.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  View License
+                </a>
+              )}
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">{creation.license.description}</p>
+          </div>
         </section>
 
         {/* Files Section */}

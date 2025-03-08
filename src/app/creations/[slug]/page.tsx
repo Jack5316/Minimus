@@ -24,6 +24,7 @@ async function getCreation(slug: string) {
     include: {
       model: true,
       user: true,
+      license: true,
       comments: {
         include: {
           user: true  // Include the user relation for each comment
@@ -70,11 +71,7 @@ export default async function Page({ params }: PageProps) {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <CreationContent
-          creation={creation}
-          model={creation.model}
-          user={creation.user}
-        />
+        <CreationContent creation={creation} />
       </div>
     </section>
   );
