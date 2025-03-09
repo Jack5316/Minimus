@@ -3,6 +3,7 @@ import { Space_Mono, Silkscreen } from "next/font/google";
 import "./globals.css";
 import Navbar1 from "@/components/Navbar1";
 import { Footer2 } from "@/components/Footer2";
+import { Toaster } from "sonner";
 
 const spaceMono = Space_Mono({
   weight: ['400', '700'],
@@ -60,6 +61,7 @@ export default function RootLayout({
             <Footer2 />
           </div>
         </div>
+        <Toaster />
       </body>
     </html>
   );
