@@ -134,7 +134,7 @@ export function ContentSidebar({
           {repoLink && (
             <div>
               <p className="text-sm text-muted-foreground mb-2">Repository</p>
-              <Button asChild variant="outline" className="w-full">
+              <Button asChild variant="default" className="w-full">
                 <a href={repoLink} target="_blank" rel="noopener noreferrer">
                   <Github className="mr-2 h-4 w-4" />
                   View Repository
