@@ -247,6 +247,7 @@ export function ModelUploadForm() {
                 )}
               />
 
+
               <FormField
                 control={form.control}
                 name="ethicalUse"
@@ -254,9 +255,10 @@ export function ModelUploadForm() {
                   <FormItem>
                     <FormLabel>Ethical Considerations</FormLabel>
                     <FormControl>
-                      <TiptapEditor
-                        content={field.value}
-                        onChange={field.onChange}
+                      <Textarea
+                        placeholder=""
+                        {...field}
+                        className="resize-none h-20"
                       />
                     </FormControl>
                     <FormDescription>
