@@ -21,14 +21,14 @@ export default function CheckEmailPage({
             Check your email
           </h1>
           <p className="text-sm text-muted-foreground">
-            We've sent a magic link to{" "}
+            We&apos;ve sent a magic link to{" "}
             <span className="font-medium">{email}</span>
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
           <p className="text-xs text-muted-foreground">
-            Didn't receive an email? Check your spam folder or try again
+            Did&apos;nt receive an email? Check your spam folder or try again
           </p>
           <Link href="/login">
             <Button variant="ghost" className="gap-2">
