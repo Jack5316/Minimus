@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { Download, ExternalLink, Github } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
@@ -48,29 +49,19 @@ export function ContentSidebar({
   return (
     <div className={`sticky top-24 space-y-6 ${className || ""}`}>
       <div className="rounded-lg border bg-card p-4 shadow-sm">
-        <h3 className="font-medium mb-2">
+        <h3 className="font-medium mb-3">
           About this {isModel ? "Model" : "Creation"}
         </h3>
 
         {summary && (
-          <p className="text-sm text-muted-foreground mb-4">{summary}</p>
+          <>
+            <p className="text-sm text-muted-foreground mb-4">{summary}</p>
+            <Separator className="my-4" />
+          </>
         )}
 
         <div className="space-y-4">
-          {/* Creation-specific content */}
-          {modelName && modelSlug && (
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Created with</p>
-              <a
-                href={`/models/${modelSlug}`}
-                className="text-sm font-medium hover:underline"
-              >
-                {modelName}
-              </a>
-            </div>
-          )}
-
-          {/* Common content */}
+          {/* Creator Information */}
           <div>
             <p className="text-sm text-muted-foreground mb-1">Created by</p>
             <a href="#" className="text-sm font-medium hover:underline">
@@ -85,6 +76,20 @@ export function ContentSidebar({
             </p>
           </div>
 
+          {/* Creation-specific content */}
+          {modelName && modelSlug && (
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Created with</p>
+              <a
+                href={`/models/${modelSlug}`}
+                className="text-sm font-medium hover:underline"
+              >
+                {modelName}
+              </a>
+            </div>
+          )}
+
+          {/* License Information */}
           {license && (
             <div>
               <p className="text-sm text-muted-foreground mb-1">License</p>
@@ -97,9 +102,16 @@ export function ContentSidebar({
             </div>
           )}
 
+          {/* Add separator before model-specific content */}
+          {isModel && (
+            <Separator className="my-4" />
+          )}
+
           {/* Model-specific content */}
           {isModel && (
             <div className="space-y-2">
+              <h4 className="text-sm font-medium">Model Details</h4>
+
               {modelType && (
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Type:</span>
@@ -132,29 +144,35 @@ export function ContentSidebar({
 
           {/* Repository link for models */}
           {repoLink && (
-            <div>
-              <p className="text-sm text-muted-foreground mb-2">Repository</p>
-              <Button asChild variant="default" className="w-full">
-                <a href={repoLink} target="_blank" rel="noopener noreferrer">
-                  <Github className="mr-2 h-4 w-4" />
-                  View Repository
-                </a>
-              </Button>
-            </div>
+            <>
+              <Separator className="my-4" />
+              <div>
+                <p className="text-sm text-muted-foreground mb-2">Repository</p>
+                <Button asChild variant="default" className="w-full">
+                  <a href={repoLink} target="_blank" rel="noopener noreferrer">
+                    <Github className="mr-2 h-4 w-4" />
+                    View Repository
+                  </a>
+                </Button>
+              </div>
+            </>
           )}
 
           {/* Tags section */}
           {tags.length > 0 && (
-            <div>
-              <p className="text-sm text-muted-foreground mb-2">Tags</p>
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <Badge key={tag.id} variant="secondary">
-                    {tag.name}
-                  </Badge>
-                ))}
+            <>
+              <Separator className="my-4" />
+              <div>
+                <p className="text-sm text-muted-foreground mb-2">Tags</p>
+                <div className="flex flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <Badge key={tag.id} variant="secondary">
+                      {tag.name}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-            </div>
+            </>
           )}
         </div>
       </div>
