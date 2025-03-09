@@ -1,0 +1,171 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { CheckCircle2, AlertCircle } from "lucide-react"
+import { MinimisUser } from "@prisma/client";
+
+interface EditProfileFormProps extends React.ComponentProps<"div"> {
+  user: MinimisUser | null;
+  onCancel: () => void;
+}
+
+export function EditProfileForm({
+  className,
+  user,
+  onCancel,
+  ...props
+}: EditProfileFormProps) {
+  const router = useRouter();
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Local state for form fields
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("student"); // "student", "teacher", or "universityPartner"
+  const [username, setUsername] = useState("");
+
+  // Initialize form with user data
+  useEffect(() => {
+    if (user) {
+      setEmail(user.email || "");
+      setRole(user.userRole || "student");
+      setUsername(user.username || "");
+    }
+  }, [user]);
+
+  // Handle form submission
+  async function handleUpdateProfile(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setSuccess(false);
+
+    try {
+      // Call your /api/user/update endpoint
+      const response = await fetch("/api/user/update", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          userRole: role,
+          username,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Failed to update profile. Please try again.");
+        return;
+      }
+
+      setSuccess(true);
+      // After successful update, refresh the page after a brief delay
+      setTimeout(() => {
+        router.refresh();
+        onCancel(); // Close the edit form
+      }, 1500);
+      
+    } catch (error) {
+      setError("An unexpected error occurred. Please try again.");
+    }
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-6", className)} {...props}>
+      {success && (
+        <Alert className="bg-green-50 border-green-500">
+          <CheckCircle2 className="h-4 w-4 text-green-600" />
+          <AlertTitle>Success</AlertTitle>
+          <AlertDescription>
+            Your profile has been updated successfully!
+          </AlertDescription>
+        </Alert>
+      )}
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      <Card className="overflow-hidden">
+        <CardContent className="p-0">
+          <form onSubmit={handleUpdateProfile} className="p-6">
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col items-center text-center">
+                <h1 className="text-2xl font-bold">Edit Profile</h1>
+                <p className="text-balance text-muted-foreground">
+                  Update your personal information
+                </p>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="minimis@example.com"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="username">Username</Label>
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="coolAIexplorer123"
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+                <p className="text-sm text-muted-foreground">
+                  Choose a fun, anonymous username
+                </p>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="accountType">Account Type</Label>
+                <Select
+                  value={role}
+                  onValueChange={(val) => setRole(val)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select your role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="student">Student</SelectItem>
+                    <SelectItem value="teacher">Teacher</SelectItem>
+                    <SelectItem value="universityPartner">University Partner</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex gap-3 justify-end">
+                <Button type="button" variant="outline" onClick={onCancel}>
+                  Cancel
+                </Button>
+                <Button type="submit">
+                  Save Changes
+                </Button>
+              </div>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
