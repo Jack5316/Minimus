@@ -1,0 +1,163 @@
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Download, ExternalLink, Github } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+interface ContentSidebarProps {
+  // Common props
+  summary?: string;
+  creatorName: string;
+  timePosted: Date;
+  license?: {
+    name: string;
+    url?: string | null;
+  };
+  tags?: { id: number; name: string }[];
+
+  // Model-specific props
+  modelType?: string;
+  modelSize?: string;
+  modelDifficulty?: string;
+  hardwareReqs?: string;
+  repoLink?: string;
+
+  // Creation-specific props
+  modelName?: string;
+  modelSlug?: string;
+
+  className?: string;
+}
+
+export function ContentSidebar({
+  summary,
+  creatorName,
+  timePosted,
+  license,
+  tags = [],
+  modelType,
+  modelSize,
+  modelDifficulty,
+  hardwareReqs,
+  repoLink,
+  modelName,
+  modelSlug,
+  className,
+}: ContentSidebarProps) {
+  const isModel = modelType !== undefined;
+
+  return (
+    <div className={`sticky top-24 space-y-6 ${className || ""}`}>
+      <div className="rounded-lg border bg-card p-4 shadow-sm">
+        <h3 className="font-medium mb-2">
+          About this {isModel ? "Model" : "Creation"}
+        </h3>
+
+        {summary && (
+          <p className="text-sm text-muted-foreground mb-4">{summary}</p>
+        )}
+
+        <div className="space-y-4">
+          {/* Creation-specific content */}
+          {modelName && modelSlug && (
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Created with</p>
+              <a
+                href={`/models/${modelSlug}`}
+                className="text-sm font-medium hover:underline"
+              >
+                {modelName}
+              </a>
+            </div>
+          )}
+
+          {/* Common content */}
+          <div>
+            <p className="text-sm text-muted-foreground mb-1">Created by</p>
+            <a href="#" className="text-sm font-medium hover:underline">
+              {creatorName}
+            </a>
+          </div>
+
+          <div>
+            <p className="text-sm text-muted-foreground mb-1">Posted</p>
+            <p className="text-sm">
+              {formatDistanceToNow(timePosted, { addSuffix: true })}
+            </p>
+          </div>
+
+          {license && (
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">License</p>
+              <a
+                href={license.url || "#"}
+                className="text-sm font-medium hover:underline"
+              >
+                {license.name}
+              </a>
+            </div>
+          )}
+
+          {/* Model-specific content */}
+          {isModel && (
+            <div className="space-y-2">
+              {modelType && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Type:</span>
+                  <span className="font-medium">{modelType}</span>
+                </div>
+              )}
+
+              {modelSize && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Size:</span>
+                  <span className="font-medium">{modelSize}</span>
+                </div>
+              )}
+
+              {modelDifficulty && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Difficulty:</span>
+                  <span className="font-medium">{modelDifficulty}</span>
+                </div>
+              )}
+
+              {hardwareReqs && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Hardware:</span>
+                  <span className="font-medium">{hardwareReqs}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Repository link for models */}
+          {repoLink && (
+            <div>
+              <p className="text-sm text-muted-foreground mb-2">Repository</p>
+              <Button asChild variant="outline" className="w-full">
+                <a href={repoLink} target="_blank" rel="noopener noreferrer">
+                  <Github className="mr-2 h-4 w-4" />
+                  View Repository
+                </a>
+              </Button>
+            </div>
+          )}
+
+          {/* Tags section */}
+          {tags.length > 0 && (
+            <div>
+              <p className="text-sm text-muted-foreground mb-2">Tags</p>
+              <div className="flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <Badge key={tag.id} variant="secondary">
+                    {tag.name}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

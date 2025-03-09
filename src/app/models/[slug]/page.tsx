@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import { prisma } from "@/lib/prisma";
 import { Home } from "lucide-react";
-
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -10,8 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { ModelContent } from "@/components/ModelContent";
-
+import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
 
 interface PageProps {
@@ -29,7 +27,8 @@ async function getModel(slug: string) {
           user: true
         }
       },
-      modelCreations: true
+      modelCreations: true,
+      // Add license relation if you add it to the schema
     },
   });
 
@@ -62,6 +61,21 @@ export default async function ModelPage({ params }: PageProps) {
     notFound();
   }
 
+  // Placeholder for related creations
+  const relatedCreations = model.modelCreations.length > 0 ? (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Map through model.modelCreations here */}
+      <p>Creations will be displayed here</p>
+    </div>
+  ) : (
+    <p className="text-muted-foreground">No creations yet using this model.</p>
+  );
+
+  // Placeholder for comments
+  const comments = (
+    <p className="text-muted-foreground">Comments will be displayed here</p>
+  );
+
   return (
     <section className="py-12">
       <div className="container max-w-7xl mx-auto">
@@ -83,7 +97,31 @@ export default async function ModelPage({ params }: PageProps) {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <ModelContent model={model} />
+        <ContentDisplay
+          id={model.modelID}
+          title={model.title}
+          summary={model.summary}
+          creatorName="Model Creator" // Update when you add creator to model schema
+          timePosted={new Date()} // Update when you add timestamp to model schema
+          mainContent={model.fullDescription}
+          secondaryContent={model.ethicalUse}
+          imageUrl={model.imageUrl}
+          upvotes={0} // Update when you add upvotes to model schema
+          downvotes={0} // Update when you add downvotes to model schema
+          commentsCount={model.modelComments.length}
+          contentType="model"
+          modelType={model.modelType}
+          modelSize={model.modelSize}
+          modelDifficulty={model.modelDifficulty}
+          hardwareReqs={model.hardwareReqs}
+          repoLink={model.repoLink}
+          license={{
+            name: "MIT License", // Update when you add license to model schema
+            url: "https://opensource.org/licenses/MIT",
+          }}
+          relatedItems={relatedCreations}
+          commentsSection={comments}
+        />
       </div>
     </section>
   );
