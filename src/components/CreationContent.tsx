@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Model, type MinimisUser, type ModelCreation, type ModelCreationComments, type CreationFile } from "@prisma/client";
+import { type Model, type MinimisUser, type ModelCreation, type ModelCreationComments, type CreationFile, type License } from "@prisma/client";
 import { cn } from "@/lib/utils";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { CreationHeader } from "@/components/CreationHeader";
 import { CreationSidebar } from "@/components/CreationSidebar";
 import { CreationEngagement } from "@/components/CreationEngagement";
 import { CreationComments } from "@/components/CreationComments";
+
 import { useRouter } from "next/navigation"; 
 
 interface CreationContentProps {
@@ -142,21 +143,21 @@ export function CreationContent({ creation, upvotes, isLiked }: CreationContentP
         <section
           id="description"
           ref={(ref) => addSectionRef("description", ref)}
-          className="prose my-8"
+          className="prose my-8 max-w-none"
         >
-          <h2>Description</h2>
-          {/* Description content will go here */}
+          <h2 className="text-3xl font-bold">Description</h2>
+          <RichTextContent content={creation.description} />
         </section>
 
         {/* Files Section */}
-        <section
+        {/* <section
           id="files"
           ref={(ref) => addSectionRef("files", ref)}
           className="prose mb-8"
         >
-          <h2>Files</h2>
+          <h2 className="text-3xl font-bold">Files</h2> */}
           {/* Files list will go here */}
-        </section>
+        {/* </section> */}
 
         {/* Comments Section */}
         <section
@@ -172,7 +173,10 @@ export function CreationContent({ creation, upvotes, isLiked }: CreationContentP
       </div>
 
       {/* Sidebar Column */}
-      <CreationSidebar activeSection={activeSection} />
+      <CreationSidebar
+        activeSection={activeSection}
+        license={creation.license}
+      />
     </div>
   );
 }

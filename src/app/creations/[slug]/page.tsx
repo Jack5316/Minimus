@@ -25,6 +25,7 @@ async function getCreation(slug: string) {
       model: true,
       user: true,
       upvotes: true,
+      license: true,
       comments: {
         include: {
           user: true  // Include the user relation for each comment
