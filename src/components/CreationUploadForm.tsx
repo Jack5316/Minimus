@@ -24,15 +24,21 @@ import {
 } from "@/components/ui/select"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { toast } from "sonner"
+import { TiptapEditor } from "@/components/ui/tiptap-editor"
 
 // Form schema based on ModelCreation
 const creationFormSchema = z.object({
   title: z.string()
     .min(3, "Title must be at least 3 characters")
     .max(150, "Title must be less than 150 characters"),
+  summary: z.string()
+    .min(10, "Summary must be at least 10 characters")
+    .max(400, "Summary must be less than 400 characters"),
   description: z.string()
-    .min(10, "Description must be at least 10 characters")
-    .max(1000, "Description must be less than 1000 characters"),
+    .min(10, "Description must be at least 10 characters"),
   modelId: z.string().min(1, "Please select a model"),
   licenseId: z.string().min(1, "Please select a license"),
   // We'll add file upload and tags later
@@ -41,19 +47,49 @@ const creationFormSchema = z.object({
 type CreationFormValues = z.infer<typeof creationFormSchema>
 
 export function CreationUploadForm() {
+  const router = useRouter()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
   const form = useForm<CreationFormValues>({
     resolver: zodResolver(creationFormSchema),
     defaultValues: {
       title: "",
+      summary: "",
       description: "",
       modelId: "",
       licenseId: "",
     },
   })
 
-  function onSubmit(data: CreationFormValues) {
-    console.log(data)
-    // We'll implement this later
+  async function onSubmit(data: CreationFormValues) {
+    try {
+      setIsSubmitting(true)
+
+      const response = await fetch("/api/creations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to create creation")
+      }
+
+      // Show success message
+      toast.success("Creation uploaded successfully!")
+
+      // Redirect to the new creation page
+      router.push(`/creations/${result.slug}`)
+    } catch (error) {
+      console.error("Submission error:", error)
+      toast.error("Failed to upload creation. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -64,51 +100,9 @@ export function CreationUploadForm() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            {/* Basic Info Section */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Basic Information</h3>
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Title</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter your creation title" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      Give your creation a clear, descriptive title
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="description"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Description</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Describe your creation..."
-                        className="min-h-[150px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Provide a detailed description of your creation. Markdown is supported.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
 
-            <Separator />
-
-            {/* Model Selection Section */}
-            <div className="space-y-4">
+             {/* Model Selection Section */}
+             <div className="space-y-4">
               <h3 className="text-lg font-medium">Model Selection</h3>
               <FormField
                 control={form.control}
@@ -129,7 +123,7 @@ export function CreationUploadForm() {
                       </SelectContent>
                     </Select>
                     <FormDescription>
-                      Choose the AI model you used for your creation
+                      Choose the AI model used for your creation
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -138,6 +132,73 @@ export function CreationUploadForm() {
             </div>
 
             <Separator />
+
+            {/* Creation Info Section */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Basic Information</h3>
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Title</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter your creation title" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Give your creation a clear, descriptive title
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="summary"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Summary</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="A brief summary of your creation..."
+                        className="min-h-[80px]"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      A short summary that will appear in the gallery view (max 400 characters)
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <TiptapEditor
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Describe your creation in detail..."
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Provide a detailed description of your creation. Rich text formatting is supported.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <Separator />
+
+
 
             {/* License Selection Section */}
             <div className="space-y-4">
@@ -169,7 +230,9 @@ export function CreationUploadForm() {
               />
             </div>
 
-            <Button type="submit">Upload Creation</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Uploading..." : "Upload Creation"}
+            </Button>
           </form>
         </Form>
       </CardContent>

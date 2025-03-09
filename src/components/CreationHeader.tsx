@@ -1,5 +1,5 @@
 import { type FC } from 'react';
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -26,19 +26,19 @@ export const CreationHeader: FC<CreationHeaderProps> = ({
         <h1 className="mb-2 max-w-3xl text-4xl font-bold md:text-7xl">
           {title}
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground italic">
           powered by <Link href={`/models/${modelSlug}`} className="hover:underline">{modelName}</Link>
         </p>
       </div>
 
       <div className="flex items-center gap-3 text-sm md:text-base">
         <Avatar className="h-8 w-8 border">
-          <AvatarImage src={creatorAvatar} />
+          <AvatarFallback>{creatorName.slice(0, 2).toUpperCase()}</AvatarFallback>
         </Avatar>
         <div className="flex items-center gap-2">
-          <Link href="#" className="font-medium hover:underline">
-            {creatorName}
-          </Link>
+          <p className="font-medium">
+            by {creatorName}
+          </p>
           <span className="text-muted-foreground">•</span>
           <time dateTime={timePosted.toISOString()} className="text-muted-foreground">
             {formatDistanceToNow(timePosted, { addSuffix: true })}

@@ -1,21 +1,35 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Model, type MinimisUser, type ModelCreation, type ModelCreationComments, type CreationFile } from "@prisma/client";
+import { type Model, type MinimisUser, type ModelCreation, type ModelCreationComments, type CreationFile, type License } from "@prisma/client";
 import { cn } from "@/lib/utils";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { CreationHeader } from "@/components/CreationHeader";
 import { CreationSidebar } from "@/components/CreationSidebar";
 import { CreationEngagement } from "@/components/CreationEngagement";
 import { CreationComments } from "@/components/CreationComments";
+import { Badge } from "@/components/ui/badge";
+import { ExternalLink } from "lucide-react";
+import { RichTextContent } from "@/components/RichTextContent";
+import { Prisma } from "@prisma/client";
+
+type CreationWithRelations = Prisma.ModelCreationGetPayload<{
+  include: {
+    model: true;
+    user: true;
+    license: true;
+    comments: {
+      include: {
+        user: true;
+      };
+    };
+    files: true;
+    tags: true;
+  };
+}>;
 
 interface CreationContentProps {
-  creation: ModelCreation & {
-    comments: ModelCreationComments[];
-    files: CreationFile[];
-    model: Model;
-    user: MinimisUser;
-  };
+  creation: CreationWithRelations;
 }
 
 export function CreationContent({ creation }: CreationContentProps) {
@@ -89,21 +103,21 @@ export function CreationContent({ creation }: CreationContentProps) {
         <section
           id="description"
           ref={(ref) => addSectionRef("description", ref)}
-          className="prose my-8"
+          className="prose my-8 max-w-none"
         >
-          <h2>Description</h2>
-          {/* Description content will go here */}
+          <h2 className="text-3xl font-bold">Description</h2>
+          <RichTextContent content={creation.description} />
         </section>
 
         {/* Files Section */}
-        <section
+        {/* <section
           id="files"
           ref={(ref) => addSectionRef("files", ref)}
           className="prose mb-8"
         >
-          <h2>Files</h2>
+          <h2 className="text-3xl font-bold">Files</h2> */}
           {/* Files list will go here */}
-        </section>
+        {/* </section> */}
 
         {/* Comments Section */}
         <section
@@ -119,7 +133,10 @@ export function CreationContent({ creation }: CreationContentProps) {
       </div>
 
       {/* Sidebar Column */}
-      <CreationSidebar activeSection={activeSection} />
+      <CreationSidebar
+        activeSection={activeSection}
+        license={creation.license}
+      />
     </div>
   );
 }
