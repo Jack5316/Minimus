@@ -1,18 +1,11 @@
 "use client";
 
 import { ReactNode } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ContentHeader } from "@/components/ContentHeader";
 import { ContentGallery } from "@/components/ContentGallery";
 import { ContentEngagement } from "@/components/ContentEngagement";
 import { ContentSidebar } from "@/components/ContentSidebar";
 import { RichTextContent } from "@/components/RichTextContent";
-
-interface Tab {
-  id: string;
-  label: string;
-  content: ReactNode | string;
-}
 
 interface ContentDisplayProps {
   // Content metadata
@@ -25,7 +18,6 @@ interface ContentDisplayProps {
   // Content details
   mainContent?: string;
   secondaryContent?: string;
-  tabs?: Tab[];
 
   // Images
   imageUrl?: string;
@@ -65,7 +57,6 @@ export function ContentDisplay({
   timePosted,
   mainContent,
   secondaryContent,
-  tabs,
   imageUrl,
   images,
   upvotes,
@@ -86,23 +77,6 @@ export function ContentDisplay({
   tags,
 }: ContentDisplayProps) {
   const isModel = contentType === "model";
-
-  // Default tabs if none provided
-  const contentTabs = tabs || [
-    {
-      id: "description",
-      label: "Description",
-      content: mainContent ? <RichTextContent content={mainContent} /> : null,
-    },
-  ];
-
-  if (isModel && secondaryContent && !tabs) {
-    contentTabs.push({
-      id: "ethics",
-      label: "Ethical Considerations",
-      content: <RichTextContent content={secondaryContent} />,
-    });
-  }
 
   // Handle engagement actions
   const handleLike = () => {
@@ -158,24 +132,24 @@ export function ContentDisplay({
           onRepository={isModel ? handleRepository : undefined}
         />
 
-        {contentTabs.length > 0 && (
-          <Tabs defaultValue={contentTabs[0].id} className="mt-8">
-            <TabsList className="grid w-full grid-cols-2">
-              {contentTabs.map((tab) => (
-                <TabsTrigger key={tab.id} value={tab.id}>
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+        {/* Main Content Section - No Tabs */}
+        {mainContent && (
+          <div className="mt-8">
+            {<h2 className="text-2xl font-semibold mb-4">Description</h2>}
+            <div className="prose max-w-none dark:prose-invert">
+              <RichTextContent content={mainContent} />
+            </div>
+          </div>
+        )}
 
-            {contentTabs.map((tab) => (
-              <TabsContent key={tab.id} value={tab.id} className="mt-6">
-                <div className="prose max-w-none dark:prose-invert">
-                  {tab.content}
-                </div>
-              </TabsContent>
-            ))}
-          </Tabs>
+        {/* Secondary Content Section (for models) */}
+        {secondaryContent && isModel && (
+          <div className="mt-8">
+            <h2 className="text-2xl font-semibold mb-4">Ethical Considerations</h2>
+            <div className="prose max-w-none dark:prose-invert">
+              <RichTextContent content={secondaryContent} />
+            </div>
+          </div>
         )}
 
         {/* Related Items Section */}
