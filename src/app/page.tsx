@@ -9,8 +9,8 @@ import { getAllModels } from "@/lib/services/modelServices";
 import { getAllModelCreations } from "@/lib/services/modelCreations";
 import { Prisma } from '@prisma/client';
 
-type Model = Prisma.ModelGetPayload<{}>;
-type ModelCreation = Prisma.ModelCreationGetPayload<{}>;
+type Model = Prisma.ModelGetPayload<object>;
+type ModelCreation = Prisma.ModelCreationGetPayload<object>;
 
 export default async function Home() {
 
