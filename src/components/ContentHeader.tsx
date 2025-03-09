@@ -20,18 +20,20 @@ export function ContentHeader({
   modelSlug,
   className,
 }: ContentHeaderProps) {
-  const creatorInitial = creatorName.charAt(0).toUpperCase();
+  const creatorInitials = creatorName.slice(0, 2).toUpperCase();
 
   return (
     <div className={`mb-8 ${className || ""}`}>
+      <div className="gap-4 mb-4">
+        <h1 className="text-4xl font-bold">{title}</h1>
+      </div>
       <div className="flex items-center gap-4 mb-4">
         <Avatar>
-          <AvatarImage src={`https://avatar.vercel.sh/${creatorName}`} />
-          <AvatarFallback>{creatorInitial}</AvatarFallback>
+          <AvatarFallback>{creatorInitials}</AvatarFallback>
         </Avatar>
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-medium">{creatorName}</span>
+            <span className="font-medium">by {creatorName}</span>
             <span className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">
               {formatDistanceToNow(timePosted, { addSuffix: true })}
@@ -47,7 +49,6 @@ export function ContentHeader({
           )}
         </div>
       </div>
-      <h1 className="text-4xl font-bold">{title}</h1>
     </div>
   );
 }
