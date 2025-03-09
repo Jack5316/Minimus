@@ -5,13 +5,15 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { useState } from "react";
 
 export function FilterableGallery({ title, filters, children }) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
+
     const [selectedFilters] = useState(() => {
-        const initialFilters =  Record<string, string> = {};
+        const initialFilters :  Record<string, string> = {};
         filters.forEach((filter) => {
           const value = searchParams.get(filter.key);
           if (value) {
@@ -19,9 +21,7 @@ export function FilterableGallery({ title, filters, children }) {
           }
         });
         return initialFilters;
-      };
-      
-      const selectedFilters = getSelectedFilters();
+      });
 
     const handleFilterChange = (key, value) => {
         const newFilters = { ...selectedFilters, [key]: value };
