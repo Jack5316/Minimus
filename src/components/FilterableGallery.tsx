@@ -7,18 +7,20 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
-export function FilterableGallery({ title, filters, children }) {
+export function FilterableGallery({ title, filters = [], children }) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const [selectedFilters, setSelectedFilters] = useState(() => {
         const initialFilters = {};
-        filters.forEach((filter) => {
-            const value = searchParams.get(filter.key);
-            if (value) {
-                initialFilters[filter.key] = value;
-            }
-        });
+        if (filters && filters.length > 0) {
+            filters.forEach((filter) => {
+                const value = searchParams.get(filter.key);
+                if (value) {
+                    initialFilters[filter.key] = value;
+                }
+            });
+        }
         return initialFilters;
     });
 
@@ -51,24 +53,28 @@ export function FilterableGallery({ title, filters, children }) {
                     )}
                 </div>
 
-                <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 lg:gap-x-3">
-                    {filters.map((filter) => (
-                        <div key={filter.key} className="shrink-0 md:w-52 lg:w-56">
-                            <Select onValueChange={(value) => handleFilterChange(filter.key, value)}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder={filter.name} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {filter.values.map((value) => (
-                                        <SelectItem key={value} value={value}>
-                                            {value}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    ))}
-                </div>
+
+                {filters && filters.length > 0 && (
+                    <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 lg:gap-x-3">
+                        {filters.map((filter) => (
+                            <div key={filter.key} className="shrink-0 md:w-52 lg:w-56">
+                                <Select onValueChange={(value) => handleFilterChange(filter.key, value)}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder={filter.name} />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {filter.values.map((value) => (
+                                            <SelectItem key={value} value={value}>
+                                                {value}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
 
                 <div className="grid gap-4 md:grid-cols-2 lg:gap-6 2xl:grid-cols-3">
                     {children}

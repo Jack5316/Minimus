@@ -15,24 +15,22 @@ export async function GET() {
     console.log("Session token in /api/user:", sessionToken);
 
     // Verify the JWT token
-    const decoded = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
-      userID: string;
-      username: string;
-      userRole: string;
-      isBanned: boolean;
-      isModerator: boolean;
-    };
+    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
 
-    // Add debug logging
-    console.log("Decoded user in /api/user:", decoded);
+    // Extract user data directly from the token
+    // Make sure userID is parsed as an integer
+    const userID = tokenData.userID ? parseInt(tokenData.userID) : null;
 
+    // Return user data directly from the token
     return NextResponse.json({
       user: {
-        userID: parseInt(decoded.userID),
-        username: decoded.username,
-        userRole: decoded.userRole,
-        isBanned: decoded.isBanned,
-        isModerator: decoded.isModerator,
+        userID: userID,
+        username: tokenData.username,
+        email: tokenData.email || "",
+        userRole: tokenData.userRole || tokenData.role, // Handle both formats
+        isBanned: tokenData.isBanned || false,
+        isModerator: tokenData.isModerator || false,
+
       }
     });
 
