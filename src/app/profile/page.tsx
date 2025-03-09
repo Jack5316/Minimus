@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GalleryCard } from "@/components/GalleryCard";
-import { FilterableGallery } from "@/components/FilterableGallery";
 import { EditProfileForm } from "@/components/edit-profile-form";
 import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen } from "lucide-react";
 
@@ -24,17 +23,18 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.user) {
           setUser(data.user);
-          fetchUserCreations(data.user.username);
-          fetchLikedCreations(data.user.username);
+          fetchUserCreations();
+          fetchLikedCreations();
         }
       } catch (error) {
         console.error("Error fetching user:", error);
       }
     };
 
-    const fetchUserCreations = async (username: string) => {
+    const fetchUserCreations = async () => {
       try {
-        const response = await fetch(`/api/creations?username=${username}`);
+        // Use the new API endpoint that uses user ID from the cookie
+        const response = await fetch("/api/user/creations");
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
@@ -43,7 +43,6 @@ export default function ProfilePage() {
             title: creation.title,
             summary: creation.summary || creation.description?.substring(0, 100) || "No description",
             imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
-            // Add other needed fields
           }));
           setCreations(formattedCreations);
           console.log("User creations loaded:", formattedCreations);
@@ -59,9 +58,10 @@ export default function ProfilePage() {
       }
     };
 
-    const fetchLikedCreations = async (username: string) => {
+    const fetchLikedCreations = async () => {
       try {
-        const response = await fetch(`/api/creations/liked?username=${username}`);
+        // Use the new API endpoint that uses user ID from the cookie
+        const response = await fetch("/api/user/liked");
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
@@ -70,7 +70,6 @@ export default function ProfilePage() {
             title: creation.title,
             summary: creation.summary || creation.description?.substring(0, 100) || "No description",
             imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
-            // Add other needed fields
           }));
           setLikedCreations(formattedCreations);
           console.log("Liked creations loaded:", formattedCreations);

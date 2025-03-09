@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
-import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
@@ -15,38 +14,19 @@ export async function GET() {
     // Verify the JWT token
     const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
 
-    // Handle both old and new token formats
-    const username = tokenData.username;
-    
-    // If the token has all the data we need, use it directly
-    if (tokenData.email && tokenData.userRole) {
-      return NextResponse.json({
-        user: {
-          username: tokenData.username,
-          email: tokenData.email,
-          userRole: tokenData.userRole,
-          isBanned: tokenData.isBanned,
-          isModerator: tokenData.isModerator,
-        }
-      });
-    }
-    
-    // Otherwise, fetch from database
-    const user = await prisma.minimisUser.findUnique({
-      where: { username }
-    });
+    // Extract user data directly from the token
+    // Make sure userID is parsed as an integer
+    const userID = tokenData.userID ? parseInt(tokenData.userID) : null;
 
-    if (!user) {
-      return NextResponse.json({ user: null });
-    }
-
+    // Return user data directly from the token
     return NextResponse.json({
       user: {
-        username: user.username,
-        email: user.email,
-        userRole: user.userRole,
-        isBanned: user.isBanned,
-        isModerator: user.isModerator,
+        userID: userID,
+        username: tokenData.username,
+        email: tokenData.email || "",
+        userRole: tokenData.userRole || tokenData.role, // Handle both formats
+        isBanned: tokenData.isBanned || false,
+        isModerator: tokenData.isModerator || false,
       }
     });
 

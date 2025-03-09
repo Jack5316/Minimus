@@ -22,9 +22,16 @@ export async function PUT(request: Request) {
     // Verify the JWT token
     const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
     
-    // Get the current user
+    // Make sure we have a userID and it's parsed as an integer
+    const userID = tokenData.userID ? parseInt(tokenData.userID) : null;
+    
+    if (!userID) {
+      return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+    }
+    
+    // Get the current user directly using ID from token
     const currentUser = await prisma.minimisUser.findUnique({
-      where: { username: tokenData.username }
+      where: { userID }
     });
 
     if (!currentUser) {
@@ -63,7 +70,7 @@ export async function PUT(request: Request) {
 
     // Update the user
     const updatedUser = await prisma.minimisUser.update({
-      where: { userID: currentUser.userID },
+      where: { userID },
       data: {
         email,
         userRole,
@@ -96,9 +103,12 @@ export async function PUT(request: Request) {
     return NextResponse.json({ 
       success: true, 
       user: {
+        userID,
         username: updatedUser.username,
         email: updatedUser.email,
         userRole: updatedUser.userRole,
+        isBanned: updatedUser.isBanned,
+        isModerator: updatedUser.isModerator
       }
     });
 
