@@ -24,6 +24,7 @@ async function getCreation(slug: string) {
     include: {
       model: true,
       user: true,
+      upvotes: true,
       license: true,
       comments: {
         include: {
@@ -71,7 +72,13 @@ export default async function Page({ params }: PageProps) {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <CreationContent creation={creation} />
+        <CreationContent
+          creation={creation}
+          model={creation.model}
+          user={creation.user}
+          upvotes={creation.upvotes.reduce((acc, upvote) => acc + (upvote.isLiked ? 1 : 0), 0)}
+          isLiked={creation.upvotes.find(upvote => upvote.userID === creation.user.userID)?.isLiked}
+        />
       </div>
     </section>
   );

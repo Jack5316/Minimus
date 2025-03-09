@@ -4,7 +4,6 @@ import { Heart, MessageCircle, Download, Share2 } from "lucide-react";
 
 interface CreationEngagementProps {
   upvotes: number;
-  downvotes: number;
   commentsCount: number;
   downloadsCount: number;
   onLike?: () => void;
@@ -14,7 +13,6 @@ interface CreationEngagementProps {
 
 export const CreationEngagement: FC<CreationEngagementProps> = ({
   upvotes,
-  downvotes,
   commentsCount,
   downloadsCount,
   onLike,
