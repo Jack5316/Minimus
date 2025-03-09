@@ -1,11 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getModelBySlug } from "@/lib/services/modelServices";
 import {
-  CheckCircle2,
   Home,
   Download,
   PlayCircle,
-  Share2,
   Github,
   Monitor,
   Terminal,
