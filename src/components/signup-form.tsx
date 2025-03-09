@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -21,21 +21,36 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { InfoCircledIcon } from "@radix-ui/react-icons"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Sparkles, AlertCircle } from "lucide-react"
 
 export function SignUpForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [showWelcomeMessage, setShowWelcomeMessage] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Local state for form fields
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("student"); // "student", "teacher", or "universityPartner"
   const [username, setUsername] = useState("");
 
+  // Check for email parameter in URL
+  useEffect(() => {
+    const emailParam = searchParams.get("email");
+    if (emailParam) {
+      setEmail(emailParam);
+      setShowWelcomeMessage(true);
+    }
+  }, [searchParams]);
+
   // Handle form submission
   async function handleSignUp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError(null);
 
     try {
       // Call your /api/signup endpoint
@@ -45,27 +60,50 @@ export function SignUpForm({
         body: JSON.stringify({
           email,
           userRole: role, // Must match the Prisma enum: "student" | "teacher" | "universityPartner"
+          username,
         }),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        console.error("Signup failed");
+        if (response.status === 409) {
+          setError("An account with this email already exists. Please log in instead.");
+          return;
+        }
+        setError(data.error || "Failed to create account. Please try again.");
         return;
       }
 
-      const data = await response.json();
       if (data.success) {
-        // Signup successful; redirect to login or show success message
-        router.push("/login");
+        // Signup successful; redirect to login with email parameter
+        router.push(`/login?email=${encodeURIComponent(email)}&new=true`);
       } else {
-        console.error(data.error || "Unknown signup error");
+        setError(data.error || "Unknown signup error");
       }
     } catch (error) {
-      console.error("Signup error:", error);
+      setError("An unexpected error occurred. Please try again.");
     }
   }
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
+      {showWelcomeMessage && (
+        <Alert>
+          <Sparkles className="h-4 w-4" />
+          <AlertTitle>Welcome to Minimis!</AlertTitle>
+          <AlertDescription>
+            We noticed you don't have an account yet. Let's create one for you!
+          </AlertDescription>
+        </Alert>
+      )}
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
       <Card className="overflow-hidden">
         <CardContent className="grid p-0 md:grid-cols-2">
           <form onSubmit={handleSignUp} className="p-6 md:p-8">
@@ -76,6 +114,7 @@ export function SignUpForm({
                   Create your account to start sharing now
                 </p>
               </div>
+
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -83,7 +122,7 @@ export function SignUpForm({
                   type="email"
                   placeholder="minimis@example.com"
                   required
-                  value = {email}
+                  value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>

@@ -1,11 +1,15 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState } from "react";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 export function FilterableGallery({ title, filters, children }) {
     const router = useRouter();
+    const pathname = usePathname();
     const searchParams = useSearchParams();
     const [selectedFilters, setSelectedFilters] = useState(() => {
         const initialFilters = {};
@@ -18,29 +22,35 @@ export function FilterableGallery({ title, filters, children }) {
         return initialFilters;
     });
 
-   
     const handleFilterChange = (key, value) => {
         const newFilters = { ...selectedFilters, [key]: value };
-
-       
         const params = new URLSearchParams();
         Object.entries(newFilters).forEach(([k, v]) => {
             if (v) params.set(k, v);
         });
-
         router.push(`?${params.toString()}`);
     };
+
+    // Determine if we're on the creations page
+    const isCreationsPage = pathname.includes('/creations');
 
     return (
         <section className="py-32">
             <div className="container">
-                <div className="mb-8 md:mb-10 lg:mb-12">
-                    <h2 className="mb-6 w-full text-4xl font-medium md:mb-14 md:text-5xl lg:mb-16 lg:text-6xl">
+                <div className="mb-8 md:mb-10 lg:mb-12 flex justify-between items-center">
+                    <h2 className="w-full text-4xl font-medium md:text-5xl lg:text-6xl">
                         {title}
                     </h2>
+                    {isCreationsPage && (
+                        <Button asChild className="shrink-0">
+                            <Link href="/creations/upload">
+                                <Plus className="mr-2 h-4 w-4" />
+                                Share Your Creation
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
-           
                 <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 lg:gap-x-3">
                     {filters.map((filter) => (
                         <div key={filter.key} className="shrink-0 md:w-52 lg:w-56">
@@ -60,7 +70,6 @@ export function FilterableGallery({ title, filters, children }) {
                     ))}
                 </div>
 
-             
                 <div className="grid gap-4 md:grid-cols-2 lg:gap-6 2xl:grid-cols-3">
                     {children}
                 </div>

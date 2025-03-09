@@ -26,8 +26,26 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import DownloadButton from '@/components/ui/download-button';
 
+import { Metadata } from 'next';
+
+
+export const generateMetadata = async ({ params }: { params: { slug: string } }): Promise<Metadata> => {
+  const { slug } = await params;
+  const model = await getModelBySlug(slug);
+
+  if (!model) {
+    notFound();
+  }
+
+  return {
+    title: model.title,
+    description: model.summary,
+  };
+};
+
 export default async function ModelPage({ params }: { params: { slug: string } }) {
-  const model = await getModelBySlug(params.slug);
+  const { slug } = await params;
+  const model = await getModelBySlug(slug);
 
   if (!model) {
     notFound();

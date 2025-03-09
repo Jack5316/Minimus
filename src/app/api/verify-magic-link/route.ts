@@ -6,8 +6,10 @@ import jwt from "jsonwebtoken";
 
 export async function GET(request: Request) {
   try {
+    console.log("Verifying magic link...");
     const { searchParams } = new URL(request.url);
     const token = searchParams.get("token");
+    console.log("Token received:", token);
 
     if (!token) {
       return NextResponse.redirect("/login?error=missing-token");
@@ -34,17 +36,24 @@ export async function GET(request: Request) {
       return NextResponse.redirect("/login?error=user-not-found");
     }
 
+    console.log("User found:", user);
+    console.log("Setting session cookie...");
+
     // Create a JWT with user info (ID + role)
-    // Make sure you have JWT_SECRET in your .env
     const sessionToken = jwt.sign(
-      { userID: user.userID, role: user.userRole },
+      { userID: user.userID.toString(), 
+        role: user.userRole,
+        username: user.username,
+        isBanned: user.isBanned,
+        isModerator: user.isModerator},
       process.env.JWT_SECRET! || "dev_secret",
       { expiresIn: "7d" }
     );
 
-    // Set the cookie
-    const response = NextResponse.redirect("/");
-    response.cookies.set("session", sessionToken, {
+    // Set the cookie and redirect to profile
+    const response = NextResponse.redirect(new URL("/profile", request.url));
+    const cookieStore = await cookies();
+    cookieStore.set("session", sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       path: "/",
@@ -54,6 +63,6 @@ export async function GET(request: Request) {
     return response;
   } catch (error) {
     console.error("Verify Magic Link error:", error);
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL("/login?error=verification-failed", request.url));
   }
 }

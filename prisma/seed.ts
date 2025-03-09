@@ -3,6 +3,36 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+  // First create licenses (move this to the top before model creations)
+  const mitLicense = await prisma.license.upsert({
+    where: { name: "MIT License" },
+    update: {},
+    create: {
+      name: "MIT License",
+      description: "A permissive license that allows for reuse with few restrictions",
+      url: "https://opensource.org/licenses/MIT"
+    }
+  });
+
+  const ccLicense = await prisma.license.upsert({
+    where: { name: "Creative Commons BY-SA 4.0" },
+    update: {},
+    create: {
+      name: "Creative Commons BY-SA 4.0",
+      description: "Share and adapt with attribution and share-alike terms",
+      url: "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  });
+
+  const apacheLicense = await prisma.license.upsert({
+    where: { name: "Apache 2.0" },
+    update: {},
+    create: {
+      name: "Apache 2.0",
+      description: "A permissive license with patent rights and trademark requirements",
+      url: "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+  });
 
   // Seeding Models
   const model1 = await prisma.model.upsert({
@@ -80,7 +110,7 @@ async function main() {
         modelSize: 'small',    // Use number for modelSize
         modelDifficulty: 'medium', // Enum value should be capitalized
         summary: 'A powerful AI that listens to your words and magically transforms them into accurate transcriptions, no matter the language!',
-        imageUrl: 'https://nordicapis.com/5-best-speech-to-text-apis/',
+        imageUrl: 'https://nordicapis.com/wp-content/uploads/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
         fullDescription: "A C/C++ implementation of OpenAI's Whisper model for efficient speech recognition in low-resource environments. Perfect for transcribing lectures, creating real-time notes, and making content more accessible."
     }
   });
@@ -132,6 +162,7 @@ async function main() {
     update: {},
     create: {
       email: 'abc@gmail.com',
+      username: 'Bobby',
       userRole: 'student',
       isBanned:   false,
       isModerator: false,
@@ -140,68 +171,83 @@ async function main() {
 
   const modelCreation1 = await prisma.modelCreation.upsert({
     where: {
-        creationID: 1 // new creation
+      creationID: 1
     },
     update: {},
     create: {
       title: "AI Art Gallery",
-      description: "A collection of community-created artwork using our AI models.",
-      summary: "A collection of community-created artwork using our AI models.",
+      slug: "ai-art-gallery",
+      description: "A comprehensive collection of AI-generated artwork showcasing the capabilities of modern image generation models. This gallery features a diverse range of styles, from photorealistic landscapes to abstract compositions. Each piece demonstrates different aspects of the AI's capabilities, including color theory, composition, and artistic techniques. The collection also includes detailed information about the prompts and parameters used to generate each piece, making it an excellent resource for both artists and developers interested in AI art generation.",
+      summary: "Curated showcase of AI-generated artwork demonstrating various styles and techniques, with detailed prompt information.",
       numberOfUpvote: 95,
       numberOfDownvote: 5,
       modelID: 1,
       userID: 1,
       timePosted: new Date('2025-02-20T19:45:00Z'),
       promptsUsed: "A futuristic cityscape at night",
-
-      url: "/projects/ai-art",
       imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
+      licenseId: ccLicense.id
     }
   });
 
-
   const modelCreation2 = await prisma.modelCreation.upsert({
     where: {
-        creationID: 2 // new creation
+      creationID: 2
     },
     update: {},
     create: {
       title: "Text Adventure Game",
-      description: "Lord of The Rings inspired game!",
-      summary: "An interactive story generator powered by AI language models.",
+      slug: "text-adventure-game",
+      description: "An immersive Lord of The Rings inspired text adventure game that leverages advanced language models for dynamic storytelling. Players embark on an epic journey through Middle-earth, making choices that affect the narrative outcome. The game features a complex branching narrative system, character development, and environmental storytelling. Each playthrough is unique, as the AI adapts the story based on player choices and generates new content on the fly. The game includes multiple endings, side quests, and interactive dialogue with memorable characters from Tolkien's universe.",
+      summary: "Interactive fantasy game using AI for dynamic storytelling in a Middle-earth setting.",
       numberOfUpvote: 1,
       numberOfDownvote: 0,
       modelID: 3,
       userID: 1,
       timePosted: new Date('2025-02-21T19:45:00Z'),
       promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
-
-      url: "/projects/text-adventure",
       imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
+      licenseId: mitLicense.id
     }
   });
 
   const modelCreation3 = await prisma.modelCreation.upsert({
     where: {
-        creationID: 3 // new creation
+      creationID: 3
     },
     update: {},
     create: {
       title: "Transformers 3: Dark of The Moon Subtitles",
-      description: "The best movie's subtitles",
-      summary: "Subtitles for the movie Transformers 3: Dark of The Moon",
+      slug: "transformers-3-subtitles",
+      description: "High-quality, AI-generated subtitles for Transformers 3: Dark of The Moon, created using advanced speech recognition technology. This project includes manually verified timestamps, proper formatting for both dialogue and sound effects, and multi-language support. The subtitles have been carefully synchronized with the film's audio and include special annotations for robot voices and mechanical sounds. Additional features include HDR metadata for optimal display on various devices, closed captioning for the hearing impaired, and detailed documentation of the transcription process.",
+      summary: "Accurate, multi-language subtitles for Transformers 3 with special formatting for robot voices and sound effects.",
       numberOfUpvote: 1000,
       numberOfDownvote: 0,
       modelID: 2,
       userID: 1,
       timePosted: new Date('2025-02-22T19:45:00Z'),
       promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
-
-      url: "/projects/transformers-subtitles",
       imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
+      licenseId: apacheLicense.id
     }
   });
 
+  // Create some tags
+  const tags = await Promise.all([
+    "Image Generation",
+    "Text Generation",
+    "Audio Processing",
+    "Computer Vision",
+    "NLP",
+    "Beginner Friendly",
+    "Advanced"
+  ].map(tagName =>
+    prisma.creationTag.upsert({
+      where: { name: tagName },
+      update: {},
+      create: { name: tagName }
+    })
+  ));
 
   console.log('Database seeded!');
 }
