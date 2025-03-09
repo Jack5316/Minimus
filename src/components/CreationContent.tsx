@@ -1,15 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Model, type MinimisUser, type ModelCreation, type ModelCreationComments, type CreationFile, type License } from "@prisma/client";
-import { cn } from "@/lib/utils";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { CreationHeader } from "@/components/CreationHeader";
 import { CreationSidebar } from "@/components/CreationSidebar";
 import { CreationEngagement } from "@/components/CreationEngagement";
 import { CreationComments } from "@/components/CreationComments";
-import { Badge } from "@/components/ui/badge";
-import { ExternalLink } from "lucide-react";
 import { RichTextContent } from "@/components/RichTextContent";
 import { Prisma } from "@prisma/client";
 
