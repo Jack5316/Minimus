@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useState } from "react";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -11,16 +10,18 @@ export function FilterableGallery({ title, filters, children }) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const [selectedFilters, setSelectedFilters] = useState(() => {
-        const initialFilters = {};
+    const getSelectedFilters = () => {
+        const initialFilters: Record<string, string> = {};
         filters.forEach((filter) => {
-            const value = searchParams.get(filter.key);
-            if (value) {
-                initialFilters[filter.key] = value;
-            }
+          const value = searchParams.get(filter.key);
+          if (value) {
+            initialFilters[filter.key] = value;
+          }
         });
         return initialFilters;
-    });
+      };
+      
+      const selectedFilters = getSelectedFilters();
 
     const handleFilterChange = (key, value) => {
         const newFilters = { ...selectedFilters, [key]: value };
