@@ -12,11 +12,11 @@ interface CreationsPageProps {
 }
 
 export default async function Creations({ searchParams }: CreationsPageProps) {
-    const filterConditions: any = {};
+    const filterConditions: Record<string, string> = {};
 
     if (searchParams.category && typeof searchParams.category === "string") {
         filterConditions.category = searchParams.category;
-    }
+    } 
 
     let orderByCondition: Prisma.ModelCreationOrderByWithRelationInput = { creationID: Prisma.SortOrder.desc };
     if (searchParams.popularity === "Most Liked") {
