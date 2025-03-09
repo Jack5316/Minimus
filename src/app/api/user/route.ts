@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
-import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
@@ -13,7 +12,7 @@ export async function GET() {
     }
 
     // Add debug logging
-    console.log("Session token in /api/user:", sessionToken);
+    //console.log("Session token in /api/user:", sessionToken);
 
     // Verify the JWT token
     const decoded = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
@@ -25,7 +24,7 @@ export async function GET() {
     };
 
     // Add debug logging
-    console.log("Decoded user in /api/user:", decoded);
+    //console.log("Decoded user in /api/user:", decoded);
 
     return NextResponse.json({
       user: {
