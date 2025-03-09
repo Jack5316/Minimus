@@ -1,5 +1,5 @@
 import { type FC } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -8,7 +8,7 @@ interface CreationHeaderProps {
   modelName: string;
   modelSlug: string;
   creatorName: string;
-  creatorAvatar?: string;
+  //creatorAvatar?: string;
   timePosted: Date;
 }
 
@@ -17,7 +17,7 @@ export const CreationHeader: FC<CreationHeaderProps> = ({
   modelName,
   modelSlug,
   creatorName,
-  creatorAvatar = "https://github.com/shadcn.png", // default avatar
+  //creatorAvatar = "https://github.com/shadcn.png", // default avatar
   timePosted
 }) => {
   return (
