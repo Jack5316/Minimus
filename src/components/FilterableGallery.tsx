@@ -7,7 +7,14 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
-export function FilterableGallery({ title, filters, children }) {
+interface FilterableGalleryProps {
+    title: string;
+    filters: Filter[];
+    children: React.ReactNode;
+    action?: React.ReactNode;
+}
+
+export function FilterableGallery({ title, filters, children, action }: FilterableGalleryProps) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -49,6 +56,7 @@ export function FilterableGallery({ title, filters, children }) {
                             </Link>
                         </Button>
                     )}
+                    {action && <div className="mt-4 sm:mt-0">{action}</div>}
                 </div>
 
                 <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 lg:gap-x-3">

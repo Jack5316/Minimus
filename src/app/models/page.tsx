@@ -2,7 +2,9 @@ import { GalleryCard } from "@/components/GalleryCard";
 import { FilterableGallery } from "@/components/FilterableGallery";
 import { prisma } from "@/lib/prisma";
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import Link from "next/link";
 
 export const metadata: Metadata = {
     title: "Models",
@@ -46,7 +48,18 @@ export default async function Models({
   });
 
   return (
-    <FilterableGallery title="All Models" filters={modelFilters}>
+    <FilterableGallery
+      title="All Models"
+      filters={modelFilters}
+      action={
+        <Button asChild>
+          <Link href="/models/upload">
+            <Plus className="mr-2 h-4 w-4" />
+            Upload Model
+          </Link>
+        </Button>
+      }
+    >
         {models.map((model) => (
             <GalleryCard
                 key={model.modelID}
