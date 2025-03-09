@@ -24,6 +24,7 @@ async function getCreation(slug: string) {
     include: {
       model: true,
       user: true,
+      upvotes: true,
       comments: {
         include: {
           user: true  // Include the user relation for each comment
@@ -74,6 +75,8 @@ export default async function Page({ params }: PageProps) {
           creation={creation}
           model={creation.model}
           user={creation.user}
+          upvotes={creation.upvotes.reduce((acc, upvote) => acc + (upvote.isLiked ? 1 : 0), 0)}
+          isLiked={creation.upvotes.find(upvote => upvote.userID === creation.user.userID)?.isLiked}
         />
       </div>
     </section>
