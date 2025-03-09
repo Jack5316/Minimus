@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
-import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
@@ -9,10 +8,10 @@ export async function GET() {
     const sessionToken = cookieStore.get("session")?.value;
 
     if (!sessionToken) {
-      return NextResponse.json({ user: null });
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
-    // Add debug logging
+    //Add debug logging
     console.log("Session token in /api/user:", sessionToken);
 
     // Verify the JWT token
@@ -39,6 +38,6 @@ export async function GET() {
 
   } catch (error) {
     console.error("User fetch error:", error);
-    return NextResponse.json({ user: null });
+    return NextResponse.json({ error: 'Failed to retrieve user' }, { status: 500 });
   }
 }
