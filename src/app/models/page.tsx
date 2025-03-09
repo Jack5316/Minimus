@@ -2,7 +2,6 @@ import { GalleryCard } from "@/components/GalleryCard";
 import { FilterableGallery } from "@/components/FilterableGallery";
 import { prisma } from "@/lib/prisma";
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
     title: "Models",
@@ -14,16 +13,12 @@ const modelFilters = [
     { name: "Model Type", key: "modelType", values: ["text", "image", "audio"] },
 ];
 
-interface ModelsPageProps {
-    searchParams: { [key: string]: string | string[] | undefined };
-}
-
 export default async function Models({
   searchParams,
 }: {
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
-  const filterConditions: any = {};
+  const filterConditions: Record<string, string> = {};
   const params = await searchParams;
 
   if (params.modelDifficulty && typeof params.modelDifficulty === "string") {
