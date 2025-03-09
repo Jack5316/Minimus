@@ -1,8 +1,35 @@
 import { prisma } from "@/lib/prisma"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
 import { NextResponse } from "next/server"
 import * as z from "zod"
+import { cookies } from "next/headers"
+import jwt from "jsonwebtoken"
+
+// Helper function to generate a URL-friendly slug
+function generateSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+// Helper function to ensure slug uniqueness
+async function ensureUniqueSlug(baseSlug: string): Promise<string> {
+  let slug = baseSlug;
+  let counter = 1;
+
+  while (true) {
+    const existing = await prisma.model.findUnique({
+      where: { slug },
+    });
+
+    if (!existing) {
+      return slug;
+    }
+
+    slug = `${baseSlug}-${counter}`;
+    counter++;
+  }
+}
 
 const modelSchema = z.object({
   title: z.string().min(3).max(50),
@@ -19,15 +46,32 @@ const modelSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions)
+    // 1. Get and verify the session token
+    const cookiesList = await cookies();
+    const token = cookiesList.get("session")?.value;
 
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    if (!token) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
     }
 
+    // 2. Verify the token and get the user ID
+    const user = jwt.verify(token, process.env.JWT_SECRET!) as { userID: string | number };
+    const userID = typeof user.userID === 'string' ? parseInt(user.userID) : user.userID;
+
+    if (isNaN(userID)) {
+      return NextResponse.json(
+        { error: "Invalid user ID" },
+        { status: 400 }
+      );
+    }
+
+    // 3. Parse the request body
     const body = await request.json()
 
-    // Validate the request body
+    // 4. Validate the request body
     const validationResult = modelSchema.safeParse(body)
 
     if (!validationResult.success) {
@@ -39,23 +83,18 @@ export async function POST(request: Request) {
 
     const data = validationResult.data
 
-    // Check if slug is already taken
-    const existingModel = await prisma.model.findUnique({
-      where: { slug: data.slug },
-    })
-
-    if (existingModel) {
-      return NextResponse.json(
-        { error: "Slug already exists. Please choose a different one." },
-        { status: 400 }
-      )
+    // 5. Generate and ensure unique slug if needed
+    let slug = data.slug;
+    if (!slug) {
+      const baseSlug = generateSlug(data.title);
+      slug = await ensureUniqueSlug(baseSlug);
     }
 
-    // Create the model
+    // 6. Create the model
     const model = await prisma.model.create({
       data: {
         title: data.title,
-        slug: data.slug,
+        slug: slug,
         repoLink: data.repoLink,
         summary: data.summary,
         fullDescription: data.fullDescription,
@@ -78,6 +117,7 @@ export async function POST(request: Request) {
       },
     })
 
+    // 7. Return the model data
     return NextResponse.json({
       success: true,
       slug: model.slug
