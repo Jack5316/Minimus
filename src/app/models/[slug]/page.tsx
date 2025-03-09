@@ -23,7 +23,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import DownloadButton from '@/components/ui/download-button';
-
+import Image from 'next/image'
 import { Metadata } from 'next';
 
 
@@ -83,11 +83,15 @@ export default async function ModelPage({ params }: { params: { slug: string } }
           {/* Left Column */}
           <article className="order-2 md:order-1">
             <div className="mb-8">
-              <img
-                src={model.imageUrl || "/gallery-placeholder.svg"}
-                alt={model.title}
-                className="aspect-video w-full rounded-lg object-cover"
-              />
+            <Image
+              src={model.imageUrl || "/gallery-placeholder.svg"}
+              alt={model.title}
+              width={500} // Adjust based on your design, or use responsive sizing
+              height={400}
+              className="w-full rounded-lg object-cover"
+              priority={model.imageUrl ? false : true} // Prioritise placeholder for better UX
+              placeholder="empty" // or use "blur" if you want a blur-up effect
+            />
             </div>
 
             <Tabs defaultValue="overview" className="mt-8">
