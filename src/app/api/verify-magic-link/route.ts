@@ -36,13 +36,14 @@ export async function GET(request: Request) {
       return NextResponse.redirect("/login?error=user-not-found");
     }
 
-    console.log("User found:", user);
-    console.log("Setting session cookie...");
+    //console.log("User found:", user);
+    //console.log("Setting session cookie...");
 
     // Create a JWT with user info (ID + role)
     const sessionToken = jwt.sign(
-      { userID: user.userID.toString(), 
+      { userID: user.userID, 
         role: user.userRole,
+        email: user.email,
         username: user.username,
         isBanned: user.isBanned,
         isModerator: user.isModerator},
