@@ -1,14 +1,13 @@
 import { ArrowRight } from "lucide-react";
 
 interface GalleryCardProps {
-  id: number;
   title: string;
   summary: string;
   slug: string;
   image: string;
 }
 
-const GalleryCard = ({ id, title, summary, slug, image }: GalleryCardProps) => {
+const GalleryCard = ({ title, summary, slug, image }: GalleryCardProps) => {
   return (
     <a
       href={slug}
