@@ -63,7 +63,6 @@ interface Navbar1Props {
       url: string;
     };
   };
-  currentUser?: User;
 }
 
 const Navbar1 = ({
@@ -155,7 +154,6 @@ const Navbar1 = ({
     login: { text: "Log in", url: "/auth/login" },
     signup: { text: "Sign up", url: "/auth/signup" }
   },
-  currentUser
 }: Navbar1Props) => {
   const router = useRouter();
   const [user, setUser] = useState<User>(null);

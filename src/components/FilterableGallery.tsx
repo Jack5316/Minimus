@@ -11,7 +11,7 @@ export function FilterableGallery({ title, filters, children }) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const [selectedFilters, setSelectedFilters] = useState(() => {
+    const [selectedFilters] = useState(() => {
         const initialFilters = {};
         filters.forEach((filter) => {
             const value = searchParams.get(filter.key);

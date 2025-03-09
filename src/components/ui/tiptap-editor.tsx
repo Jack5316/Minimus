@@ -4,7 +4,7 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Link from '@tiptap/extension-link'
 import CodeBlock from '@tiptap/extension-code-block'
-import { Button } from './button'
+import { Editor } from '@tiptap/react'
 import {
   Bold,
   Heading2,
@@ -18,7 +18,7 @@ import {
 import { cn } from '@/lib/utils'
 
 // Separate the MenuBar into its own component outside the form context
-function MenuBar({ editor }: { editor: any }) {
+function MenuBar({ editor }: { editor: Editor | null }) {
   if (!editor) {
     return null
   }
@@ -98,10 +98,9 @@ function MenuBar({ editor }: { editor: any }) {
 interface TiptapEditorProps {
   value: string
   onChange: (value: string) => void
-  placeholder?: string
 }
 
-export function TiptapEditor({ value, onChange, placeholder }: TiptapEditorProps) {
+export function TiptapEditor({ value, onChange }: TiptapEditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
