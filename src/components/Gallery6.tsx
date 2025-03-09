@@ -23,7 +23,6 @@ interface GalleryItem {
 interface Gallery6Props {
   heading?: string;
   subheading?: string;
-  demoUrl?: string;
   items?: GalleryItem[];
   seeAllButton?: {
     text: string;
@@ -34,7 +33,6 @@ interface Gallery6Props {
 const Gallery6 = ({
   heading = "Gallery",
   subheading,
-  demoUrl = "https://www.shadcnblocks.com",
   items = [],
   seeAllButton,
 }: Gallery6Props) => {
