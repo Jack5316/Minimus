@@ -47,15 +47,6 @@ export function ModelContent({ model }: ModelContentProps) {
           />
         </div>
 
-        <div className="flex flex-wrap gap-4 mb-8">
-          <Button asChild>
-            <a href={model.repoLink} target="_blank" rel="noopener noreferrer">
-              <Github className="mr-2 h-4 w-4" />
-              View Repository
-            </a>
-          </Button>
-        </div>
-
         <Tabs defaultValue="description" className="mt-8">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="description">Description</TabsTrigger>
@@ -103,22 +94,33 @@ export function ModelContent({ model }: ModelContentProps) {
             <h3 className="font-medium mb-2">About this Model</h3>
             <p className="text-sm text-muted-foreground mb-4">{model.summary}</p>
 
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Type:</span>
-                <span className="font-medium">{model.modelType}</span>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Type:</span>
+                  <span className="font-medium">{model.modelType}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Size:</span>
+                  <span className="font-medium">{model.modelSize}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Difficulty:</span>
+                  <span className="font-medium">{model.modelDifficulty}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Hardware:</span>
+                  <span className="font-medium">{model.hardwareReqs}</span>
+                </div>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Size:</span>
-                <span className="font-medium">{model.modelSize}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Difficulty:</span>
-                <span className="font-medium">{model.modelDifficulty}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Hardware:</span>
-                <span className="font-medium">{model.hardwareReqs}</span>
+
+              <div>
+                <Button asChild className="w-full">
+                  <a href={model.repoLink} target="_blank" rel="noopener noreferrer">
+                    <Github className="mr-2 h-4 w-4" />
+                    View Repository
+                  </a>
+                </Button>
               </div>
             </div>
           </div>
