@@ -39,14 +39,16 @@ export async function GET(request: Request) {
     //console.log("User found:", user);
     //console.log("Setting session cookie...");
 
-    // Create a JWT with user info (ID + role)
+    // Create a JWT with user info (ID + role) - using consistent field names
     const sessionToken = jwt.sign(
       { userID: user.userID, 
         role: user.userRole,
         email: user.email,
         username: user.username,
+        email: user.email,
         isBanned: user.isBanned,
-        isModerator: user.isModerator},
+        isModerator: user.isModerator
+      },
       process.env.JWT_SECRET! || "dev_secret",
       { expiresIn: "7d" }
     );

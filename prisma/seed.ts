@@ -177,10 +177,8 @@ async function main() {
     create: {
       title: "AI Art Gallery",
       slug: "ai-art-gallery",
-      description: "A comprehensive collection of AI-generated artwork showcasing the capabilities of modern image generation models. This gallery features a diverse range of styles, from photorealistic landscapes to abstract compositions. Each piece demonstrates different aspects of the AI's capabilities, including color theory, composition, and artistic techniques. The collection also includes detailed information about the prompts and parameters used to generate each piece, making it an excellent resource for both artists and developers interested in AI art generation.",
-      summary: "Curated showcase of AI-generated artwork demonstrating various styles and techniques, with detailed prompt information.",
-      numberOfUpvote: 95,
-      numberOfDownvote: 5,
+      description: "A collection of community-created artwork using our AI models.",
+      summary: "A collection of community-created artwork using our AI models.",
       modelID: 1,
       userID: 1,
       timePosted: new Date('2025-02-20T19:45:00Z'),
@@ -198,10 +196,8 @@ async function main() {
     create: {
       title: "Text Adventure Game",
       slug: "text-adventure-game",
-      description: "An immersive Lord of The Rings inspired text adventure game that leverages advanced language models for dynamic storytelling. Players embark on an epic journey through Middle-earth, making choices that affect the narrative outcome. The game features a complex branching narrative system, character development, and environmental storytelling. Each playthrough is unique, as the AI adapts the story based on player choices and generates new content on the fly. The game includes multiple endings, side quests, and interactive dialogue with memorable characters from Tolkien's universe.",
-      summary: "Interactive fantasy game using AI for dynamic storytelling in a Middle-earth setting.",
-      numberOfUpvote: 1,
-      numberOfDownvote: 0,
+      description: "Lord of The Rings inspired game!",
+      summary: "An interactive story generator powered by AI language models.",
       modelID: 3,
       userID: 1,
       timePosted: new Date('2025-02-21T19:45:00Z'),
@@ -219,10 +215,8 @@ async function main() {
     create: {
       title: "Transformers 3: Dark of The Moon Subtitles",
       slug: "transformers-3-subtitles",
-      description: "High-quality, AI-generated subtitles for Transformers 3: Dark of The Moon, created using advanced speech recognition technology. This project includes manually verified timestamps, proper formatting for both dialogue and sound effects, and multi-language support. The subtitles have been carefully synchronized with the film's audio and include special annotations for robot voices and mechanical sounds. Additional features include HDR metadata for optimal display on various devices, closed captioning for the hearing impaired, and detailed documentation of the transcription process.",
-      summary: "Accurate, multi-language subtitles for Transformers 3 with special formatting for robot voices and sound effects.",
-      numberOfUpvote: 1000,
-      numberOfDownvote: 0,
+      description: "The best movie's subtitles",
+      summary: "Subtitles for the movie Transformers 3: Dark of The Moon",
       modelID: 2,
       userID: 1,
       timePosted: new Date('2025-02-22T19:45:00Z'),
@@ -230,6 +224,23 @@ async function main() {
       imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
       licenseId: apacheLicense.id
     }
+  });
+
+  const upvote1 = await prisma.modelCreationUpvote.upsert({
+    where: {
+      userID_creationID: {
+        userID: 1,  
+        creationID: 3,  
+      },
+    },
+    update: {
+      isLiked: false,  
+    },
+    create: {
+      userID: 1,  
+      creationID: 3,
+      isLiked: false,
+    },
   });
 
   // Create some tags

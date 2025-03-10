@@ -4,46 +4,97 @@ import { useEffect, useState } from "react";
 import { MinimisUser } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { LogOut } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GalleryCard } from "@/components/GalleryCard";
+import { EditProfileForm } from "@/components/edit-profile-form";
+import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen } from "lucide-react";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<MinimisUser | null>(null);
+  const [creations, setCreations] = useState([]);
+  const [likedCreations, setLikedCreations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchUserData = async () => {
       try {
         const response = await fetch("/api/user");
         const data = await response.json();
-        if (response.ok) {
+        if (response.ok && data.user) {
           setUser(data.user);
+          fetchUserCreations();
+          fetchLikedCreations();
         }
       } catch (error) {
         console.error("Error fetching user:", error);
+      }
+    };
+
+    const fetchUserCreations = async () => {
+      try {
+        // Use the new API endpoint that uses user ID from the cookie
+        const response = await fetch("/api/user/creations");
+        const data = await response.json();
+        if (response.ok && data.creations) {
+          // Ensure we have all required fields
+          const formattedCreations = data.creations.map((creation: any) => ({
+            creationID: creation.creationID,
+            title: creation.title,
+            summary: creation.summary || creation.description?.substring(0, 100) || "No description",
+            imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
+          }));
+          setCreations(formattedCreations);
+          console.log("User creations loaded:", formattedCreations);
+        } else {
+          console.error("Failed to fetch user creations:", data.error);
+          setCreations([]);
+        }
+      } catch (error) {
+        console.error("Error fetching user creations:", error);
+        setCreations([]);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchUser();
+    const fetchLikedCreations = async () => {
+      try {
+        // Use the new API endpoint that uses user ID from the cookie
+        const response = await fetch("/api/user/liked");
+        const data = await response.json();
+        if (response.ok && data.creations) {
+          // Ensure we have all required fields
+          const formattedCreations = data.creations.map((creation: any) => ({
+            creationID: creation.creationID,
+            title: creation.title,
+            summary: creation.summary || creation.description?.substring(0, 100) || "No description",
+            imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
+          }));
+          setLikedCreations(formattedCreations);
+          console.log("Liked creations loaded:", formattedCreations);
+        } else {
+          console.error("Failed to fetch liked creations:", data.error);
+          setLikedCreations([]);
+        }
+      } catch (error) {
+        console.error("Error fetching liked creations:", error);
+        setLikedCreations([]);
+      }
+    };
+
+    fetchUserData();
   }, []);
 
-  const handleLogout = async () => {
-    try {
-      const response = await fetch("/api/logout", {
-        method: "POST",
-      });
-
-      if (response.ok) {
-        window.location.href = "/";
-      }
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
-  };
-
   if (loading) {
-    return <div className="container py-8">Loading...</div>;
+    return (
+      <div className="container py-8 flex items-center justify-center min-h-[50vh]">
+        <div className="flex flex-col items-center">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
+          <p className="text-muted-foreground">Loading profile data...</p>
+        </div>
+      </div>
+    );
   }
 
   if (!user) {
@@ -51,31 +102,216 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            <span>Profile</span>
-            <Button variant="outline" onClick={handleLogout} className="gap-2">
-              <LogOut className="h-4 w-4" />
-              Log out
-            </Button>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div>
-              <h3 className="text-sm font-medium text-muted-foreground">Username</h3>
-              <p className="mt-1">{user.username}</p>
-            </div>
-            <div>
-              <h3 className="text-sm font-medium text-muted-foreground">Role</h3>
-              <p className="mt-1 capitalize">{user.userRole}</p>
-            </div>
-            {/* Add more profile information here */}
+    <div className="container py-8 flex flex-col gap-8">
+      {/* Profile Section */}
+      {isEditing ? (
+        <EditProfileForm 
+          user={user} 
+          onCancel={() => setIsEditing(false)} 
+        />
+      ) : (
+        <div className="flex gap-4 flex-col md:flex-row">
+          {/* Profile Card */}
+          <Card className="w-full md:w-1/2 border shadow hover:shadow-md transition-shadow duration-300">
+            <CardHeader className="border-b pb-4">
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-primary/10 rounded-full p-2">
+                    <User className="text-primary h-6 w-6" />
+                  </div>
+                  <span>Profile</span>
+                </div>
+                <Button 
+                  variant="outline" 
+                  className="gap-2 hover:bg-primary hover:text-white transition-colors"
+                  onClick={() => setIsEditing(true)}
+                >
+                  <PenSquare className="h-4 w-4" />
+                  Edit
+                </Button>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="space-y-5">
+                <div className="border-b pb-3 group hover:bg-slate-50 p-2 rounded-md transition-colors">
+                  <h3 className="text-sm font-medium text-muted-foreground">Email</h3>
+                  <p className="mt-1 text-lg">{user.email}</p>
+                </div>
+                <div className="border-b pb-3 group hover:bg-slate-50 p-2 rounded-md transition-colors">
+                  <h3 className="text-sm font-medium text-muted-foreground">Username</h3>
+                  <p className="mt-1 text-lg font-medium">{user.username}</p>
+                </div>
+                <div className="group hover:bg-slate-50 p-2 rounded-md transition-colors">
+                  <h3 className="text-sm font-medium text-muted-foreground">Role</h3>
+                  <p className="mt-1 text-lg capitalize">
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-medium text-primary">
+                      {user.userRole}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Right Card - User Stats */}
+          <Card className="w-full md:w-1/2 border shadow hover:shadow-md transition-shadow duration-300">
+            <CardHeader className="border-b pb-4">
+              <CardTitle className="flex items-center gap-2">
+                <Award className="h-5 w-5 text-primary" />
+                User Stats
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
+                  <span className="text-3xl font-bold text-primary">{creations.length}</span>
+                  <span className="text-sm text-muted-foreground mt-1">Total Creations</span>
+                </div>
+                <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
+                  <span className="text-3xl font-bold text-primary">{likedCreations.length}</span>
+                  <span className="text-sm text-muted-foreground mt-1">Liked Items</span>
+                </div>
+                <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
+                  <span className="text-3xl font-bold text-primary">{user.userLevel || "1"}</span>
+                  <span className="text-sm text-muted-foreground mt-1">User Level</span>
+                </div>
+                <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
+                  <span className="text-3xl font-bold text-primary">{user.isModerator ? "Yes" : "No"}</span>
+                  <span className="text-sm text-muted-foreground mt-1">Moderator</span>
+                </div>
+              </div>
+              <div className="mt-6">
+                <Button variant="outline" className="w-full group hover:bg-primary hover:text-white transition-colors">
+                  <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">Upgrade Account</span>
+                  <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* User Content Section */}
+      <div className="mt-8">
+        <Tabs defaultValue="my-creations" className="bg-white p-6 rounded-xl shadow-sm border">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl font-bold flex items-center gap-2">
+              <BookOpen className="h-6 w-6 text-primary" />
+              Your Content
+            </h2>
+            <TabsList className="h-auto grid grid-cols-4 md:flex gap-1 bg-slate-100 p-1 rounded-lg">
+              <TabsTrigger value="my-creations" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                <Folder className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                <span className="hidden md:inline">Creations</span>
+                <span className="md:hidden">Creations</span>
+              </TabsTrigger>
+              <TabsTrigger value="my-thumbs-up" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                <ThumbsUp className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                <span className="hidden md:inline">Likes</span>
+                <span className="md:hidden">Likes</span>
+              </TabsTrigger>
+              <TabsTrigger value="custom-tab-1" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                <Square className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                <span className="hidden md:inline">Custom 1</span>
+                <span className="md:hidden">Custom 1</span>
+              </TabsTrigger>
+              <TabsTrigger value="custom-tab-2" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                <SquareDashed className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                <span className="hidden md:inline">Custom 2</span>
+                <span className="md:hidden">Custom 2</span>
+              </TabsTrigger>
+            </TabsList>
           </div>
-        </CardContent>
-      </Card>
+
+          {/* My Creations */}
+          <TabsContent value="my-creations" className="mt-0">
+            {creations.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="bg-primary/10 rounded-full p-5 mb-4">
+                  <Folder className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                </div>
+                <h3 className="text-xl font-medium mb-2">No creations found</h3>
+                <p className="text-muted-foreground max-w-md">
+                  You haven't created any content yet. Get started by exploring models and creating your first project!
+                </p>
+                <Button className="mt-6 hover:scale-105 transition-transform">Create New Project</Button>
+              </div>
+            ) : (
+              <div className="mt-6">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {creations.map((creation) => (
+                    <GalleryCard
+                      key={creation.creationID}
+                      id={creation.creationID}
+                      title={creation.title}
+                      summary={creation.summary}
+                      url={`/creations/${creation.creationID}`}
+                      image={creation.imageUrl || "/placeholder-creation.png"}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* My Thumbs Up */}
+          <TabsContent value="my-thumbs-up" className="mt-0">
+            {likedCreations.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="bg-primary/10 rounded-full p-5 mb-4">
+                  <ThumbsUp className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                </div>
+                <h3 className="text-xl font-medium mb-2">No liked creations yet</h3>
+                <p className="text-muted-foreground max-w-md">
+                  You haven't liked any creations yet. Explore the community creations to find inspiring projects!
+                </p>
+                <Button className="mt-6 hover:scale-105 transition-transform">Explore Creations</Button>
+              </div>
+            ) : (
+              <div className="mt-6">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {likedCreations.map((creation) => (
+                    <GalleryCard
+                      key={creation.creationID}
+                      id={creation.creationID}
+                      title={creation.title}
+                      summary={creation.summary}
+                      url={`/creations/${creation.creationID}`}
+                      image={creation.imageUrl || "/placeholder-creation.png"}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Custom Tab 1 */}
+          <TabsContent value="custom-tab-1" className="mt-0">
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <div className="bg-primary/10 rounded-full p-5 mb-4">
+                <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
+              </div>
+              <h3 className="text-xl font-medium mb-2">Custom Tab 1</h3>
+              <p className="text-muted-foreground max-w-md">
+                This is a placeholder for additional functionality that will be coming soon!
+              </p>
+            </div>
+          </TabsContent>
+
+          {/* Custom Tab 2 */}
+          <TabsContent value="custom-tab-2" className="mt-0">
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <div className="bg-primary/10 rounded-full p-5 mb-4">
+                <SquareDashed className="h-10 w-10 text-primary" strokeWidth={1.5} />
+              </div>
+              <h3 className="text-xl font-medium mb-2">Custom Tab 2</h3>
+              <p className="text-muted-foreground max-w-md">
+                This is a placeholder for additional functionality that will be coming soon!
+              </p>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }
