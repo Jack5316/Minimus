@@ -42,6 +42,8 @@ model MinimisUser {
   modelComments         ModelComment[]
   modelCreations        ModelCreation[]
   modelCreationComments ModelCreationComments[]
+
+  modelCreationUpvote   ModelCreationUpvote[]
 }
 
 enum SizeType {
@@ -134,8 +136,8 @@ model ModelCreation {
   slug             String   @unique @db.VarChar(50)
   description      String   @db.Text
   summary          String   @db.VarChar(400)
-  numberOfUpvote   Int      @default(0)
-  numberOfDownvote Int      @default(0)
+  //numberOfUpvote   Int      @default(0)
+  // numberOfDownvote Int      @default(0)
   downloads        Int      @default(0)
   views            Int      @default(0)
   featured         Boolean  @default(false)
@@ -153,6 +155,17 @@ model ModelCreation {
   files            CreationFile[]
   tags             CreationTag[] @relation("CreationToTag")
   license          License    @relation(fields: [licenseId], references: [id])
+  upvotes          ModelCreationUpvote[]
+}
+
+model ModelCreationUpvote {
+  creationID       Int      
+  userID           Int
+  user             MinimisUser     @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  creation         ModelCreation   @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
+  isLiked          Boolean         @default(false)
+
+  @@id([userID, creationID]) // Composite primary key
 }
 
 model ModelCreationComments {

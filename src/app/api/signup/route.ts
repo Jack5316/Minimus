@@ -37,7 +37,11 @@ export async function POST(request: Request) {
     // Return success
     return NextResponse.json({ success: true, user });
   } catch (error) {
+    // 更详细的错误日志
     console.error("Signup error:", error);
-    return NextResponse.json({ error: "Something went wrong." }, { status: 400 });
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error details:", errorMessage);
+    // 返回更具体的错误信息
+    return NextResponse.json({ error: `Something went wrong: ${errorMessage}` }, { status: 400 });
   }
 }
