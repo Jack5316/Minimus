@@ -92,14 +92,13 @@ export default async function ModelPage({ params }: PageProps) {
   const creatorName = "Model Creator"; // We'll fix this properly later
 
   return (
-    <section className="py-12">
-      <div className="container max-w-7xl mx-auto">
-        <Breadcrumb className="mb-6">
+    <section className="py-32">
+      <div className="container">
+        <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink href="/">
-                <Home className="h-4 w-4 mr-1" />
-                Home
+                <Home className="h-4 w-4" />
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
