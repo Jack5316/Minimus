@@ -226,22 +226,22 @@ async function main() {
     }
   });
 
-  const upvote1 = await prisma.modelCreationUpvote.upsert({
-    where: {
-      userID_creationID: {
-        userID: 1,  
-        creationID: 3,  
-      },
-    },
-    update: {
-      isLiked: false,  
-    },
-    create: {
-      userID: 1,  
-      creationID: 3,
-      isLiked: false,
-    },
-  });
+  // const upvote1 = await prisma.modelCreationUpvote.upsert({
+  //   where: {
+  //     userID_creationID: {
+  //       userID: 1,
+  //       creationID: 3,
+  //     },
+  //   },
+  //   update: {
+  //     isLiked: false,
+  //   },
+  //   create: {
+  //     userID: 1,
+  //     creationID: 3,
+  //     isLiked: false,
+  //   },
+  // });
 
   // Create some tags
   const tags = await Promise.all([
