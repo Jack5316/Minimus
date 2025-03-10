@@ -75,25 +75,20 @@ export function ContentEngagement({
         <span>{commentsCount}</span>
       </Button>
 
+      {downloadsCount !== undefined && onDownload && (
+          <Button variant="ghost" size="sm" onClick={onDownload}>
+            <Download className="h-4 w-4" />
+            <span>{downloadsCount}</span>
+          </Button>
+        )}
+
       <div className="ml-auto flex gap-2">
         <Button variant="ghost" size="sm" onClick={onShare}>
           <Share2 className="h-4 w-4 mr-1.5" />
           Share
         </Button>
 
-        {downloadsCount !== undefined && onDownload && (
-          <Button variant="ghost" size="sm" onClick={onDownload}>
-            <Download className="h-4 w-4 mr-1.5" />
-            Download ({downloadsCount})
-          </Button>
-        )}
 
-        {repoLink && onRepository && (
-          <Button variant="ghost" size="sm" onClick={onRepository}>
-            <Github className="h-4 w-4 mr-1.5" />
-            Repository
-          </Button>
-        )}
       </div>
     </div>
   );
