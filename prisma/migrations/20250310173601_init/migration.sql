@@ -18,6 +18,10 @@ CREATE TABLE "MinimisUser" (
     "userRole" "RoleType" NOT NULL,
     "isBanned" BOOLEAN NOT NULL,
     "isModerator" BOOLEAN NOT NULL,
+    "avatarColor" VARCHAR(10),
+    "avatarEmoji" VARCHAR(10),
+    "avatarType" VARCHAR(20),
+    "avatarValue" VARCHAR(255),
 
     CONSTRAINT "MinimisUser_pkey" PRIMARY KEY ("userID")
 );
@@ -123,7 +127,8 @@ CREATE TABLE "ModelCreation" (
 CREATE TABLE "ModelCreationUpvote" (
     "creationID" INTEGER NOT NULL,
     "userID" INTEGER NOT NULL,
-    "isLiked" BOOLEAN NOT NULL DEFAULT false,
+    "isLiked" BOOLEAN NOT NULL DEFAULT true,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "ModelCreationUpvote_pkey" PRIMARY KEY ("userID","creationID")
 );
