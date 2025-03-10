@@ -22,6 +22,13 @@ export default function ProfilePage() {
         const response = await fetch("/api/user");
         const data = await response.json();
         if (response.ok && data.user) {
+          console.log("User data loaded:", data.user);
+          console.log("Avatar data:", {
+            color: data.user.avatarColor,
+            emoji: data.user.avatarEmoji,
+            type: data.user.avatarType,
+            value: data.user.avatarValue
+          });
           setUser(data.user);
           fetchUserCreations();
           fetchLikedCreations();
@@ -38,12 +45,15 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: any) => ({
-            creationID: creation.creationID,
-            title: creation.title,
-            summary: creation.summary || creation.description?.substring(0, 100) || "No description",
-            imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
-          }));
+          const formattedCreations = data.creations.map((creation: any) => {
+            console.log("Raw creation data:", creation);
+            return {
+              creationID: creation.creationID,
+              title: creation.title || "Untitled Creation",
+              summary: creation.summary || creation.description?.substring(0, 100) || "No description",
+              imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
+            };
+          });
           setCreations(formattedCreations);
           console.log("User creations loaded:", formattedCreations);
         } else {
@@ -65,12 +75,15 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: any) => ({
-            creationID: creation.creationID,
-            title: creation.title,
-            summary: creation.summary || creation.description?.substring(0, 100) || "No description",
-            imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
-          }));
+          const formattedCreations = data.creations.map((creation: any) => {
+            console.log("Raw liked creation data:", creation);
+            return {
+              creationID: creation.creationID,
+              title: creation.title || "Untitled Creation",
+              summary: creation.summary || creation.description?.substring(0, 100) || "No description",
+              imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
+            };
+          });
           setLikedCreations(formattedCreations);
           console.log("Liked creations loaded:", formattedCreations);
         } else {
@@ -116,9 +129,18 @@ export default function ProfilePage() {
             <CardHeader className="border-b pb-4">
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="bg-primary/10 rounded-full p-2">
-                    <User className="text-primary h-6 w-6" />
-                  </div>
+                  {user && user.avatarEmoji && user.avatarColor ? (
+                    <div 
+                      className="rounded-full p-1 flex items-center justify-center"
+                      style={{ backgroundColor: user.avatarColor, width: '2.5rem', height: '2.5rem' }}
+                    >
+                      <span className="text-xl">{user.avatarEmoji}</span>
+                    </div>
+                  ) : (
+                    <div className="bg-primary/10 rounded-full p-2">
+                      <User className="text-primary h-6 w-6" />
+                    </div>
+                  )}
                   <span>Profile</span>
                 </div>
                 <Button 
@@ -133,6 +155,23 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="pt-6">
               <div className="space-y-5">
+                {/* Avatar Display */}
+                <div className="flex flex-col items-center pb-6 mb-4 border-b">
+                  {user.avatarEmoji && user.avatarColor ? (
+                    <div 
+                      className="rounded-full p-2 flex items-center justify-center mb-3"
+                      style={{ backgroundColor: user.avatarColor, width: '5rem', height: '5rem' }}
+                    >
+                      <span className="text-4xl">{user.avatarEmoji}</span>
+                    </div>
+                  ) : (
+                    <div className="bg-primary/10 rounded-full p-4 mb-3">
+                      <User className="text-primary h-12 w-12" />
+                    </div>
+                  )}
+                  <span className="text-lg font-medium">{user.username}</span>
+                </div>
+                
                 <div className="border-b pb-3 group hover:bg-slate-50 p-2 rounded-md transition-colors">
                   <h3 className="text-sm font-medium text-muted-foreground">Email</h3>
                   <p className="mt-1 text-lg">{user.email}</p>
@@ -234,7 +273,7 @@ export default function ProfilePage() {
                 <p className="text-muted-foreground max-w-md">
                   You haven't created any content yet. Get started by exploring models and creating your first project!
                 </p>
-                <Button className="mt-6 hover:scale-105 transition-transform">Create New Project</Button>
+                <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button>
               </div>
             ) : (
               <div className="mt-6">
@@ -265,7 +304,7 @@ export default function ProfilePage() {
                 <p className="text-muted-foreground max-w-md">
                   You haven't liked any creations yet. Explore the community creations to find inspiring projects!
                 </p>
-                <Button className="mt-6 hover:scale-105 transition-transform">Explore Creations</Button>
+                <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
               </div>
             ) : (
               <div className="mt-6">

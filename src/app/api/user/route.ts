@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
@@ -20,17 +21,45 @@ export async function GET() {
     // Extract user data directly from the token
     // Make sure userID is parsed as an integer
     const userID = tokenData.userID ? parseInt(tokenData.userID) : null;
+    const email = tokenData.email || "";
 
-    // Return user data directly from the token
+    // The JWT token doesn't contain the avatar information, 
+    // so we need to fetch the complete user from the database
+    if (userID) {
+      const dbUser = await prisma.minimisUser.findUnique({
+        where: { userID },
+      });
+
+      if (dbUser) {
+        console.log("Found user in database:", dbUser);
+        
+        return NextResponse.json({
+          user: {
+            userID: dbUser.userID,
+            username: dbUser.username,
+            email: dbUser.email || "",
+            userRole: dbUser.userRole,
+            isBanned: dbUser.isBanned || false,
+            isModerator: dbUser.isModerator || false,
+            avatarColor: dbUser.avatarColor || null,
+            avatarEmoji: dbUser.avatarEmoji || null,
+            avatarType: dbUser.avatarType || null,
+            avatarValue: dbUser.avatarValue || null,
+          }
+        });
+      }
+    }
+    
+    // Fallback to token data if user not found in database
+    console.log("User not found in database, using token data");
     return NextResponse.json({
       user: {
         userID: userID,
         username: tokenData.username,
-        email: tokenData.email || "",
+        email: email,
         userRole: tokenData.userRole || tokenData.role, // Handle both formats
         isBanned: tokenData.isBanned || false,
         isModerator: tokenData.isModerator || false,
-
       }
     });
 

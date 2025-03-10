@@ -31,6 +31,7 @@ export default function RootLayout({
     <html lang="en">
       <body
         className={`${spaceMono.variable} ${silkscreen.variable} antialiased`}
+        suppressHydrationWarning
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Navbar1

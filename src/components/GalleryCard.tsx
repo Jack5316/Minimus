@@ -4,14 +4,18 @@ interface GalleryCardProps {
   id: number;
   title: string;
   summary: string;
-  slug: string;
+  slug?: string;
+  url?: string;
   image: string;
 }
 
-const GalleryCard = ({ id, title, summary, slug, image }: GalleryCardProps) => {
+const GalleryCard = ({ id, title, summary, slug, url, image }: GalleryCardProps) => {
+  // Use url prop if provided, otherwise fall back to slug
+  const href = url || slug || `/creations/${id}`;
+  
   return (
     <a
-      href={slug}
+      href={href}
       className="group flex flex-col justify-between"
     >
       <div>
