@@ -1,6 +1,7 @@
-import { notFound } from 'next/navigation';
-import { prisma } from "@/lib/prisma";
 import { Home } from "lucide-react";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,41 +20,30 @@ interface PageProps {
 }
 
 async function getModel(slug: string) {
-  try {
-    return await prisma.model.findUnique({
-      where: { slug },
-      select: {
-        modelID: true,
-        title: true,
-        slug: true,
-        summary: true,
-        fullDescription: true,
-        ethicalUse: true,
-        imageUrl: true,
-        repoLink: true,
-        modelType: true,
-        modelSize: true,
-        modelDifficulty: true,
-        hardwareReqs: true,
-        createdAt: true,
-        numberOfUpvote: true,
-        numberOfDownvote: true,
-        modelComments: {
-          include: {
-            user: true
-          }
-        },
-        modelCreations: {
-          include: {
-            user: true
-          }
+  const model = await prisma.model.findUnique({
+    where: { slug },
+    include: {
+      user: true,
+      license: true,
+      modelComments: {
+        include: {
+          user: true
         }
-      }
-    });
-  } catch (error) {
-    console.error("Failed to fetch model:", error);
+      },
+      modelCreations: {
+        include: {
+          user: true
+        }
+      },
+      tags: true
+    },
+  });
+
+  if (!model) {
     return null;
   }
+  console.log("Model data:", JSON.stringify(model, null, 2));
+  return model;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -61,10 +51,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const model = await getModel(slug);
 
   if (!model) {
-    return {
-      title: 'Model Not Found',
-      description: 'The requested model could not be found.',
-    };
+    notFound();
   }
 
   return {
@@ -73,33 +60,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function ModelPage({ params }: PageProps) {
-  const { slug } = params;
+export default async function Page({ params }: PageProps) {
+  const slug = params.slug;
   const model = await getModel(slug);
 
   if (!model) {
     notFound();
   }
 
-  // Use a simple placeholder for now
-  const creatorName = "Model Creator";
-
-  // Format comments for display
-  const comments = model.modelComments.map((comment) => ({
-    id: comment.commentID,
-    content: comment.commentContent,
-    username: comment.user.username,
-    createdAt: new Date(), // Use actual date if available
-  }));
-
-  // Format related creations for display
-  const relatedCreations = model.modelCreations.map((creation) => ({
-    id: creation.creationID,
-    title: creation.title,
-    imageUrl: creation.imageUrl,
-    slug: creation.slug,
-    username: creation.user.username,
-  }));
+  // Prepare comments component
+  const comments = (
+    <div>
+      {/* Map through model.modelComments here */}
+      <p className="text-muted-foreground">Comments will be displayed here</p>
+    </div>
+  );
 
   return (
     <section className="py-32">
@@ -126,10 +101,9 @@ export default async function ModelPage({ params }: PageProps) {
           id={model.modelID}
           title={model.title}
           summary={model.summary}
-          creatorName={creatorName}
+          creatorName={model.user?.username || "Model Creator"}
           timePosted={model.createdAt || new Date()}
           mainContent={model.fullDescription}
-          secondaryContent={model.ethicalUse}
           imageUrl={model.imageUrl}
           upvotes={model.numberOfUpvote || 0}
           downvotes={model.numberOfDownvote || 0}
@@ -139,11 +113,13 @@ export default async function ModelPage({ params }: PageProps) {
           modelSize={model.modelSize}
           modelDifficulty={model.modelDifficulty}
           hardwareReqs={model.hardwareReqs}
-          repoLink={model.repoLink}
-          license={{
-            name: "MIT License", // Update when you add license to model schema
-            url: "https://opensource.org/licenses/MIT",
-          }}
+          repoLink={model.repoLink || ""}
+          license={model.license ? {
+            name: model.license.name,
+            url: model.license.url || undefined
+          } : undefined}
+          tags={model.tags}
+          commentsSection={comments}
         />
       </div>
     </section>
