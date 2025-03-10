@@ -20,26 +20,36 @@ interface PageProps {
 
 async function getModel(slug: string) {
   try {
-    const model = await prisma.model.findUnique({
+    return await prisma.model.findUnique({
       where: { slug },
-      include: {
+      select: {
+        modelID: true,
+        title: true,
+        slug: true,
+        summary: true,
+        fullDescription: true,
+        ethicalUse: true,
+        imageUrl: true,
+        repoLink: true,
+        modelType: true,
+        modelSize: true,
+        modelDifficulty: true,
+        hardwareReqs: true,
+        createdAt: true,
+        numberOfUpvote: true,
+        numberOfDownvote: true,
         modelComments: {
           include: {
             user: true
-          },
-          orderBy: {
-            commentID: "desc",
-          },
+          }
         },
         modelCreations: {
           include: {
-            user: true,
-          },
-          take: 3,
-        },
-      },
+            user: true
+          }
+        }
+      }
     });
-    return model;
   } catch (error) {
     console.error("Failed to fetch model:", error);
     return null;
@@ -71,6 +81,9 @@ export default async function ModelPage({ params }: PageProps) {
     notFound();
   }
 
+  // Use a simple placeholder for now
+  const creatorName = "Model Creator";
+
   // Format comments for display
   const comments = model.modelComments.map((comment) => ({
     id: comment.commentID,
@@ -87,9 +100,6 @@ export default async function ModelPage({ params }: PageProps) {
     slug: creation.slug,
     username: creation.user.username,
   }));
-
-  // For now, use a placeholder for creator name
-  const creatorName = "Model Creator"; // We'll fix this properly later
 
   return (
     <section className="py-32">
