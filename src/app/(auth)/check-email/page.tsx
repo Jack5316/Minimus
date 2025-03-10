@@ -1,13 +1,37 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
+import { useRef, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import confetti from "canvas-confetti";
 
-export default function CheckEmailPage({
-  searchParams,
-}: {
-  searchParams: { email?: string }
-}) {
-  const email = searchParams.email;
+export default function CheckEmailPage() {
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  
+  useEffect(() => {
+    const heading = headingRef.current;
+    if (!heading) return;
+    
+    const handleMouseEnter = () => {
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#1E40AF', '#3B82F6', '#93C5FD', '#DBEAFE', '#F59E0B'],
+        disableForReducedMotion: true,
+      });
+    };
+    
+    heading.addEventListener('mouseenter', handleMouseEnter);
+    
+    return () => {
+      heading.removeEventListener('mouseenter', handleMouseEnter);
+    };
+  }, []);
 
   return (
     <div className="container flex flex-col items-center justify-center max-w-lg min-h-[600px] py-12">
@@ -17,18 +41,21 @@ export default function CheckEmailPage({
         </div>
 
         <div className="flex flex-col space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 
+            ref={headingRef}
+            className="text-2xl font-semibold tracking-tight cursor-pointer hover:text-primary transition-colors"
+          >
             Check your email
           </h1>
           <p className="text-sm text-muted-foreground">
-            We've sent a magic link to{" "}
+            We&apos;ve sent a magic link to{" "}
             <span className="font-medium">{email}</span>
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
           <p className="text-xs text-muted-foreground">
-            Didn't receive an email? Check your spam folder or try again
+            Didn&apos;t receive an email? Check your spam folder or try again
           </p>
           <Link href="/login">
             <Button variant="ghost" className="gap-2">

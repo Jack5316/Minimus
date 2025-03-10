@@ -39,6 +39,10 @@ interface MenuItem {
 type User = {
   username: string;
   userRole: string;
+  avatarEmoji?: string;
+  avatarColor?: string;
+  avatarType?: string;
+  avatarValue?: string;
 } | null;
 
 interface Navbar1Props {
@@ -168,7 +172,12 @@ const Navbar1 = ({
         const response = await fetch("/api/user");
         const data = await response.json();
         console.log("Auth response:", data);
-        if (response.ok) {
+        if (response.ok && data.user) {
+          console.log("Navbar user avatar data:", {
+            color: data.user.avatarColor,
+            emoji: data.user.avatarEmoji,
+            type: data.user.avatarType
+          });
           setUser(data.user);
           console.log("User set to:", data.user);
         }
@@ -207,7 +216,16 @@ const Navbar1 = ({
       return (
         <div className="flex gap-2 flex-shrink-0 w-[200px] justify-end">
           <Button variant="ghost" size="sm" className="gap-2" onClick={() => router.push("/profile")}>
-            <User className="h-4 w-4" />
+            {user.avatarEmoji && user.avatarColor ? (
+              <div 
+                className="flex items-center justify-center rounded-full"
+                style={{ backgroundColor: user.avatarColor, width: '1.5rem', height: '1.5rem' }}
+              >
+                <span className="text-sm">{user.avatarEmoji}</span>
+              </div>
+            ) : (
+              <User className="h-4 w-4" />
+            )}
             {user.username}
           </Button>
           <Button variant="outline" size="sm" onClick={handleLogout}>
@@ -296,7 +314,16 @@ const Navbar1 = ({
                     {user ? (
                       <>
                         <Button variant="ghost" className="gap-2" onClick={() => router.push("/profile")}>
-                          <User className="h-4 w-4" />
+                          {user.avatarEmoji && user.avatarColor ? (
+                            <div 
+                              className="flex items-center justify-center rounded-full"
+                              style={{ backgroundColor: user.avatarColor, width: '1.5rem', height: '1.5rem' }}
+                            >
+                              <span className="text-sm">{user.avatarEmoji}</span>
+                            </div>
+                          ) : (
+                            <User className="h-4 w-4" />
+                          )}
                           {user.username}
                         </Button>
                         <Button variant="outline" onClick={handleLogout}>

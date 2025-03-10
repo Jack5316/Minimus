@@ -74,10 +74,8 @@ export default async function Page({ params }: PageProps) {
 
         <CreationContent
           creation={creation}
-          model={creation.model}
-          user={creation.user}
-          upvotes={creation.upvotes.reduce((acc, upvote) => acc + (upvote.isLiked ? 1 : 0), 0)}
-          isLiked={creation.upvotes.find(upvote => upvote.userID === creation.user.userID)?.isLiked}
+          upvotes={creation.upvotes?.reduce((acc, upvote) => acc + (upvote.isLiked ? 1 : 0), 0) || 0}
+          isLiked={false} // Will be determined on the client side based on current logged-in user
         />
       </div>
     </section>

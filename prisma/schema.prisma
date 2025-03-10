@@ -32,12 +32,16 @@ enum InteractionType {
 }
 
 model MinimisUser {
-  userID      Int      @id @default(autoincrement())
-  email       String   @unique @db.VarChar(100)
-  username    String   @unique @db.VarChar(50)
-  userRole    RoleType
-  isBanned    Boolean
-  isModerator Boolean
+  userID       Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(100)
+  username     String   @unique @db.VarChar(50)
+  userRole     RoleType
+  isBanned     Boolean
+  isModerator  Boolean
+  avatarColor  String?  @db.VarChar(10)
+  avatarEmoji  String?  @db.VarChar(10)
+  avatarType   String?  @db.VarChar(20) // "dicebear", "boring", or "notionStyle"
+  avatarValue  String?  @db.VarChar(255) // Serialized avatar data
 
   modelComments         ModelComment[]
   modelCreations        ModelCreation[]
@@ -151,7 +155,8 @@ model ModelCreationUpvote {
   userID           Int
   user             MinimisUser     @relation(fields: [userID], references: [userID], onDelete: Cascade)
   creation         ModelCreation   @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
-  isLiked          Boolean         @default(false)
+  isLiked          Boolean         @default(true)
+  createdAt        DateTime        @default(now())
 
   @@id([userID, creationID]) // Composite primary key
 }
