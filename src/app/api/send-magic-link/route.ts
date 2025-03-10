@@ -5,9 +5,74 @@ import { randomBytes } from "crypto";
 // You need to implement your own email-sending utility
 import { sendEmail } from "@/lib/email";
 
+// Function to verify reCAPTCHA token
+async function verifyRecaptcha(token: string) {
+  // Allow dummy token in development
+  if (process.env.NODE_ENV !== 'production' && token === 'development_dummy_token') {
+    console.log('Development mode: Bypassing reCAPTCHA verification');
+    return true;
+  }
+
+  try {
+    if (!process.env.RECAPTCHA_SECRET_KEY) {
+      console.error('RECAPTCHA_SECRET_KEY is not set');
+      return false;
+    }
+
+    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: `secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${token}`,
+    });
+
+    const data = await response.json();
+    
+    if (!data.success) {
+      console.error('reCAPTCHA verification failed:', {
+        errorCodes: data['error-codes'],
+        token: token.substring(0, 10) + '...' // Log only first 10 chars for security
+      });
+      return false;
+    }
+
+    // For reCAPTCHA v3, check the score
+    // Score ranges from 0.0 to 1.0, where 1.0 is very likely a good interaction
+    // and 0.0 is very likely a bot
+    if (data.score !== undefined) {
+      console.log('reCAPTCHA score:', data.score);
+      // Lower the threshold to 0.3 for better user experience
+      if (data.score < 0.3) {
+        console.error('reCAPTCHA score too low:', {
+          score: data.score,
+          action: data.action
+        });
+        return false;
+      }
+    }
+    
+    return true;
+  } catch (error) {
+    console.error('reCAPTCHA verification error:', error);
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   try {
-    const { email } = await request.json();
+    const { email, recaptchaToken } = await request.json();
+    
+    // Verify reCAPTCHA token
+    if (!recaptchaToken) {
+      return NextResponse.json({ error: "reCAPTCHA verification required" }, { status: 400 });
+    }
+    
+    const isValidRecaptcha = await verifyRecaptcha(recaptchaToken);
+    
+    if (!isValidRecaptcha) {
+      return NextResponse.json({ error: "reCAPTCHA verification failed" }, { status: 400 });
+    }
 
     // Check if user exists
     const user = await prisma.minimisUser.findUnique({ where: { email } });
@@ -28,7 +93,7 @@ export async function POST(request: Request) {
     });
 
     // Construct the verification URL
-    const verifyUrl = `http://localhost:3000/api/verify-magic-link?token=${token}`;
+    const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/verify-magic-link?token=${token}`;
 
     // Enhanced HTML email template
     const emailHtml = `
@@ -103,7 +168,7 @@ export async function POST(request: Request) {
             <p>Click the button below to sign in to your Minimis account. This link will expire in 10 minutes and can only be used once.</p>
 
             <div style="text-align: center;">
-              <a href="${verifyUrl}" class="button">Sign in to Minimis</a>
+              <a href="${verifyUrl}" class="button" style="color: #fff; text-decoration: none;">Sign in to Minimis</a>
             </div>
 
             <p>If you didn't request this link, you can safely ignore this email.</p>
@@ -111,16 +176,24 @@ export async function POST(request: Request) {
             <div class="footer">
               <p style="font-family: 'Silkscreen', 'Courier New', monospace;">Minimis - AI For Everyone</p>
             </div>
+
+            <div class="security-note">
+              <p>This email was sent to ${email}. If you did not request this email, please ignore it.</p>
+            </div>
           </div>
         </body>
       </html>
     `;
 
-    // Send the email
-    await sendEmail({
+    // Send the email in the background
+    // Don't await - return success immediately and let the email send in the background
+    sendEmail({
       to: email,
       subject: "Sign in to Minimis",
       html: emailHtml,
+    }).catch(err => {
+      console.error("Error sending email:", err);
+      // Still continue with the request - we've already created the DB record
     });
 
     return NextResponse.json({ success: true });

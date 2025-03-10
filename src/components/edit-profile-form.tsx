@@ -17,6 +17,8 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { CheckCircle2, AlertCircle } from "lucide-react"
 import { MinimisUser } from "@prisma/client";
+import AvatarGenerator from "@/components/AvatarGenerator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface EditProfileFormProps extends React.ComponentProps<"div"> {
   user: MinimisUser | null;
@@ -37,6 +39,9 @@ export function EditProfileForm({
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("student"); // "student", "teacher", or "universityPartner"
   const [username, setUsername] = useState("");
+  
+  // Avatar state
+  const [avatarUpdated, setAvatarUpdated] = useState(false);
 
   // Initialize form with user data
   useEffect(() => {
@@ -46,6 +51,43 @@ export function EditProfileForm({
       setUsername(user.username || "");
     }
   }, [user]);
+
+  // Handle avatar save
+  const handleAvatarSave = async (type: 'notionStyle', value: any) => {
+    try {
+      // The correct API endpoint is /api/user/update-avatar/route.ts
+      const response = await fetch("/api/user/update-avatar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          avatarType: type,
+          avatarValue: value,
+        }),
+      });
+
+      console.log("Avatar update response:", response.status);
+      const data = await response.json();
+      console.log("Avatar update data:", data);
+
+      if (!response.ok) {
+        setError(data.error || "Failed to update avatar. Please try again.");
+        return;
+      }
+
+      setAvatarUpdated(true);
+      setSuccess(true);
+      
+      // After successful update, force a full page refresh
+      setTimeout(() => {
+        window.location.reload(); // Force a full page reload instead of router.push
+        onCancel(); // Close the edit form
+      }, 1500);
+      
+    } catch (error) {
+      console.error("Avatar update error:", error);
+      setError("An unexpected error occurred while updating avatar. Please try again.");
+    }
+  };
 
   // Handle form submission
   async function handleUpdateProfile(e: React.FormEvent<HTMLFormElement>) {
@@ -86,12 +128,21 @@ export function EditProfileForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      {success && (
+      {success && !avatarUpdated && (
         <Alert className="bg-green-50 border-green-500">
           <CheckCircle2 className="h-4 w-4 text-green-600" />
           <AlertTitle>Success</AlertTitle>
           <AlertDescription>
             Your profile has been updated successfully!
+          </AlertDescription>
+        </Alert>
+      )}
+      {success && avatarUpdated && (
+        <Alert className="bg-green-50 border-green-500">
+          <CheckCircle2 className="h-4 w-4 text-green-600" />
+          <AlertTitle>Success</AlertTitle>
+          <AlertDescription>
+            Your avatar has been updated successfully!
           </AlertDescription>
         </Alert>
       )}
@@ -102,70 +153,95 @@ export function EditProfileForm({
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <Card className="overflow-hidden">
-        <CardContent className="p-0">
-          <form onSubmit={handleUpdateProfile} className="p-6">
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-col items-center text-center">
-                <h1 className="text-2xl font-bold">Edit Profile</h1>
-                <p className="text-balance text-muted-foreground">
-                  Update your personal information
-                </p>
-              </div>
+      
+      <Tabs defaultValue="profile" className="w-full">
+        <TabsList className="mb-4">
+          <TabsTrigger value="profile">Profile Info</TabsTrigger>
+          <TabsTrigger value="avatar">Avatar</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="profile">
+          <Card className="overflow-hidden">
+            <CardContent className="p-0">
+              <form onSubmit={handleUpdateProfile} className="p-6">
+                <div className="flex flex-col gap-6">
+                  <div className="flex flex-col items-center text-center">
+                    <h1 className="text-2xl font-bold">Edit Profile</h1>
+                    <p className="text-balance text-muted-foreground">
+                      Update your personal information
+                    </p>
+                  </div>
 
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="minimis@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="username">Username</Label>
-                <Input
-                  id="username"
-                  type="text"
-                  placeholder="coolAIexplorer123"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                />
-                <p className="text-sm text-muted-foreground">
-                  Choose a fun, anonymous username
-                </p>
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="accountType">Account Type</Label>
-                <Select
-                  value={role}
-                  onValueChange={(val) => setRole(val)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select your role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="student">Student</SelectItem>
-                    <SelectItem value="teacher">Teacher</SelectItem>
-                    <SelectItem value="universityPartner">University Partner</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex gap-3 justify-end">
-                <Button type="button" variant="outline" onClick={onCancel}>
-                  Cancel
-                </Button>
-                <Button type="submit">
-                  Save Changes
-                </Button>
-              </div>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+                  <div className="grid gap-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="minimis@example.com"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="username">Username</Label>
+                    <Input
+                      id="username"
+                      type="text"
+                      placeholder="coolAIexplorer123"
+                      required
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                    />
+                    <p className="text-sm text-muted-foreground">
+                      Choose a fun, anonymous username
+                    </p>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="accountType">Account Type</Label>
+                    <Select
+                      value={role}
+                      onValueChange={(val) => setRole(val)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select your role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="student">Student</SelectItem>
+                        <SelectItem value="teacher">Teacher</SelectItem>
+                        <SelectItem value="universityPartner">University Partner</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex gap-3 justify-end">
+                    <Button type="button" variant="outline" onClick={onCancel}>
+                      Cancel
+                    </Button>
+                    <Button type="submit">
+                      Save Changes
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="avatar">
+          <Card className="overflow-hidden">
+            <CardContent className="p-0">
+              <AvatarGenerator 
+                initialType="notionStyle"
+                initialValue={user ? { 
+                  color: user.avatarColor || "#FFD4DB", 
+                  emoji: user.avatarEmoji || "🦊" 
+                } : undefined}
+                onSave={handleAvatarSave} 
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

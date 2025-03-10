@@ -126,6 +126,10 @@ export default async function Page({ params }: PageProps) {
           } : undefined}
           tags={creation.tags}
           commentsSection={comments}
+        <CreationContent
+          creation={creation}
+          upvotes={creation.upvotes?.reduce((acc, upvote) => acc + (upvote.isLiked ? 1 : 0), 0) || 0}
+          isLiked={false} // Will be determined on the client side based on current logged-in user
         />
       </div>
     </section>

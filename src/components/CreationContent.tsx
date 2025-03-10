@@ -8,6 +8,7 @@ import { CreationHeader } from "@/components/CreationHeader";
 import { CreationSidebar } from "@/components/CreationSidebar";
 import { CreationEngagement } from "@/components/CreationEngagement";
 import { CreationComments } from "@/components/CreationComments";
+import { RichTextContent } from "@/components/RichTextContent";
 
 import { useRouter } from "next/navigation"; 
 
@@ -66,42 +67,70 @@ export function CreationContent({ creation, upvotes, isLiked }: CreationContentP
 
   const router = useRouter();
   const getUser = async () => {
-    const userData = (await fetch(`${process.env.NEXT_PUBLIC_URL}/api/user`)).json();
-    return userData;
+    try {
+      const response = await fetch('/api/user');
+      if (!response.ok) {
+        throw new Error('Failed to fetch user data');
+      }
+      const userData = await response.json();
+      console.log("Current user data:", userData);
+      return userData;
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      return null;
+    }
   }
 
   const handleLike = async () => {
-
     if (loading) return;
     setLoading(true);
     try {
-
+      // Get current user
       const currentUser = await getUser();
+      console.log("Current user for like:", currentUser);
 
-      if (!currentUser || currentUser.error) {
-        router.push(`${process.env.NEXT_PUBLIC_URL}/login`);
+      // If no user is logged in, redirect to login
+      if (!currentUser || !currentUser.user) {
+        console.log("No user found, redirecting to login");
+        router.push('/login');
+        return;
       }
 
+      const userID = currentUser.user.userID;
+      console.log("User ID for like:", userID);
+      console.log("Creation ID for like:", creation.creationID);
+
+      // Send like request
       const likesResponse = await fetch(`/api/creations/${creation.creationID}/main-likes`, { 
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ creationID: creation.creationID,
-                               userID: parseInt(currentUser.user.userID),
-                               liked: !liked
-         }),
-      })
+        body: JSON.stringify({ 
+          creationID: creation.creationID,
+          userID: userID,
+          liked: !liked
+        }),
+      });
 
-      if (!likesResponse.ok) throw new Error("Failed to toggle like");
+      console.log("Like response status:", likesResponse.status);
+
+      if (!likesResponse.ok) {
+        const errorText = await likesResponse.text();
+        console.error("Server error response:", errorText);
+        throw new Error("Failed to toggle like: " + errorText);
+      }
 
       const data = await likesResponse.json();
+      console.log("Like response data:", data);
       
+      // Update UI
       setCurrentUpvotes(data.count);
       setLiked(data.isLiked);
 
     } catch (error) {
       console.error("Failed to like creation:", error);
+      // Don't redirect, just show an error message in the console
     } finally {
       setLoading(false);
     }

@@ -9,12 +9,21 @@ export async function GET(request: Request) {
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get("session")?.value;
 
+    console.log("Session token in /api/user/liked:", sessionToken ? "Token exists" : "No token");
+
     if (!sessionToken) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Verify the JWT token
-    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+    let tokenData;
+    try {
+      tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+      console.log("Token verified, userID:", tokenData.userID);
+    } catch (jwtError) {
+      console.error("JWT verification error:", jwtError);
+      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+    }
     
     // Make sure we have a userID and it's parsed as an integer
     const userID = tokenData.userID ? parseInt(tokenData.userID) : null;
@@ -23,26 +32,45 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
     }
 
-    // Note: A user-likes relationship table would be needed here, but the current schema doesn't have one
-    // Therefore, we return mock data or an empty array
-    // In a real implementation, we should query based on the like relationships in the database
+    console.log("Fetching liked creations for user ID:", userID);
     
-    // Temporary solution: Return the most upvoted creations as "liked" creations
-    // This should be replaced with the correct query in the actual project
-    const creations = await prisma.modelCreation.findMany({
-      take: 5,
-      orderBy: { numberOfUpvote: 'desc' },
-      include: {
-        model: {
-          select: {
-            title: true,
-            modelType: true
+    // Find all creations that this user has liked
+    try {
+      // Using the ModelCreationUpvote table to get the liked creations
+      const likes = await prisma.modelCreationUpvote.findMany({
+        where: { 
+          userID: userID,
+          isLiked: true  // Only get upvotes where isLiked is true
+        },
+        include: {
+          creation: {
+            include: {
+              model: {
+                select: {
+                  title: true,
+                  modelType: true
+                }
+              }
+            }
           }
         }
-      }
-    });
-
-    return NextResponse.json({ creations });
+      });
+      
+      console.log(`Found ${likes.length} liked creations`);
+      
+      // Extract the creations from the likes
+      const creations = likes.map(like => like.creation);
+      
+      console.log("Returning creations with IDs:", creations.map(c => c.creationID));
+      
+      return NextResponse.json({ creations });
+    } catch (prismaError) {
+      console.error("Prisma error fetching liked creations:", prismaError);
+      
+      // As a fallback, return empty array instead of error
+      console.log("Returning empty array as fallback");
+      return NextResponse.json({ creations: [] });
+    }
   } catch (error) {
     console.error("Error fetching liked creations:", error);
     return NextResponse.json({ error: "Failed to fetch liked creations" }, { status: 500 });
