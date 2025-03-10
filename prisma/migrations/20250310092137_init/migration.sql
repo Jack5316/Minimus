@@ -44,6 +44,13 @@ CREATE TABLE "Model" (
     "summary" VARCHAR(400) NOT NULL,
     "imageUrl" VARCHAR(100) NOT NULL,
     "fullDescription" VARCHAR(1000) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "userID" INTEGER,
+    "numberOfUpvote" INTEGER NOT NULL DEFAULT 0,
+    "numberOfDownvote" INTEGER NOT NULL DEFAULT 0,
+    "views" INTEGER NOT NULL DEFAULT 0,
+    "licenseId" INTEGER,
 
     CONSTRAINT "Model_pkey" PRIMARY KEY ("modelID")
 );
@@ -97,6 +104,8 @@ CREATE TABLE "ModelCreation" (
     "slug" VARCHAR(50) NOT NULL,
     "description" TEXT NOT NULL,
     "summary" VARCHAR(400) NOT NULL,
+    "numberOfUpvote" INTEGER NOT NULL DEFAULT 0,
+    "numberOfDownvote" INTEGER NOT NULL DEFAULT 0,
     "downloads" INTEGER NOT NULL DEFAULT 0,
     "views" INTEGER NOT NULL DEFAULT 0,
     "featured" BOOLEAN NOT NULL DEFAULT false,
@@ -142,6 +151,22 @@ CREATE TABLE "MagicLink" (
 );
 
 -- CreateTable
+CREATE TABLE "ModelTag" (
+    "id" SERIAL NOT NULL,
+    "name" TEXT NOT NULL,
+
+    CONSTRAINT "ModelTag_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "_ModelToTag" (
+    "A" INTEGER NOT NULL,
+    "B" INTEGER NOT NULL,
+
+    CONSTRAINT "_ModelToTag_AB_pkey" PRIMARY KEY ("A","B")
+);
+
+-- CreateTable
 CREATE TABLE "_CreationToTag" (
     "A" INTEGER NOT NULL,
     "B" INTEGER NOT NULL,
@@ -171,7 +196,19 @@ CREATE UNIQUE INDEX "ModelCreation_slug_key" ON "ModelCreation"("slug");
 CREATE UNIQUE INDEX "MagicLink_token_key" ON "MagicLink"("token");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "ModelTag_name_key" ON "ModelTag"("name");
+
+-- CreateIndex
+CREATE INDEX "_ModelToTag_B_index" ON "_ModelToTag"("B");
+
+-- CreateIndex
 CREATE INDEX "_CreationToTag_B_index" ON "_CreationToTag"("B");
+
+-- AddForeignKey
+ALTER TABLE "Model" ADD CONSTRAINT "Model_licenseId_fkey" FOREIGN KEY ("licenseId") REFERENCES "License"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Model" ADD CONSTRAINT "Model_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -202,6 +239,12 @@ ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_creati
 
 -- AddForeignKey
 ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_ModelToTag" ADD CONSTRAINT "_ModelToTag_A_fkey" FOREIGN KEY ("A") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_ModelToTag" ADD CONSTRAINT "_ModelToTag_B_fkey" FOREIGN KEY ("B") REFERENCES "ModelTag"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_CreationToTag" ADD CONSTRAINT "_CreationToTag_A_fkey" FOREIGN KEY ("A") REFERENCES "CreationTag"("id") ON DELETE CASCADE ON UPDATE CASCADE;
