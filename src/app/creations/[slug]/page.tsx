@@ -33,7 +33,8 @@ async function getCreation(slug: string) {
         }
       },
       files: true,
-      tags: true
+      tags: true,
+      upvotes: true
     },
   });
 
@@ -65,6 +66,20 @@ export default async function Page({ params }: PageProps) {
   if (!creation) {
     notFound();
   }
+
+  // Calculate total upvotes
+  const upvoteCount = creation.upvotes.reduce(
+    (acc, upvote) => acc + (upvote.isLiked ? 1 : 0),
+    0
+  );
+
+  // Get current user ID (replace with your auth method)
+  const userId = 1; // Example user ID, replace with actual user ID from session
+
+  // Check if current user has liked this creation
+  const isLikedByCurrentUser = creation.upvotes.some(
+    upvote => upvote.userID === userId && upvote.isLiked
+  );
 
   // Prepare images from files if available
   const images = creation.files.length > 0
@@ -113,7 +128,7 @@ export default async function Page({ params }: PageProps) {
           mainContent={creation.description}
           images={images}
           imageUrl={creation.imageUrl}
-          upvotes={creation.numberOfUpvote}
+          upvotes={upvoteCount}
           downvotes={creation.numberOfDownvote}
           commentsCount={creation.comments.length}
           downloadsCount={creation.downloads}
@@ -126,10 +141,7 @@ export default async function Page({ params }: PageProps) {
           } : undefined}
           tags={creation.tags}
           commentsSection={comments}
-        <CreationContent
-          creation={creation}
-          upvotes={creation.upvotes?.reduce((acc, upvote) => acc + (upvote.isLiked ? 1 : 0), 0) || 0}
-          isLiked={false} // Will be determined on the client side based on current logged-in user
+          isLiked={isLikedByCurrentUser}
         />
       </div>
     </section>

@@ -28,6 +28,7 @@ interface ContentDisplayProps {
   downvotes: number;
   commentsCount: number;
   downloadsCount?: number;
+  isLiked?: boolean;
 
   // Related content
   relatedItems?: ReactNode;
@@ -75,6 +76,7 @@ export function ContentDisplay({
   repoLink,
   license,
   tags,
+  isLiked,
 }: ContentDisplayProps) {
   const isModel = contentType === "model";
 
