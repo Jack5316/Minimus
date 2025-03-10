@@ -25,7 +25,7 @@ async function getCreation(slug: string) {
     include: {
       model: true,
       user: true,
-      upvotes: true,
+      // upvotes: true,
       license: true,
       comments: {
         include: {
