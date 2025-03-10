@@ -95,6 +95,7 @@ export async function POST(request: Request) {
       data: {
         title: data.title,
         slug: slug,
+        userID: userID,
         repoLink: data.repoLink,
         summary: data.summary,
         fullDescription: data.fullDescription,
@@ -113,7 +114,7 @@ export async function POST(request: Request) {
         useCases: [],
         downloadFilePath: "",
         videoFilePath: "",
-        imageUrl: "/placeholder-model.png",
+        imageUrl: "https://placehold.co/600x400",
       },
     })
 
