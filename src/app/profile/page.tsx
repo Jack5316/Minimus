@@ -120,7 +120,13 @@ export default function ProfilePage() {
       {isEditing ? (
         <EditProfileForm 
           user={user} 
-          onCancel={() => setIsEditing(false)} 
+          onCancel={(updatedUser) => {
+            if (updatedUser) {
+              // Update user data without refresh
+              setUser(updatedUser);
+            }
+            setIsEditing(false);
+          }} 
         />
       ) : (
         <div className="flex gap-4 flex-col md:flex-row">
