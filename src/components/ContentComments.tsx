@@ -40,6 +40,7 @@ export function ContentComments({
   const [newComment, setNewComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [showCommentForm, setShowCommentForm] = useState(false);
 
   useEffect(() => {
     fetchUser();
@@ -47,15 +48,25 @@ export function ContentComments({
 
   const fetchUser = async () => {
     try {
-      const response = await fetch("/api/user/me");
+      const response = await fetch("/api/user", {
+        credentials: 'include',
+      });
+
       if (response.ok) {
-        const userData = await response.json();
-        setCurrentUser(userData);
+        const data = await response.json();
+        if (data.user) {
+          setCurrentUser(data.user);
+        }
       }
     } catch (error) {
       console.error("Failed to fetch user:", error);
+      setCurrentUser(null);
     }
   };
+
+  useEffect(() => {
+    console.log('Current user state:', currentUser);
+  }, [currentUser]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,7 +135,29 @@ export function ContentComments({
 
   return (
     <div className="space-y-6">
-      {currentUser && (
+      <div className="text-sm text-muted-foreground">
+        {currentUser ? '' : 'You need to be logged in to comment'}
+        {!showCommentForm && (
+          <Button
+            onClick={() => {
+              if (currentUser) {
+                setShowCommentForm(true);
+              } else {
+                window.location.href = '/login';
+              }
+            }}
+            variant="outline"
+          >
+            {currentUser ? 'Add Comment' : 'Login to Comment'}
+          </Button>
+        )}
+      </div>
+
+      <div className="flex justify-between items-center">
+
+      </div>
+
+      {currentUser && showCommentForm && (
         <form onSubmit={handleSubmit} className="space-y-4">
           <Textarea
             placeholder="Add a comment..."
@@ -132,12 +165,24 @@ export function ContentComments({
             onChange={(e) => setNewComment(e.target.value)}
             className="min-h-[100px]"
           />
-          <Button
-            type="submit"
-            disabled={isSubmitting || !newComment.trim()}
-          >
-            {isSubmitting ? "Posting..." : "Post Comment"}
-          </Button>
+          <div className="flex gap-2 justify-end">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setShowCommentForm(false);
+                setNewComment("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={isSubmitting || !newComment.trim()}
+            >
+              {isSubmitting ? "Posting..." : "Post Comment"}
+            </Button>
+          </div>
         </form>
       )}
 
