@@ -6,6 +6,8 @@ import { ContentGallery } from "@/components/ContentGallery";
 import { ContentEngagement } from "@/components/ContentEngagement";
 import { ContentSidebar } from "@/components/ContentSidebar";
 import { RichTextContent } from "@/components/RichTextContent";
+import { ContentComments } from "@/components/ContentComments";
+import type { MinimisUser } from "@prisma/client";
 
 interface ContentDisplayProps {
   // Content metadata
@@ -32,7 +34,14 @@ interface ContentDisplayProps {
 
   // Related content
   relatedItems?: ReactNode;
-  commentsSection?: ReactNode;
+
+  // Replace commentsSection with initial comments data
+  comments?: {
+    id: number;
+    content: string;
+    user: MinimisUser;
+    createdAt: Date;
+  }[];
 
   // Type-specific props
   contentType: "model" | "creation";
@@ -65,7 +74,7 @@ export function ContentDisplay({
   commentsCount,
   downloadsCount,
   relatedItems,
-  commentsSection,
+  comments = [],
   contentType,
   modelName,
   modelSlug,
@@ -165,12 +174,14 @@ export function ContentDisplay({
         )}
 
         {/* Comments Section */}
-        {commentsSection && (
-          <div className="mt-12">
-            <h2 className="text-2xl font-semibold mb-4">Comments</h2>
-            {commentsSection}
-          </div>
-        )}
+        <div className="mt-12">
+          <h2 className="text-2xl font-semibold mb-4">Comments</h2>
+          <ContentComments
+            comments={comments}
+            contentId={Number(id)}
+            contentType={contentType}
+          />
+        </div>
       </div>
 
       {/* Sidebar Column */}

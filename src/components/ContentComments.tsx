@@ -32,7 +32,7 @@ interface User {
 }
 
 export function ContentComments({
-  comments: initialComments,
+  comments: initialComments = [],
   contentId,
   contentType
 }: ContentCommentsProps) {
