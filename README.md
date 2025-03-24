@@ -101,6 +101,70 @@ RECAPTCHA_SECRET_KEY="your-recaptcha-secret-key"
 
 5. Open [http://localhost:3000](http://localhost:3000) with your browser to see the application
 
+## Testing
+
+MINIMIS includes a comprehensive testing suite with multiple testing strategies:
+
+### Test Types
+
+- **Unit Tests**: Testing individual functions and components in isolation
+- **Integration Tests**: Testing interactions between components and API endpoints
+- **End-to-End Tests**: Testing complete user flows with Cypress
+- **Stress Tests**: Testing API endpoints under load
+
+### Running Tests
+
+```bash
+# Run all tests
+npm run test:all
+
+# Run unit and integration tests with Jest
+npm run test
+
+# Run unit tests only
+npm run test:unit
+
+# Run integration tests only
+npm run test:integration
+
+# Run end-to-end tests with Cypress
+npm run test:e2e
+
+# Open Cypress interactive test runner
+npm run test:e2e:open
+
+# Run Cypress tests with cloud recording
+npx cypress run --record --key YOUR_RECORD_KEY
+
+# Run stress tests
+npm run test:stress
+
+# Run tests with coverage report
+npm run test:coverage
+
+# Run all tests and generate a comprehensive report
+./run-tests.sh
+```
+
+### Test Structure
+
+- Unit and integration tests are in `src/__tests__/` directory
+- E2E tests are in the `cypress/e2e/` directory
+- Test mocks are in the `__mocks__/` directory
+- Test configuration is in `jest.config.js` and `cypress.config.ts`
+
+### Test Coverage
+
+Test coverage reports are generated in the `coverage/` directory when running tests with the coverage option.
+
+### Cypress Cloud Integration
+
+The project is configured to record test runs in Cypress Cloud, providing:
+- Test recording and playback
+- Screenshot and video captures
+- Cross-browser testing
+- Test analytics and reporting
+
 ## Database Schema
 
 The application uses a PostgreSQL database with the following main entities:

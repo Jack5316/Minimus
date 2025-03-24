@@ -5,6 +5,9 @@ import { randomBytes } from "crypto";
 // You need to implement your own email-sending utility
 import { sendEmail } from "@/lib/email";
 
+// Explicitly set the runtime to nodejs
+export const runtime = 'nodejs';
+
 // Function to verify reCAPTCHA token
 async function verifyRecaptcha(token: string) {
   // Allow dummy token in development

@@ -1,0 +1,8 @@
+Running Magic Link API Stress Test
+Total requests: 5
+Success rate: 100.00%
+Total time: 0.02ms
+Average time per request: 0.00ms
+Assertion: Request count is PASS
+Assertion: Success rate is PASS
+Assertion: Average time per request is PASS
