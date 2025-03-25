@@ -22,7 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface EditProfileFormProps extends React.ComponentProps<"div"> {
   user: MinimisUser | null;
-  onCancel: () => void;
+  onCancel: (updatedUser?: MinimisUser) => void;
 }
 
 export function EditProfileForm({
@@ -77,12 +77,20 @@ export function EditProfileForm({
       setAvatarUpdated(true);
       setSuccess(true);
       
-      // After successful update, force a full page refresh
-      setTimeout(() => {
-        window.location.reload(); // Force a full page reload instead of router.push
-        onCancel(); // Close the edit form
-      }, 1500);
-      
+      // Update user with new avatar data
+      if (user) {
+        const updatedUser = {
+          ...user,
+          avatarType: type,
+          avatarColor: value.color,
+          avatarEmoji: value.emoji
+        };
+        
+        // Close form and return updated user data
+        setTimeout(() => {
+          onCancel(updatedUser);
+        }, 1500);
+      }
     } catch (error) {
       console.error("Avatar update error:", error);
       setError("An unexpected error occurred while updating avatar. Please try again.");
@@ -115,12 +123,21 @@ export function EditProfileForm({
       }
 
       setSuccess(true);
-      // After successful update, refresh the page after a brief delay
-      setTimeout(() => {
-        router.refresh();
-        onCancel(); // Close the edit form
-      }, 1500);
       
+      // Update user with new profile data
+      if (user) {
+        const updatedUser = {
+          ...user,
+          email,
+          userRole: role,
+          username
+        };
+        
+        // Close form and return updated user data
+        setTimeout(() => {
+          onCancel(updatedUser);
+        }, 1500);
+      }
     } catch (error) {
       setError("An unexpected error occurred. Please try again.");
     }
@@ -214,7 +231,7 @@ export function EditProfileForm({
                     </Select>
                   </div>
                   <div className="flex gap-3 justify-end">
-                    <Button type="button" variant="outline" onClick={onCancel}>
+                    <Button type="button" variant="outline" onClick={() => onCancel()}>
                       Cancel
                     </Button>
                     <Button type="submit">
