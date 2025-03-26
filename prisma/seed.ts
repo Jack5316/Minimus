@@ -303,7 +303,7 @@ print(multiply(2, 3))
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
       promptsUsed: "Customized instructions for educational debugging",
-      imageUrl: "https://th.bing.com/th/id/OIP.x51fo4c7bxmzG00WnRrlaAHaEK?rs=1&pid=ImgDetMain",
+      imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
       licenseId: mitLicense.id
     }
   });
