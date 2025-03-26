@@ -99,8 +99,8 @@ export async function POST(req: Request) {
     console.log('Image URL length:', body.imageUrl?.length || 0);
 
     // Store this for error handling later
-    let generatedBaseSlug = '';
-    let validationData = null;
+    // let generatedBaseSlug = '';
+    // let validationData = null;
 
     // 4. Validate the request body
     const validationResult = creationSchema.safeParse(body);
@@ -123,11 +123,11 @@ export async function POST(req: Request) {
     }
 
     const data = validationResult.data;
-    validationData = data;
+    // validationData = data;
 
     // 5. Generate and ensure unique slug
     const baseSlug = generateSlug(data.title);
-    generatedBaseSlug = baseSlug;
+    // generatedBaseSlug = baseSlug;
     console.log('Generated slug:', baseSlug, 'Length:', baseSlug.length);
 
     // Truncate slug if too long
@@ -179,7 +179,7 @@ export async function POST(req: Request) {
       slug: creation.slug,
     });
 
-  } catch (error: any) {
+  } catch (error) {
     console.error("Creation error:", error);
 
     // Add detailed error logging
