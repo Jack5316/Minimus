@@ -85,7 +85,6 @@ export function ContentDisplay({
   repoLink,
   license,
   tags,
-  isLiked,
 }: ContentDisplayProps) {
   const isModel = contentType === "model";
 

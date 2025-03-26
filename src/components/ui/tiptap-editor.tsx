@@ -1,10 +1,11 @@
 "use client"
 
 import { useEditor, EditorContent } from '@tiptap/react'
+import { Editor } from "@tiptap/react";
 import StarterKit from '@tiptap/starter-kit'
 import Link from '@tiptap/extension-link'
 import CodeBlock from '@tiptap/extension-code-block'
-import { Button } from './button'
+import Placeholder from '@tiptap/extension-placeholder';
 import {
   Bold,
   Heading2,
@@ -18,7 +19,7 @@ import {
 import { cn } from '@/lib/utils'
 
 // Separate the MenuBar into its own component outside the form context
-function MenuBar({ editor }: { editor: any }) {
+function MenuBar({ editor }: { editor: Editor | null }) {
   if (!editor) {
     return null
   }
@@ -101,7 +102,7 @@ interface TiptapEditorProps {
   placeholder?: string
 }
 
-export function TiptapEditor({ value, onChange, placeholder }: TiptapEditorProps) {
+export function TiptapEditor({ value, onChange, placeholder}: TiptapEditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -138,7 +139,10 @@ export function TiptapEditor({ value, onChange, placeholder }: TiptapEditorProps
         HTMLAttributes: {
           class: 'rounded-md bg-muted p-4 font-mono my-4'
         }
-      })
+      }),
+      Placeholder.configure({
+        placeholder: placeholder || 'Start typing...',
+      }),
     ],
     content: value,
     editorProps: {

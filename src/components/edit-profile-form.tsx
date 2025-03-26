@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -25,13 +24,17 @@ interface EditProfileFormProps extends React.ComponentProps<"div"> {
   onCancel: (updatedUser?: MinimisUser) => void;
 }
 
+type AvatarValue = {
+  color: string;
+  emoji: string;
+};
+
 export function EditProfileForm({
   className,
   user,
   onCancel,
   ...props
 }: EditProfileFormProps) {
-  const router = useRouter();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,7 +56,7 @@ export function EditProfileForm({
   }, [user]);
 
   // Handle avatar save
-  const handleAvatarSave = async (type: 'notionStyle', value: any) => {
+  const handleAvatarSave = async (type: 'notionStyle', value: AvatarValue) => {
     try {
       // The correct API endpoint is /api/user/update-avatar/route.ts
       const response = await fetch("/api/user/update-avatar", {
@@ -139,6 +142,7 @@ export function EditProfileForm({
         }, 1500);
       }
     } catch (error) {
+      console.error("Profile update error:", error);
       setError("An unexpected error occurred. Please try again.");
     }
   }
