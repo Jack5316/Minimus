@@ -49,6 +49,20 @@ async function main() {
     }
   });
 
+  const user2 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 2 // new user
+    },
+    update: {},
+    create: {
+      email: 'malik@bouaoudia.com',
+      username: 'malikb',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: false,
+    }
+  });
+
   // Seeding Models
   const model1 = await prisma.model.upsert({
     where: {
@@ -286,7 +300,7 @@ print(multiply(2, 3))
 </code></pre><h3>Alternative Debugging Scenarios</h3><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2">Try debugging JavaScript or C++ by modifying the instructions and prompt template accordingly.</p></li><li><p class="my-2">Experiment with different ways to phrase error descriptions to see how the assistant adapts.</p></li></ul><hr><h2>Troubleshooting &amp; FAQ</h2><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><strong>Q: Jan AI doesn't recognize my model. What should I do?</strong></p><p class="my-2">A: Ensure the model is in the correct directory and that Jan AI has access to it. Try restarting Jan AI and re-importing the model.</p></li><li><p class="my-2"><strong>Q: The assistant isn't responding as expected.</strong></p><p class="my-2">A: Check that the <strong>instructions and prompt template</strong> are correctly configured. If needed, fine-tune responses by adjusting temperature and max token settings.</p></li><li><p class="my-2"><strong>Q: Can this be used for other languages?</strong></p><p class="my-2">A: Yes. You can modify the instructions and prompt template to work with JavaScript, C++, or other languages.</p></li></ul><hr><h2>Conclusion</h2><p class="my-2">The Python Debugging Assistant helps students debug their code while <strong>developing problem-solving skills</strong>. It provides <strong>structured guidance</strong>, avoids over-reliance by encouraging critical thinking, and is <strong>easily customizable</strong> for different use cases.</p><p class="my-2">For improvements, feedback, or additional debugging templates, feel free to comment on this this creation!</p>`,
       summary: "This Python Debugging Assistant is designed to help CS students (ages 7-18) debug their code efficiently. It provides guided step-by-step explanations, encourages critical thinking, and helps students understand Python error messages without simply giving them the answer.",
       modelID: 3, // GPT-2 model
-      userID: 1,
+      userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
       promptsUsed: "Customized instructions for educational debugging",
       imageUrl: "https://th.bing.com/th/id/OIP.x51fo4c7bxmzG00WnRrlaAHaEK?rs=1&pid=ImgDetMain",
@@ -312,7 +326,7 @@ print(multiply(2, 3))
   ));
 
   console.log('Database seeded!');
-  console.log({ user1, model1, model2, model3, otherModel, mitLicense, ccLicense, apacheLicense, pythonDebuggerCreation });
+  console.log({ user1, user2, model1, model2, model3, otherModel, mitLicense, ccLicense, apacheLicense, pythonDebuggerCreation });
 }
 
 main()
