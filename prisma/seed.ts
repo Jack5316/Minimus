@@ -266,22 +266,33 @@ async function main() {
     }
   });
 
-  // const upvote1 = await prisma.modelCreationUpvote.upsert({
-  //   where: {
-  //     userID_creationID: {
-  //       userID: 1,
-  //       creationID: 3,
-  //     },
-  //   },
-  //   update: {
-  //     isLiked: false,
-  //   },
-  //   create: {
-  //     userID: 1,
-  //     creationID: 3,
-  //     isLiked: false,
-  //   },
-  // });
+  // Add the Python Debugging Assistant creation
+  const pythonDebuggerCreation = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 4
+    },
+    update: {},
+    create: {
+      title: "AI-Powered Python Debugging Assistant with Jan AI & Mistral 7B",
+      slug: "python-debugging-assistant-janai",
+      description: `<h2>Introduction</h2><p class="my-2">This Python Debugging Assistant is designed to help CS students (ages 7-18) debug their code efficiently. It provides guided step-by-step explanations, encourages critical thinking, and helps students understand Python error messages without simply giving them the answer.</p><p class="my-2">Built using <strong>Jan AI</strong> and the <strong>Mistral 7B Instruct Q4</strong> model, this assistant runs on low-end hardware and can be easily integrated into classrooms or personal study sessions.</p><h3>Why Jan AI?</h3><p class="my-2">Many AI-powered debugging tools rely on <strong>cloud-based LLMs</strong> that <strong>store and analyze user input</strong>, which may raise <strong>privacy concerns in classrooms</strong>. <strong>Jan AI</strong> is:</p><p class="my-2">✅ <strong>Fully open-source</strong> – No proprietary lock-in, fully transparent.</p><p class="my-2">✅ <strong>Privacy-first</strong> – Runs <strong>locally</strong>, ensuring <strong>no student data is sent to external servers</strong>.</p><p class="my-2">✅ <strong>Highly customizable</strong> – Allows <strong>full control</strong> over assistant behavior.</p><p class="my-2">✅ <strong>Works offline</strong> – Unlike ChatGPT or Claude, <strong>no internet required once set up</strong>.</p><hr><h2>Quick Start Guide (Manual Setup)</h2><h3>Download and Install Jan AI</h3><ol class="ml-4 list-decimal my-2 space-y-1"><li><p class="my-2">Download the current version of <a target="_blank" rel="noopener noreferrer" class="text-primary underline hover:text-primary/80" href="https://jan.ai/download">Jan AI</a> for your machine</p></li><li><p class="my-2">Follow any on-screen installation instructions.</p></li><li><p class="my-2">Launch Jan AI once the installation is complete.</p></li></ol><h3>Import the Model</h3><p class="my-2"><strong>Option 1: Jan AI's Hugging Face Integration (Recommended)</strong></p><ol class="ml-4 list-decimal my-2 space-y-1"><li><p class="my-2">Open Jan AI and go to <strong>Model Hub</strong></p><p class="my-2"></p></li><li><p class="my-2">Search for <strong>Mistral 7B Instruct Q4</strong> and click <strong>Download &amp; Import</strong>.</p><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><strong>Alternative Models (if Mistral does not work)</strong></p><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><strong>Deepseek Coder 1.3B Instruct Q8</strong> – Powerful lightweight coding model</p></li><li><p class="my-2"><strong>TinyLlama Chat 1.1B Q4</strong> – Lightweight option, ideal for low-end PCs.</p></li></ul></li><li><p class="my-2"><strong>Don't know if the model will run on your desktop?</strong> Check out these VRAM calculators:</p><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><a target="_blank" rel="noopener noreferrer" class="text-primary underline hover:text-primary/80" href="https://huggingface.co/spaces/Vokturz/can-it-run-llm">https://huggingface.co/spaces/Vokturz/can-it-run-llm</a></p></li><li><p class="my-2"><a target="_blank" rel="noopener noreferrer" class="text-primary underline hover:text-primary/80" href="https://huggingface.co/spaces/NyxKrage/LLM-Model-VRAM-Calculator">https://huggingface.co/spaces/NyxKrage/LLM-Model-VRAM-Calculator</a></p></li></ul></li></ul></li><li><p class="my-2">Wait for the model to be downloaded locally on your machine.</p></li></ol><p class="my-2"><strong>Option 2: Manually Add a Custom GGUF Model</strong></p><ol class="ml-4 list-decimal my-2 space-y-1"><li><p class="my-2">Alternative download a custom GGUF model from <a target="_blank" rel="noopener noreferrer" class="text-primary underline hover:text-primary/80" href="https://huggingface.co/">Hugging Face</a>.</p></li><li><p class="my-2">Save the <code>.gguf</code> file in a known directory.</p></li><li><p class="my-2">Open Jan AI, navigate to <strong>Model Hub</strong> and click <strong>Import Model</strong>.</p><p class="my-2"></p></li><li><p class="my-2">Select the <code>.gguf</code> file and confirm the import.</p></li></ol><h3>Setup Instructions and Prompt Template</h3><ol class="ml-4 list-decimal my-2 space-y-1"><li><p class="my-2">Open Jan AI and go to the <strong>Assistant Settings</strong> panel.</p><p class="my-2"></p></li><li><p class="my-2">Copy and paste the following instructions for the assistant:</p><pre class="rounded-md bg-muted p-4 font-mono my-4"><code>You are a friendly Python debugging mentor for students aged 7–18. Use simple language, guide students step by step, and encourage them to analyze error messages. Provide hints first before giving a full solution. Use markdown for code formatting. Reference Python documentation when relevant.
+</code></pre></li></ol><hr><h2>How to Use (Testing the Assistant)</h2><h3>Try These Prompts</h3><p class="my-2">Once set up, enter the following debugging prompts into Jan AI:</p><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><strong>Example 1: Syntax Error</strong></p><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2">Expected response: The assistant should identify the missing closing parenthesis and suggest adding it.</p></li></ul></li></ul><pre class="rounded-md bg-muted p-4 font-mono my-4"><code class="language-python">print("Hello World"
+</code></pre><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><strong>Example 2: NameError</strong></p><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2">Expected response: The assistant should explain that <code>y</code> is undefined and suggest defining it before printing.</p></li></ul></li></ul><pre class="rounded-md bg-muted p-4 font-mono my-4"><code class="language-python">x = 10
+print(y)
+</code></pre><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><strong>Example 3: Logical Error</strong></p><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2">Expected response: The assistant should recognize the incorrect operator and suggest replacing <code>+</code> with <code>*</code>.</p></li></ul></li></ul><pre class="rounded-md bg-muted p-4 font-mono my-4"><code class="language-python">def multiply(a, b):
+    return a + b
+
+print(multiply(2, 3))
+</code></pre><h3>Alternative Debugging Scenarios</h3><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2">Try debugging JavaScript or C++ by modifying the instructions and prompt template accordingly.</p></li><li><p class="my-2">Experiment with different ways to phrase error descriptions to see how the assistant adapts.</p></li></ul><hr><h2>Troubleshooting &amp; FAQ</h2><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><strong>Q: Jan AI doesn't recognize my model. What should I do?</strong></p><p class="my-2">A: Ensure the model is in the correct directory and that Jan AI has access to it. Try restarting Jan AI and re-importing the model.</p></li><li><p class="my-2"><strong>Q: The assistant isn't responding as expected.</strong></p><p class="my-2">A: Check that the <strong>instructions and prompt template</strong> are correctly configured. If needed, fine-tune responses by adjusting temperature and max token settings.</p></li><li><p class="my-2"><strong>Q: Can this be used for other languages?</strong></p><p class="my-2">A: Yes. You can modify the instructions and prompt template to work with JavaScript, C++, or other languages.</p></li></ul><hr><h2>Conclusion</h2><p class="my-2">The Python Debugging Assistant helps students debug their code while <strong>developing problem-solving skills</strong>. It provides <strong>structured guidance</strong>, avoids over-reliance by encouraging critical thinking, and is <strong>easily customizable</strong> for different use cases.</p><p class="my-2">For improvements, feedback, or additional debugging templates, feel free to comment on this this creation!</p>`,
+      summary: "This Python Debugging Assistant is designed to help CS students (ages 7-18) debug their code efficiently. It provides guided step-by-step explanations, encourages critical thinking, and helps students understand Python error messages without simply giving them the answer.",
+      modelID: 3, // GPT-2 model
+      userID: 1,
+      timePosted: new Date('2025-03-01T10:30:00Z'),
+      promptsUsed: "Customized instructions for educational debugging",
+      imageUrl: "https://th.bing.com/th/id/OIP.x51fo4c7bxmzG00WnRrlaAHaEK?rs=1&pid=ImgDetMain",
+      licenseId: mitLicense.id
+    }
+  });
 
   // Create some tags
   const tags = await Promise.all([
@@ -301,7 +312,7 @@ async function main() {
   ));
 
   console.log('Database seeded!');
-  console.log({ user1, model1, model2, model3, otherModel, mitLicense, ccLicense, apacheLicense });
+  console.log({ user1, model1, model2, model3, otherModel, mitLicense, ccLicense, apacheLicense, pythonDebuggerCreation });
 }
 
 main()
