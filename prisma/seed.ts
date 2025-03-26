@@ -173,6 +173,42 @@ async function main() {
     }
   });
 
+  // Add "Other" model for creations that don't match specific models
+  const otherModel = await prisma.model.upsert({
+    where: {
+      modelID: 4
+    },
+    update: {},
+    create: {
+      title: 'Other',
+      slug: 'other',
+      repoLink: 'https://github.com/minimis/other-models',
+      tagline: 'Other AI Models',
+      hardwareReqs: 'Varies by model',
+      instructions: [
+        'Follow the specific model instructions'
+      ],
+      exampleUsage: "Usage varies by model",
+      ethicalUse: 'Follow responsible AI usage guidelines for your specific model.',
+      additionalResources: [
+        'Varies by model'
+      ],
+      demoMediaUrl: '/models/placeholder.jpg',
+      useCases: [
+        'Various applications'
+      ],
+      downloadFilePath: '/models/example.zip',
+      videoFilePath: '/models/placeholder.mp4',
+      modelType: 'text',
+      modelSize: 'medium',
+      modelDifficulty: 'medium',
+      summary: 'This is a placeholder for creations that use models not specifically listed on the platform.',
+      imageUrl: 'https://placehold.co/600x400',
+      fullDescription: "This is a placeholder for creations that use AI models not specifically listed on the platform. You can select this option when sharing creations made with custom or third-party models.",
+      userID: 1,
+    }
+  });
+
   const modelCreation1 = await prisma.modelCreation.upsert({
     where: {
       creationID: 1
@@ -265,6 +301,7 @@ async function main() {
   ));
 
   console.log('Database seeded!');
+  console.log({ user1, model1, model2, model3, otherModel, mitLicense, ccLicense, apacheLicense });
 }
 
 main()
