@@ -6,21 +6,27 @@ import * as z from "zod";
 
 // Helper function to sanitize HTML content
 function sanitizeHtml(html: string): string {
-  // First, strip all HTML tags completely
-  let text = html.replace(/<[^>]*>/g, '');
+  if (!html) return '';
 
-  // Then decode HTML entities
-  text = text.replace(/&nbsp;/g, ' ')
-             .replace(/&amp;/g, '&')
-             .replace(/&lt;/g, '<')
-             .replace(/&gt;/g, '>')
-             .replace(/&quot;/g, '"')
-             .replace(/&#039;/g, "'");
+  // Remove potentially dangerous tags and attributes
+  // Remove script tags
+  let sanitized = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
 
-  // Remove any extra whitespace
-  text = text.replace(/\s+/g, ' ').trim();
+  // Remove iframe tags
+  sanitized = sanitized.replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '');
 
-  return text;
+  // Remove on* event handlers
+  sanitized = sanitized.replace(/ on\w+="[^"]*"/gi, '');
+  sanitized = sanitized.replace(/ on\w+='[^']*'/gi, '');
+
+  // Remove javascript: URLs
+  sanitized = sanitized.replace(/javascript:[^\s"']+/gi, '');
+
+  // Preserve paragraph breaks and other formatting
+  // Replace multiple newlines with a single one
+  sanitized = sanitized.replace(/\n{3,}/g, '\n\n');
+
+  return sanitized;
 }
 
 // Helper function to generate a URL-friendly slug
