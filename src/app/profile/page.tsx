@@ -282,11 +282,19 @@ export default function ProfilePage() {
                 <div className="bg-primary/10 rounded-full p-5 mb-4">
                   <Folder className="h-10 w-10 text-primary" strokeWidth={1.5} />
                 </div>
+                <div className="mb-8 flex flex-col items-center justify-center gap-4">
                 <h3 className="text-xl font-medium mb-2">No creations found</h3>
                 <p className="text-muted-foreground max-w-md">
-                You haven&#39;t created any content yet. Get started by exploring models and creating your first project!
+                  You haven&#39;t created any content yet. Get started by exploring models and creating your first project!
                 </p>
-                <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button>
+              </div>
+              <Button asChild className="shrink-0">
+                  <Link href="/creations/upload">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Share Your Creation
+                  </Link>
+              </Button>
+              {/* <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button> */}
               </div>
             ) : (
               <div className="mt-6">
