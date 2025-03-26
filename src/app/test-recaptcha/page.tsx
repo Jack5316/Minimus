@@ -16,7 +16,7 @@ declare global {
 
 export default function TestRecaptchaPage() {
   const [recaptchaReady, setRecaptchaReady] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
   
   // Listen for custom dev event

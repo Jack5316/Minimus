@@ -1,10 +1,10 @@
 import { type FC } from 'react';
 
-interface ImageCarouselProps {
+// interface ImageCarouselProps {
   // Add props if needed
-}
+// }
 
-export const ImageCarousel: FC<ImageCarouselProps> = () => {
+export const ImageCarousel: FC = () => {
   return (
     <div className="my-8">
       <div className="aspect-video w-full rounded-lg border bg-muted">

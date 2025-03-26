@@ -3,7 +3,11 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 
-export async function GET(request: Request) {
+interface JwtPayload {
+  userID: string;
+}
+
+export async function GET() {
   try {
     // Get user from session token
     const cookieStore = await cookies();
@@ -18,7 +22,7 @@ export async function GET(request: Request) {
     // Verify the JWT token
     let tokenData;
     try {
-      tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+      tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
       console.log("Token verified, userID:", tokenData.userID);
     } catch (jwtError) {
       console.error("JWT verification error:", jwtError);

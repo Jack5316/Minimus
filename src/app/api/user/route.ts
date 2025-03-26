@@ -3,6 +3,10 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 
+interface JwtPayload {
+  userID: string;
+}
+
 export async function GET() {
   try {
     const cookieStore = await cookies();
@@ -16,7 +20,7 @@ export async function GET() {
     console.log("Session token in /api/user:", sessionToken);
 
     // Verify the JWT token
-    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
 
     // Extract user data directly from the token
     // Make sure userID is parsed as an integer

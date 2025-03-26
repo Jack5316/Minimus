@@ -1,6 +1,7 @@
 import { GalleryCard } from "@/components/GalleryCard";
 import { FilterableGallery } from "@/components/FilterableGallery";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 import { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -16,16 +17,12 @@ const modelFilters = [
     { name: "Model Type", key: "modelType", values: ["text", "image", "audio"] },
 ];
 
-interface ModelsPageProps {
-    searchParams: { [key: string]: string | string[] | undefined };
-}
-
 export default async function Models({
   searchParams,
 }: {
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
-  const filterConditions: any = {};
+  const filterConditions: Prisma.ModelWhereInput = {};
   const params = await searchParams;
 
   if (params.modelDifficulty && typeof params.modelDifficulty === "string") {

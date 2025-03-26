@@ -45,7 +45,14 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: any) => {
+          type SimplifiedCreation = {
+            creationID: number;
+            title: string;
+            summary?: string;
+            description?: string;
+            imageUrl?: string;
+          };          
+          const formattedCreations = data.creations.map((creation: SimplifiedCreation) => {
             console.log("Raw creation data:", creation);
             return {
               creationID: creation.creationID,
@@ -75,7 +82,7 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: any) => {
+          const formattedCreations = data.creations.map((creation: SimplifiedCreation) => {
             console.log("Raw liked creation data:", creation);
             return {
               creationID: creation.creationID,
@@ -277,7 +284,7 @@ export default function ProfilePage() {
                 </div>
                 <h3 className="text-xl font-medium mb-2">No creations found</h3>
                 <p className="text-muted-foreground max-w-md">
-                  You haven't created any content yet. Get started by exploring models and creating your first project!
+                You haven&#39;t created any content yet. Get started by exploring models and creating your first project!
                 </p>
                 <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button>
               </div>
@@ -308,7 +315,7 @@ export default function ProfilePage() {
                 </div>
                 <h3 className="text-xl font-medium mb-2">No liked creations yet</h3>
                 <p className="text-muted-foreground max-w-md">
-                  You haven't liked any creations yet. Explore the community creations to find inspiring projects!
+                You haven&#39;t created any content yet. Explore the community creations to find inspiring projects!
                 </p>
                 <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
               </div>

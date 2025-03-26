@@ -1,6 +1,6 @@
 // lib/services/modelServices.tsx
 import { prisma } from "@/lib/prisma";
-import { notFound } from 'next/navigation';
+// import { notFound } from 'next/navigation';
 
 export const getAllModels = async () => {
   try {

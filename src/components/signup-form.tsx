@@ -82,6 +82,7 @@ export function SignUpForm({
         setError(data.error || "Unknown signup error");
       }
     } catch (error) {
+      console.error("Signup error:", error);
       setError("An unexpected error occurred. Please try again.");
     }
   }
@@ -93,7 +94,7 @@ export function SignUpForm({
           <Sparkles className="h-4 w-4" />
           <AlertTitle>Welcome to Minimis!</AlertTitle>
           <AlertDescription>
-            We noticed you don't have an account yet. Let's create one for you!
+            We noticed you don&apos;t have an account yet. Let&apos;s create one for you!
           </AlertDescription>
         </Alert>
       )}
