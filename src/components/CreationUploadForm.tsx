@@ -120,6 +120,7 @@ export function CreationUploadForm() {
                         <SelectItem value="1">Stable Diffusion</SelectItem>
                         <SelectItem value="2">Whisper</SelectItem>
                         <SelectItem value="3">GPT-2</SelectItem>
+                        <SelectItem value="4">Other</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormDescription>

@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -11,6 +5,156 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model MinimisUser {
+  userID                Int                     @id @default(autoincrement())
+  email                 String                  @unique @db.VarChar(100)
+  username              String                  @unique @db.VarChar(50)
+  userRole              RoleType
+  isBanned              Boolean
+  isModerator           Boolean
+  avatarColor           String?                 @db.VarChar(10)
+  avatarEmoji           String?                 @db.VarChar(10)
+  avatarType            String?                 @db.VarChar(20)
+  avatarValue           String?                 @db.VarChar(255)
+  Model                 Model[]
+  modelComments         ModelComment[]
+  modelCreations        ModelCreation[]
+  modelCreationComments ModelCreationComments[]
+  modelCreationUpvote   ModelCreationUpvote[]
+}
+
+model Model {
+  modelID             Int             @id @default(autoincrement())
+  title               String          @db.VarChar(50)
+  slug                String          @unique @db.VarChar(50)
+  repoLink            String?         @db.VarChar(255)
+  tagline             String          @db.VarChar(200)
+  hardwareReqs        String          @db.VarChar(255)
+  instructions        String[]
+  exampleUsage        String          @db.VarChar(500)
+  ethicalUse          String          @db.VarChar(500)
+  additionalResources String[]
+  demoMediaUrl        String          @db.VarChar(255)
+  useCases            String[]
+  downloadFilePath    String          @db.VarChar(255)
+  videoFilePath       String          @db.VarChar(255)
+  modelType           InteractionType
+  modelSize           SizeType
+  modelDifficulty     DifficultyType
+  summary             String          @db.VarChar(400)
+  imageUrl            String          @db.VarChar(100)
+  fullDescription     String          @db.VarChar(1000)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  userID              Int?
+  numberOfUpvote      Int             @default(0)
+  numberOfDownvote    Int             @default(0)
+  views               Int             @default(0)
+  licenseId           Int?
+  license             License?        @relation(fields: [licenseId], references: [id])
+  user                MinimisUser?    @relation(fields: [userID], references: [userID])
+  modelComments       ModelComment[]
+  modelCreations      ModelCreation[]
+  tags                ModelTag[]      @relation("ModelToTag")
+}
+
+model ModelComment {
+  commentID      Int         @id @default(autoincrement())
+  commentContent String      @db.VarChar(750)
+  modelID        Int
+  userID         Int
+  model          Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model CreationFile {
+  id         Int           @id @default(autoincrement())
+  creationId Int
+  fileName   String
+  fileUrl    String
+  fileSize   Int
+  fileType   String
+  isThumbail Boolean       @default(false)
+  uploadedAt DateTime      @default(now())
+  creation   ModelCreation @relation(fields: [creationId], references: [creationID], onDelete: Cascade)
+}
+
+model CreationTag {
+  id        Int             @id @default(autoincrement())
+  name      String          @unique
+  creations ModelCreation[] @relation("CreationToTag")
+}
+
+model License {
+  id          Int             @id @default(autoincrement())
+  name        String          @unique
+  description String
+  url         String?
+  Model       Model[]
+  creations   ModelCreation[]
+}
+
+model ModelCreation {
+  creationID       Int                     @id @default(autoincrement())
+  title            String                  @db.VarChar(150)
+  slug             String                  @unique @db.VarChar(50)
+  description      String
+  summary          String                  @db.VarChar(400)
+  numberOfUpvote   Int                     @default(0)
+  numberOfDownvote Int                     @default(0)
+  downloads        Int                     @default(0)
+  views            Int                     @default(0)
+  featured         Boolean                 @default(false)
+  modelID          Int
+  userID           Int
+  timePosted       DateTime                @default(now())
+  promptsUsed      String                  @db.VarChar(255)
+  imageUrl         String                  @db.VarChar(100)
+  licenseId        Int
+  files            CreationFile[]
+  license          License                 @relation(fields: [licenseId], references: [id])
+  model            Model                   @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user             MinimisUser             @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  comments         ModelCreationComments[]
+  upvotes          ModelCreationUpvote[]
+  tags             CreationTag[]           @relation("CreationToTag")
+}
+
+model ModelCreationUpvote {
+  creationID Int
+  userID     Int
+  isLiked    Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  creation   ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
+  user       MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+
+  @@id([userID, creationID])
+}
+
+model ModelCreationComments {
+  creationCommentID      Int           @id @default(autoincrement())
+  creationCommentContent String        @db.VarChar(750)
+  creationID             Int
+  userID                 Int
+  createdAt              DateTime      @default(now())
+  creation               ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
+  user                   MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model MagicLink {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  email     String
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ModelTag {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  models Model[] @relation("ModelToTag")
 }
 
 enum RoleType {
@@ -31,172 +175,8 @@ enum InteractionType {
   audio
 }
 
-model MinimisUser {
-  userID       Int      @id @default(autoincrement())
-  email        String   @unique @db.VarChar(100)
-  username     String   @unique @db.VarChar(50)
-  userRole     RoleType
-  isBanned     Boolean
-  isModerator  Boolean
-  avatarColor  String?  @db.VarChar(10)
-  avatarEmoji  String?  @db.VarChar(10)
-  avatarType   String?  @db.VarChar(20) // "dicebear", "boring", or "notionStyle"
-  avatarValue  String?  @db.VarChar(255) // Serialized avatar data
-
-  modelComments         ModelComment[]
-  modelCreations        ModelCreation[]
-  modelCreationComments ModelCreationComments[]
-
-  modelCreationUpvote ModelCreationUpvote[]
-  Model               Model[]
-}
-
 enum SizeType {
   small
   medium
   large
-}
-
-model Model {
-  modelID  Int     @id @default(autoincrement())
-  title    String  @db.VarChar(50)
-  slug     String  @unique @db.VarChar(50)
-  repoLink String? @db.VarChar(255)
-
-  // New fields
-  tagline             String   @db.VarChar(200)
-  hardwareReqs        String   @db.VarChar(255)
-  instructions        String[] // Array of steps
-  exampleUsage        String   @db.VarChar(500)
-  ethicalUse          String   @db.VarChar(500)
-  additionalResources String[] // Array of resources
-  demoMediaUrl        String   @db.VarChar(255)
-  useCases            String[] // Array of use cases
-
-  // Existing fields
-  downloadFilePath String          @db.VarChar(255)
-  videoFilePath    String          @db.VarChar(255)
-  modelType        InteractionType
-  modelSize        SizeType
-  modelDifficulty  DifficultyType
-  summary          String          @db.VarChar(400)
-  imageUrl         String          @db.VarChar(100)
-  fullDescription  String          @db.VarChar(1000)
-
-  // New fields for better alignment with creations
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
-  userID           Int?
-  numberOfUpvote   Int          @default(0)
-  numberOfDownvote Int          @default(0)
-  views            Int          @default(0)
-  license          License?     @relation(fields: [licenseId], references: [id])
-  licenseId        Int?
-  tags             ModelTag[]   @relation("ModelToTag")
-
-  // Relations
-  user             MinimisUser? @relation(fields: [userID], references: [userID])
-  modelComments  ModelComment[]
-  modelCreations ModelCreation[]
-}
-
-model ModelComment {
-  commentID      Int         @id @default(autoincrement())
-  commentContent String      @db.VarChar(750)
-  modelID        Int
-  userID         Int
-  model          Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
-  user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
-}
-
-model CreationFile {
-  id         Int           @id @default(autoincrement())
-  creationId Int
-  fileName   String
-  fileUrl    String
-  fileSize   Int // in bytes
-  fileType   String // MIME type
-  isThumbail Boolean       @default(false)
-  uploadedAt DateTime      @default(now())
-  creation   ModelCreation @relation(fields: [creationId], references: [creationID], onDelete: Cascade)
-}
-
-model CreationTag {
-  id        Int             @id @default(autoincrement())
-  name      String          @unique
-  creations ModelCreation[] @relation("CreationToTag")
-}
-
-model License {
-  id          Int             @id @default(autoincrement())
-  name        String          @unique
-  description String
-  url         String? // Link to license details
-  creations   ModelCreation[]
-  Model       Model[]
-}
-
-model ModelCreation {
-  creationID  Int      @id @default(autoincrement())
-  title       String   @db.VarChar(150)
-  slug        String   @unique @db.VarChar(50)
-  description String   @db.Text
-  summary     String   @db.VarChar(400)
-  numberOfUpvote   Int      @default(0)
-  numberOfDownvote Int      @default(0)
-  downloads   Int      @default(0)
-  views       Int      @default(0)
-  featured    Boolean  @default(false)
-  modelID     Int
-  userID      Int
-  timePosted  DateTime @default(now())
-  promptsUsed String   @db.VarChar(255)
-  imageUrl    String   @db.VarChar(100)
-  licenseId   Int
-
-  // Relations
-  model    Model                   @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
-  user     MinimisUser             @relation(fields: [userID], references: [userID], onDelete: Cascade)
-  comments ModelCreationComments[]
-  files    CreationFile[]
-  tags     CreationTag[]           @relation("CreationToTag")
-  license  License                 @relation(fields: [licenseId], references: [id])
-  upvotes  ModelCreationUpvote[]
-}
-
-model ModelCreationUpvote {
-  creationID       Int
-  userID           Int
-  user             MinimisUser     @relation(fields: [userID], references: [userID], onDelete: Cascade)
-  creation         ModelCreation   @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
-  isLiked          Boolean         @default(true)
-  createdAt        DateTime        @default(now())
-
-  @@id([userID, creationID]) // Composite primary key
-}
-
-model ModelCreationComments {
-  creationCommentID      Int      @id @default(autoincrement())
-  creationCommentContent String   @db.VarChar(750)
-  creationID             Int
-  userID                 Int
-  createdAt              DateTime @default(now())
-
-  creation ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
-  user     MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
-}
-
-model MagicLink {
-  id        Int      @id @default(autoincrement())
-  token     String   @unique
-  email     String
-  used      Boolean  @default(false)
-  createdAt DateTime @default(now())
-}
-
-// Add a new model for model tags
-model ModelTag {
-  id     Int     @id @default(autoincrement())
-  name   String  @unique
-  models Model[] @relation("ModelToTag")
 }
