@@ -7,6 +7,12 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
+interface Filter {
+  name: string;
+  key: string;
+  values: string[];
+}
+
 interface FilterableGalleryProps {
     title: string;
     filters: Filter[];
@@ -31,7 +37,7 @@ export function FilterableGallery({ title, filters, children, action }: Filterab
         return initialFilters;
     });
 
-    const handleFilterChange = (key, value) => {
+    const handleFilterChange = (key: string, value: string) => {
         const newFilters = { ...selectedFilters, [key]: value };
         const params = new URLSearchParams();
         Object.entries(newFilters).forEach(([k, v]) => {

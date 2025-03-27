@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 
 interface GalleryCardProps {
   id: number;
@@ -22,10 +23,12 @@ const GalleryCard = ({ id, title, summary, slug, url, image }: GalleryCardProps)
         <div className="flex aspect-[3/2] overflow-clip rounded-xl">
           <div className="flex-1">
             <div className="relative h-full w-full origin-bottom transition duration-300 group-hover:scale-105">
-              <img
+              <Image
                 src={image}
                 alt={title}
-                className="h-full w-full object-cover object-center"
+                fill
+                className="object-cover object-center"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               />
             </div>
           </div>

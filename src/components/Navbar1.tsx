@@ -3,29 +3,11 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Book, Menu, Sunset, Trees, Zap, User, LogOut } from "lucide-react";
-
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import Image from "next/image";
 
 interface MenuItem {
   title: string;
@@ -253,7 +235,15 @@ const Navbar1 = ({
         <nav className="hidden lg:flex items-center justify-between relative w-full">
           <div className="flex-shrink-0 w-[200px]">
             <a href={logo.url} className="flex items-center gap-2">
-              <img src={logo.src} className="w-32" alt={logo.alt} />
+              <div className="relative w-32 h-8">
+                <Image
+                  src={logo.src}
+                  alt={logo.alt}
+                  fill
+                  className="object-contain"
+                  sizes="128px"
+                />
+              </div>
               {logo.title && <span className="text-lg font-semibold">{logo.title}</span>}
             </a>
           </div>
@@ -269,7 +259,15 @@ const Navbar1 = ({
         <div className="block lg:hidden">
           <div className="flex items-center justify-between">
             <a href={logo.url} className="flex items-center gap-2">
-              <img src={logo.src} className="w-32" alt={logo.alt} />
+              <div className="relative w-32 h-8">
+                <Image
+                  src={logo.src}
+                  alt={logo.alt}
+                  fill
+                  className="object-contain"
+                  sizes="128px"
+                />
+              </div>
               <span className="text-lg font-semibold">{logo.title}</span>
             </a>
             <Sheet>
@@ -282,7 +280,15 @@ const Navbar1 = ({
                 <SheetHeader>
                   <SheetTitle>
                     <a href={logo.url} className="flex items-center gap-2">
-                      <img src={logo.src} className="w-32" alt={logo.alt} />
+                      <div className="relative w-32 h-8">
+                        <Image
+                          src={logo.src}
+                          alt={logo.alt}
+                          fill
+                          className="object-contain"
+                          sizes="128px"
+                        />
+                      </div>
                       <span className="text-lg font-semibold">
                         {logo.title}
                       </span>

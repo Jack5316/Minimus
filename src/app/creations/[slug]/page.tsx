@@ -14,9 +14,9 @@ import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 async function getCreation(slug: string) {
@@ -46,7 +46,7 @@ async function getCreation(slug: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = params;
+  const { slug } = await params;
   const creation = await getCreation(slug);
 
   if (!creation) {
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function Page({ params }: PageProps) {
-  const slug = params.slug;
+  const { slug } = await params;
   const creation = await getCreation(slug);
 
   if (!creation) {
@@ -90,13 +90,13 @@ export default async function Page({ params }: PageProps) {
       }))
     : undefined;
 
-  // Prepare comments component
-  const comments = (
-    <div>
-      {/* Map through creation.comments here */}
-      <p className="text-muted-foreground">Comments will be displayed here</p>
-    </div>
-  );
+  // Map comments to match the expected structure
+  const formattedComments = creation.comments.map(comment => ({
+    id: comment.creationCommentID,
+    content: comment.creationCommentContent,
+    user: comment.user,
+    createdAt: comment.createdAt || new Date()
+  }));
 
   return (
     <section className="py-32">
@@ -140,7 +140,7 @@ export default async function Page({ params }: PageProps) {
             url: creation.license.url || undefined
           } : undefined}
           tags={creation.tags}
-          commentsSection={comments}
+          comments={formattedComments}
           isLiked={isLikedByCurrentUser}
         />
       </div>
