@@ -49,15 +49,17 @@ export default function ProfilePage() {
           // Ensure we have all required fields
           type SimplifiedCreation = {
             creationID: number;
+            slug: string;
             title: string;
             summary?: string;
             description?: string;
             imageUrl?: string;
-          };          
+          };
           const formattedCreations = data.creations.map((creation: SimplifiedCreation) => {
             console.log("Raw creation data:", creation);
             return {
               creationID: creation.creationID,
+              slug: creation.slug,
               title: creation.title || "Untitled Creation",
               summary: creation.summary || creation.description?.substring(0, 100) || "No description",
               imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
@@ -309,7 +311,7 @@ export default function ProfilePage() {
                       id={creation.creationID}
                       title={creation.title}
                       summary={creation.summary}
-                      url={`/creations/${creation.creationID}`}
+                      url={`/creations/${creation.slug}`}
                       image={creation.imageUrl || "/placeholder-creation.png"}
                     />
                   ))}
