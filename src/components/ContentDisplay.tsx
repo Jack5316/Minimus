@@ -121,6 +121,7 @@ export function ContentDisplay({
           timePosted={timePosted}
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}
+          contentType={contentType}
         />
 
         <ContentGallery

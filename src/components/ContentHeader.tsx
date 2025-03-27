@@ -18,6 +18,7 @@ interface ContentHeaderProps {
   modelSlug?: string;
   // Optional className for custom styling
   className?: string;
+  contentType: "creation" | "model";
 }
 
 export function ContentHeader({
@@ -27,6 +28,7 @@ export function ContentHeader({
   modelName,
   modelSlug,
   className,
+  contentType,
 }: ContentHeaderProps) {
   const creatorInitials = creatorName.slice(0, 2).toUpperCase();
 
@@ -67,10 +69,10 @@ export function ContentHeader({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem>
-              Edit my Creation
+              Edit my {contentType}
             </DropdownMenuItem>
             <DropdownMenuItem className="text-destructive">
-              Delete my Creation
+              Delete my {contentType}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
