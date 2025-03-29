@@ -32,7 +32,12 @@ export function FilterableGallery({ title, filters, children, action }: Filterab
     });
 
     const handleFilterChange = (key, value) => {
-        const newFilters = { ...selectedFilters, [key]: value };
+        const newFilters = { ...selectedFilters };
+        if (value === "All") {
+            delete newFilters[key];
+        } else {
+            newFilters[key] = value;
+        }
         const params = new URLSearchParams();
         Object.entries(newFilters).forEach(([k, v]) => {
             if (v) params.set(k, v);

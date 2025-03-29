@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 };
 
 const modelFilters = [
-    { name: "Model Difficulty", key: "modelDifficulty", values: ["easy", "medium", "hard"] },
-    { name: "Model Size", key: "modelSize", values: ["small", "medium", "large"] },
-    { name: "Model Type", key: "modelType", values: ["text", "image", "audio"] },
+    { name: "Model Difficulty", key: "modelDifficulty", values: ["All", "easy", "medium", "hard"] },
+    { name: "Model Size", key: "modelSize", values: ["All", "small", "medium", "large"] },
+    { name: "Model Type", key: "modelType", values: ["All", "text", "image", "audio"] },
 ];
 
 interface ModelsPageProps {

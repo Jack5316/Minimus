@@ -1,20 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MinimisUser } from "@prisma/client";
+import { MinimisUser as PrismaMinimisUser } from "@prisma/client";
+import { useRouter } from "next/navigation";
+
+// Extended MinimisUser type to include isAdmin
+interface MinimisUser extends PrismaMinimisUser {
+  isAdmin?: boolean;
+}
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { GalleryCard } from "@/components/GalleryCard";
 import { EditProfileForm } from "@/components/edit-profile-form";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen } from "lucide-react";
+import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
+import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
+import { ModeratorBadge } from "@/components/ModeratorBadge";
+import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [user, setUser] = useState<MinimisUser | null>(null);
   const [creations, setCreations] = useState([]);
   const [likedCreations, setLikedCreations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [isModeratorDialogOpen, setIsModeratorDialogOpen] = useState(false);
+  const [moderatorApplicationStatus, setModeratorApplicationStatus] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -32,9 +45,23 @@ export default function ProfilePage() {
           setUser(data.user);
           fetchUserCreations();
           fetchLikedCreations();
+          checkModeratorApplicationStatus();
         }
       } catch (error) {
         console.error("Error fetching user:", error);
+      }
+    };
+    
+    const checkModeratorApplicationStatus = async () => {
+      try {
+        const response = await fetch("/api/user/moderator-application/status");
+        const data = await response.json();
+        
+        if (response.ok && data.status) {
+          setModeratorApplicationStatus(data.status);
+        }
+      } catch (error) {
+        console.error("Error checking moderator application status:", error);
       }
     };
 
@@ -216,26 +243,137 @@ export default function ProfilePage() {
                   <span className="text-3xl font-bold text-primary">{likedCreations.length}</span>
                   <span className="text-sm text-muted-foreground mt-1">Liked Items</span>
                 </div>
-                <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
-                  <span className="text-3xl font-bold text-primary">{user.userLevel || "1"}</span>
-                  <span className="text-sm text-muted-foreground mt-1">User Level</span>
-                </div>
-                <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
-                  <span className="text-3xl font-bold text-primary">{user.isModerator ? "Yes" : "No"}</span>
-                  <span className="text-sm text-muted-foreground mt-1">Moderator</span>
-                </div>
+                {(user.isAdmin ?? false) ? (
+                  <div className="col-span-2 p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <Award className="h-5 w-5 text-indigo-600" />
+                        <span className="font-medium text-indigo-800">Administrator</span>
+                      </div>
+                      <Badge className="bg-indigo-500/20 text-indigo-600 hover:bg-indigo-500/30 border border-indigo-500/50">
+                        <Award className="h-3 w-3 mr-1 fill-indigo-500" />
+                        ADMIN
+                      </Badge>
+                    </div>
+                    <div className="mt-2">
+                      <p className="text-sm text-indigo-700 font-medium mb-1">Admin privileges:</p>
+                      <ul className="text-xs text-indigo-700 list-disc list-inside space-y-0.5">
+                        <li>Manage moderator applications</li>
+                        <li>Full platform administration</li>
+                        <li>Content moderation</li>
+                      </ul>
+                    </div>
+                  </div>
+                ) : user.isModerator ? (
+                  <div className="col-span-2 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <Shield className="h-5 w-5 text-amber-600" />
+                        <span className="font-medium text-amber-800">Moderator Status</span>
+                      </div>
+                      <Badge className="bg-amber-500/20 text-amber-600 hover:bg-amber-500/30 border border-amber-500/50">
+                        <Shield className="h-3 w-3 mr-1 fill-amber-500" />
+                        PRO
+                      </Badge>
+                    </div>
+                    <div className="mt-2">
+                      <p className="text-sm text-amber-700 font-medium mb-1">Moderator privileges:</p>
+                      <ul className="text-xs text-amber-700 list-disc list-inside space-y-0.5">
+                        <li>Delete inappropriate comments</li>
+                        <li>Delete inappropriate creations</li>
+                      </ul>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="col-span-2 p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
+                    <div className="flex items-center justify-center mb-2">
+                      <Shield className="h-5 w-5 text-primary mr-2" />
+                      <span className="font-medium">Moderator Status</span>
+                    </div>
+                    <div className="text-center">
+                      <span className="text-lg font-bold text-primary block">{moderatorApplicationStatus === "pending" ? "Pending" : "Not a Moderator"}</span>
+                      {moderatorApplicationStatus === "pending" && (
+                        <span className="text-xs text-muted-foreground mt-1 block">Your application is being reviewed</span>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="mt-6">
-                <Button variant="outline" className="w-full group hover:bg-primary hover:text-white transition-colors">
-                  <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">Upgrade Account</span>
-                  <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
-                </Button>
+                {!user.isModerator && !(user.isAdmin ?? false) && moderatorApplicationStatus !== "pending" && moderatorApplicationStatus !== "rejected" && (
+                  <Button 
+                    variant="outline" 
+                    className="w-full group hover:bg-primary hover:text-white transition-colors"
+                    onClick={() => setIsModeratorDialogOpen(true)}
+                  >
+                    <Shield className="h-4 w-4 mr-2" />
+                    <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">
+                      Apply to be a Moderator
+                    </span>
+                    <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  </Button>
+                )}
+                
+                {!user.isModerator && !(user.isAdmin ?? false) && moderatorApplicationStatus === "rejected" && (
+                  <Button 
+                    variant="outline"
+                    className="w-full bg-red-50 border-red-200 text-red-700 hover:bg-red-100 hover:border-red-300"
+                    onClick={() => setIsModeratorDialogOpen(true)}
+                  >
+                    <span className="flex items-center">
+                      <Shield className="h-4 w-4 mr-2 text-red-500" />
+                      Application declined - Reapply
+                    </span>
+                  </Button>
+                )}
+                
+                {user.isModerator && !(user.isAdmin ?? false) && (
+                  <Button 
+                    variant="outline"
+                    className="w-full bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300"
+                  >
+                    <Shield className="h-4 w-4 mr-2 text-amber-500" />
+                    <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">
+                      Moderator Dashboard
+                    </span>
+                    <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  </Button>
+                )}
+                
+                {(user.isAdmin ?? false) && (
+                  <Button 
+                    variant="outline"
+                    className="w-full bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 group"
+                  >
+                    <Crown className="h-4 w-4 mr-2 text-indigo-500" />
+                    <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">
+                      Admin Dashboard
+                    </span>
+                    <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
       )}
 
+      {/* Moderator badge has been integrated into the user stats card */}
+      
+      {/* Moderator applications review for admins */}
+      {(user.isAdmin ?? false) && (
+        <div className="mt-8">
+          <ModeratorApplicationsReview />
+        </div>
+      )}
+      
+      {/* Moderator application dialog */}
+      <ModeratorApplicationDialog
+        isOpen={isModeratorDialogOpen}
+        onClose={() => setIsModeratorDialogOpen(false)}
+        onSuccess={() => setModeratorApplicationStatus("pending")}
+      />
+      
       {/* User Content Section */}
       <div className="mt-8">
         <Tabs defaultValue="my-creations" className="bg-white p-6 rounded-xl shadow-sm border">

@@ -38,6 +38,7 @@ model MinimisUser {
   userRole     RoleType
   isBanned     Boolean
   isModerator  Boolean
+  isAdmin      Boolean  @default(false)
   avatarColor  String?  @db.VarChar(10)
   avatarEmoji  String?  @db.VarChar(10)
   avatarType   String?  @db.VarChar(20) // "dicebear", "boring", or "notionStyle"
@@ -47,8 +48,10 @@ model MinimisUser {
   modelCreations        ModelCreation[]
   modelCreationComments ModelCreationComments[]
 
-  modelCreationUpvote ModelCreationUpvote[]
-  Model               Model[]
+  modelCreationUpvote   ModelCreationUpvote[]
+  Model                 Model[]
+  moderatorApplications ModeratorApplication[]
+  moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
 }
 
 enum SizeType {
@@ -199,4 +202,20 @@ model ModelTag {
   id     Int     @id @default(autoincrement())
   name   String  @unique
   models Model[] @relation("ModelToTag")
+}
+
+// Model for moderator applications
+model ModeratorApplication {
+  id              Int          @id @default(autoincrement())
+  userId          Int
+  user            MinimisUser  @relation(fields: [userId], references: [userID], onDelete: Cascade)
+  reason          String       @db.Text
+  status          String       @default("pending") // pending, approved, rejected
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  reviewedAt      DateTime?
+  reviewedById    Int?
+  reviewedBy      MinimisUser? @relation("ReviewedBy", fields: [reviewedById], references: [userID])
+  agreedToTerms1  Boolean      @default(false)
+  agreedToTerms2  Boolean      @default(false)
 }

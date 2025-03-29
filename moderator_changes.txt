@@ -1,0 +1,81 @@
+# Moderator 功能改进说明
+
+## 功能概述
+
+本次改进主要实现了三种不同用户类型的Moderator功能：
+1. 普通用户：可以申请成为Moderator
+2. 管理员：可以查看和处理Moderator申请
+3. Moderator用户：显示特殊标识和权限信息
+
+## 数据库变更
+
+1. 在MinimisUser模型中添加isAdmin字段，用于标识管理员用户
+2. 创建新的ModeratorApplication模型，用于存储用户的Moderator申请数据：
+   - 包含申请理由、同意条款状态、申请状态等信息
+   - 建立与用户的关联关系
+
+## 新增组件
+
+1. ModeratorApplicationDialog.tsx
+   - 实现Moderator申请表单
+   - 包含申请理由文本框和两个用户必须勾选的条款选项
+   - 提交申请后将数据存储到数据库
+
+2. ModeratorApplicationsReview.tsx
+   - 管理员用户专用组件
+   - 显示所有待审核的Moderator申请
+   - 提供批准和拒绝操作按钮
+
+## 新增API接口
+
+1. /api/user/moderator-application
+   - 提交Moderator申请
+
+2. /api/user/moderator-application/status
+   - 查询当前用户的Moderator申请状态
+
+3. /api/user/moderator-applications
+   - 管理员获取所有Moderator申请列表
+
+4. /api/user/moderator-applications/[id]/review
+   - 管理员审核特定的Moderator申请
+
+## Profile页面改进
+
+1. 根据用户类型显示不同的界面元素：
+   - 普通用户：显示"Apply to be a Moderator"按钮
+   - 申请中用户：显示"Application pending review"状态
+   - Moderator用户：显示Moderator标识和权限信息
+   - 管理员用户：显示特殊的管理员标识和权限信息
+
+2. 在用户资料右侧卡片中：
+   - 管理员：显示高级管理员身份标志和特权信息
+   - Moderator：显示金色PRO标志和Moderator权限
+   - 普通用户：显示Moderator状态和申请按钮
+
+3. 管理员功能区域：
+   - 添加Moderator申请审核列表
+   - 使用专门的颜色方案和图标区分
+
+## 其他技术改进
+
+1. 添加必要的UI组件：
+   - Checkbox组件：用于条款同意选项
+   - Dialog组件：用于申请表单弹窗
+   - Badge组件：用于显示用户标识
+
+2. JWT认证集成：
+   - 所有新API接口均使用JWT验证用户身份
+   - 与现有系统保持一致的身份验证机制
+
+## 设计考虑
+
+1. 用户体验：
+   - 清晰的视觉区分不同用户类型
+   - 简化的申请流程
+   - 直观的管理界面
+
+2. 安全性：
+   - 严格的身份验证
+   - 权限分离
+   - 管理员专属功能
