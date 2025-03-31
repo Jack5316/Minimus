@@ -187,6 +187,47 @@ async function main() {
     }
   });
 
+  const model5 = await prisma.model.upsert({
+    where: {
+        modelID: 5 // NewModel
+    },
+    update: {},
+    create: {
+        title: 'JanAI',
+        slug: 'janai',
+        repoLink: 'https://github.com/isaka/JanAI',
+        tagline: 'Multiple options for Speech-to-Text',
+        hardwareReqs: '✅ 8GB RAM | Windows/macOS/Linux',
+        instructions: [
+          'Download the executable',
+          'Run from your terminal',
+          'Provide an audio file or use your mic'
+        ],
+        exampleUsage: "Try: 'What's the weather like today?'",
+        ethicalUse: 'Ensure privacy when transcribing personal conversations.',
+        additionalResources: [
+          'Documentation',
+          'GitHub issues',
+          'Community forum'
+        ],
+        demoMediaUrl: '/models/whisper-demo.gif',
+        useCases: [
+          'Transcribing lectures',
+          'Real-time note taking',
+          'Accessibility'
+        ],
+        downloadFilePath: '/models/Whisper.exe',
+        videoFilePath: '/models/Whisper.mp4',
+        modelType: 'text', // Enum value should be capitalized
+        modelSize: 'medium',    // Use number for modelSize
+        modelDifficulty: 'medium', // Enum value should be capitalized
+        summary: 'Open-source, privacy-focused, offline AI assistant that allows users to run local language models on their computers, offering huge customisation!',
+        imageUrl: 'https://jdi.group/wp-content/uploads/2024/03/Jan.jpg',
+        fullDescription: "Perfect for downloading a plethora of AI models locally in one place. The AI assistants can be customised to meet different demands!",
+        userID: 1,
+    }
+  });
+
   // Add "Other" model for creations that don't match specific models
   const otherModel = await prisma.model.upsert({
     where: {
@@ -308,6 +349,82 @@ print(multiply(2, 3))
     }
   });
 
+  const scienceExperimentCreation = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 5
+    },
+    update: {},
+    create: {
+      title: "Home Science: Exploring Acids and Bases with Red Cabbage & Jan AI",
+      slug: "acids-bases-red-cabbage-janai",
+      description: `<h2>Introduction</h2>
+  <p class="my-2">This fun and interactive home science experiment teaches students about <strong>acids and bases</strong> using red cabbage as a natural pH indicator. Designed for students aged 8–16, the experiment uses safe, everyday materials found in most kitchens. It is supported by <strong>Jan AI</strong>, running the <strong>Mistral 7B Instruct Q4</strong> model, which helps guide learners through hypotheses, observations, and explanations of the science behind what they see.</p>
+  
+  <h3>Why Jan AI?</h3>
+  <p class="my-2">Unlike traditional experiments that rely on worksheets or videos, Jan AI provides an <strong>interactive experience</strong> where students can ask questions, test their predictions, and get instant feedback. It is:</p>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>✅ <strong>Offline & privacy-first</strong> – Ideal for classrooms or home learning</li>
+    <li>✅ <strong>Hands-on + conversational</strong> – Supports critical thinking and curiosity</li>
+    <li>✅ <strong>Customisable</strong> – Easily adapted for other experiments or age groups</li>
+  </ul>
+  
+  <hr><h2>Quick Start Guide: Acids and Bases with Red Cabbage</h2>
+  
+  <h3>Materials Needed</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>½ head of red cabbage</li>
+    <li>Hot water</li>
+    <li>Clear glasses or containers</li>
+    <li>Common household items: vinegar, lemon juice, baking soda, dish soap, tap water</li>
+  </ul>
+  
+  <h3>Step-by-Step Instructions</h3>
+  <ol class="ml-4 list-decimal my-2 space-y-1">
+    <li><p class="my-2">Chop the cabbage and place it into a bowl. Carefully pour hot water over it until covered. Let it sit for 10–15 minutes.</p></li>
+    <li><p class="my-2">Strain the purple liquid into a container—this is your pH indicator!</p></li>
+    <li><p class="my-2">Pour the indicator into clear cups, one for each substance you’ll test.</p></li>
+    <li><p class="my-2">Add a different test substance (e.g. vinegar, baking soda solution, soap, lemon juice) into each cup and observe the color change.</p></li>
+  </ol>
+  
+  <h3>Hypothesis & Observation Prompts</h3>
+  <p class="my-2">Use Jan AI to guide students through these questions:</p>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>🧠 <strong>What do you think will happen when we add vinegar to the cabbage water?</strong></li>
+    <li>👀 <strong>What color did it turn? What does that mean about its pH?</strong></li>
+    <li>🔄 <strong>Did anything surprise you?</strong></li>
+    <li>📊 <strong>Which items were acidic? Which were basic?</strong></li>
+  </ul>
+  
+  <h3>Science Behind It</h3>
+  <p class="my-2">Red cabbage contains a pigment called <strong>anthocyanin</strong>, which changes color depending on the pH level of a solution. Acids (like vinegar or lemon juice) turn it pink or red, while bases (like baking soda or soap) make it turn green or blue. Neutral substances will keep it purple.</p>
+  
+  <hr><h2>Using Jan AI for Learning</h2>
+  <li>Open Jan AI and go to the <strong>Assistant Settings</strong> panel.</li>
+  <li>Copy and paste into the available space this assistant prompt:</li>
+  <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>
+  You are an AI science mentor for students aged 8–16. Suggest fun, interactive science experiments that require everyday materials. Explain scientific concepts behind each experiment in a way that young learners can understand. Provide safety precautions and encourage students to hypothesize before starting the experiment. Use step-by-step instructions and interactive questions.
+  </code></pre>
+  
+  <h3>Safety Note</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>👩‍🔬 Always ask an adult for help with boiling water.</li>
+    <li>🧼 Wash hands after handling test substances.</li>
+    <li>🥼 Never drink the mixtures or use strong chemicals.</li>
+  </ul>
+  
+  <hr><h2>Conclusion</h2>
+  <p class="my-2">This experiment combines hands-on science with interactive AI guidance to help students understand acidity and basicity in a fun and memorable way. With Jan AI running Mistral 7B, students get a unique learning experience that feels like having a personal science tutor at home!</p>`,
+      summary: "Explore pH levels with red cabbage in this hands-on science experiment. Guided by Jan AI and Mistral 7B, students learn about acids and bases through safe, everyday materials.",
+      modelID: 5,
+      userID: 2,
+      timePosted: new Date('2025-03-01T10:30:00Z'),
+      promptsUsed: "Red cabbage pH experiment with AI mentor instructions",
+      imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
+      licenseId: mitLicense.id
+    }
+  });
+  
+
   // Create some tags
   const tags = await Promise.all([
     "Image Generation",
@@ -326,7 +443,7 @@ print(multiply(2, 3))
   ));
 
   console.log('Database seeded!');
-  console.log({ user1, user2, model1, model2, model3, otherModel, mitLicense, ccLicense, apacheLicense, pythonDebuggerCreation });
+  console.log({ user1, user2, model1, model2, model3, model5, otherModel, mitLicense, ccLicense, apacheLicense, pythonDebuggerCreation, scienceExperimentCreation });
 }
 
 main()

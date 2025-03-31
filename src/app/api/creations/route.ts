@@ -99,8 +99,8 @@ export async function POST(req: Request) {
     console.log('Image URL length:', body.imageUrl?.length || 0);
 
     // Store this for error handling later
-    let generatedBaseSlug = '';
-    let validationData = null;
+    // let generatedBaseSlug = '';
+    // let validationData = null;
 
     // 4. Validate the request body
     const validationResult = creationSchema.safeParse(body);
@@ -123,11 +123,11 @@ export async function POST(req: Request) {
     }
 
     const data = validationResult.data;
-    validationData = data;
+    // validationData = data;
 
     // 5. Generate and ensure unique slug
     const baseSlug = generateSlug(data.title);
-    generatedBaseSlug = baseSlug;
+    // generatedBaseSlug = baseSlug;
     console.log('Generated slug:', baseSlug, 'Length:', baseSlug.length);
 
     // Truncate slug if too long
@@ -179,36 +179,42 @@ export async function POST(req: Request) {
       slug: creation.slug,
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Creation error:", error);
-
-    // Add detailed error logging
-    if (error.code === 'P2000') {
-      // This is a Prisma error for value too long for column
-      console.error('Database field length error:', error);
-
-      // Try to extract information from the error message
-      const errorMessage = error.message || '';
-      const columnMatch = errorMessage.match(/Column: `([^`]+)`/);
-      const column = columnMatch ? columnMatch[1] : 'unknown';
-
+  
+    if (error instanceof Error) {
+      // Create a type that extends Error with an optional code property.
+      const customError = error as Error & { code?: string };
+  
+      if (customError.code === 'P2000') {
+        console.error('Database field length error:', customError);
+        const errorMessage = customError.message || '';
+        const columnMatch = errorMessage.match(/Column: `([^`]+)`/);
+        const column = columnMatch ? columnMatch[1] : 'unknown';
+  
+        return NextResponse.json(
+          {
+            error: "One of the fields is too long",
+            details: `The field "${column}" is too long for the database column.`,
+            message: customError.message,
+          },
+          { status: 400 }
+        );
+      }
+  
       return NextResponse.json(
         {
-          error: "One of the fields is too long",
-          details: `The field "${column}" is too long for the database column.`,
-          message: error.message
+          error: "Failed to create creation",
+          details: customError.message,
+          code: customError.code, // Now using the custom type without explicit any
         },
-        { status: 400 }
+        { status: 500 }
       );
     }
-
+  
     return NextResponse.json(
-      {
-        error: "Failed to create creation",
-        details: error.message,
-        code: error.code
-      },
+      { error: "An unexpected error occurred" },
       { status: 500 }
     );
   }
-}
+}  
