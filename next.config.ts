@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   env: {
     NEXT_PHASE: process.env.NEXT_PHASE || '',
+  },
+  images: {
+    domains: ["blog.marvik.ai", "artificialpaintings.com", "nordicapis.com", "steemitimages.com",
+              "www.cos.net.au", "images3.alphacoders.com", "https://placehold.co", "www.perkins.org"
+    ],
   }
 };
 
