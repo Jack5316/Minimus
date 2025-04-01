@@ -3,6 +3,16 @@
 import { useEffect, useState } from "react";
 import { MinimisUser } from "@prisma/client";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+
+// Define interface for creation data
+interface CreationData {
+  creationID: number;
+  title?: string;
+  summary?: string;
+  description?: string;
+  imageUrl?: string;
+}
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GalleryCard } from "@/components/GalleryCard";
@@ -12,9 +22,10 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [user, setUser] = useState<MinimisUser | null>(null);
-  const [creations, setCreations] = useState([]);
-  const [likedCreations, setLikedCreations] = useState([]);
+  const [creations, setCreations] = useState<CreationData[]>([]);
+  const [likedCreations, setLikedCreations] = useState<CreationData[]>([]);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -47,14 +58,7 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          type SimplifiedCreation = {
-            creationID: number;
-            title: string;
-            summary?: string;
-            description?: string;
-            imageUrl?: string;
-          };          
-          const formattedCreations = data.creations.map((creation: SimplifiedCreation) => {
+          const formattedCreations = data.creations.map((creation: CreationData) => {
             console.log("Raw creation data:", creation);
             return {
               creationID: creation.creationID,
@@ -84,7 +88,7 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: SimplifiedCreation) => {
+          const formattedCreations = data.creations.map((creation: CreationData) => {
             console.log("Raw liked creation data:", creation);
             return {
               creationID: creation.creationID,
@@ -226,7 +230,7 @@ export default function ProfilePage() {
                   <span className="text-sm text-muted-foreground mt-1">Liked Items</span>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
-                  <span className="text-3xl font-bold text-primary">{user.userLevel || "1"}</span>
+                  <span className="text-3xl font-bold text-primary">1</span>
                   <span className="text-sm text-muted-foreground mt-1">User Level</span>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
@@ -288,7 +292,7 @@ export default function ProfilePage() {
 
                   <h3 className="text-xl font-medium mb-2">No creations found</h3>
                   <p className="text-muted-foreground max-w-md">
-                    You haven't created any content yet. Get started by exploring models and creating your first project!
+                    You haven`&apos`t created any content yet. Get started by exploring models and creating your first project!
                   </p>
                 </div>
                 <Button asChild className="shrink-0">
@@ -307,8 +311,8 @@ export default function ProfilePage() {
                     <GalleryCard
                       key={creation.creationID}
                       id={creation.creationID}
-                      title={creation.title}
-                      summary={creation.summary}
+                      title={creation.title || "Untitled Creation"}
+                      summary={creation.summary || "No description"}
                       url={`/creations/${creation.creationID}`}
                       image={creation.imageUrl || "/placeholder-creation.png"}
                     />
@@ -338,8 +342,8 @@ export default function ProfilePage() {
                     <GalleryCard
                       key={creation.creationID}
                       id={creation.creationID}
-                      title={creation.title}
-                      summary={creation.summary}
+                      title={creation.title || "Untitled Creation"}
+                      summary={creation.summary || "No description"}
                       url={`/creations/${creation.creationID}`}
                       image={creation.imageUrl || "/placeholder-creation.png"}
                     />

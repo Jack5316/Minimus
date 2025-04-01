@@ -1,8 +1,8 @@
 import { ArrowDownRight, Star, ArrowUpRight } from "lucide-react";
-
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import Image from "next/image";
 
 interface Hero3Props {
   badge?: string;
@@ -130,11 +130,17 @@ const Hero3 = ({
           </div>
         </div>
         <div className="flex">
-          <img
-            src={image.src}
-            alt={image.alt}
-            className="max-h-[600px] w-full rounded-md object-cover lg:max-h-[800px]"
-          />
+          <div className="relative w-full">
+            <Image
+              src={image.src}
+              alt={image.alt}
+              width={1200}
+              height={800}
+              className="max-h-[600px] w-full rounded-md object-cover lg:max-h-[800px]"
+              priority
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            />
+          </div>
         </div>
       </div>
     </section>

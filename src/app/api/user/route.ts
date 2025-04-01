@@ -5,6 +5,12 @@ import { prisma } from "@/lib/prisma";
 
 interface JwtPayload {
   userID: string;
+  email?: string;
+  username?: string;
+  userRole?: string;
+  role?: string;
+  isBanned?: boolean;
+  isModerator?: boolean;
 }
 
 export async function GET() {

@@ -3,11 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 
-export const POST = async (
+export async function POST(
   request: NextRequest,
-  { params }: { params: { creationId: string } }
-) => {
+  { params }: { params: Promise<{ creationId: string }> }
+) {
   try {
+    const { creationId } = await params;
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get("session")?.value;
 
@@ -15,7 +16,6 @@ export const POST = async (
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // No need to await params.creationId, just use it directly
     const decoded = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
       userID: string;
       username: string;
@@ -35,7 +35,7 @@ export const POST = async (
     }
 
     const creation = await prisma.modelCreation.findUnique({
-      where: { creationID: parseInt(params.creationId) }
+      where: { creationID: parseInt(creationId) }
     });
 
     if (!creation) {
@@ -47,7 +47,7 @@ export const POST = async (
     const comment = await prisma.modelCreationComments.create({
       data: {
         creationCommentContent: content,
-        creationID: parseInt(params.creationId),
+        creationID: parseInt(creationId),
         userID: parseInt(decoded.userID),
       },
       include: {
@@ -66,4 +66,4 @@ export const POST = async (
       { status: 500 }
     );
   }
-};
+}

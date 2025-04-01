@@ -8,20 +8,21 @@ const creationFilters = [
 ];
 
 interface CreationsPageProps {
-    searchParams: { [key: string]: string | string[] | undefined };
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export default async function Creations({ searchParams }: CreationsPageProps) {
+    const params = await searchParams;
     const filterConditions: Prisma.ModelCreationWhereInput = {};
 
-    if (searchParams.modelType && typeof searchParams.modelType === "string") {
+    if (params.modelType && typeof params.modelType === "string") {
         filterConditions.model = {
-          modelType: searchParams.modelType as InteractionType,
+          modelType: params.modelType as InteractionType,
         };
       }
 
     let orderByCondition: Prisma.ModelCreationOrderByWithRelationInput = { creationID: Prisma.SortOrder.desc };
-    if (searchParams.popularity === "Most Liked") {
+    if (params.popularity === "Most Liked") {
         orderByCondition = { numberOfUpvote: Prisma.SortOrder.desc };
     }
 
