@@ -13,6 +13,8 @@ import {
 import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
 
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+
 interface PageProps {
   params: Promise<{
     slug: string;
@@ -72,9 +74,10 @@ export default async function Page({ params }: PageProps) {
     (acc, upvote) => acc + (upvote.isLiked ? 1 : 0),
     0
   );
-
-  // Get current user ID (replace with your auth method)
-  const userId = 1; // Example user ID, replace with actual user ID from session
+  
+  //get user ID from cookie data
+  const userIdString = (await getUserCookieData())?.userID || null;
+  const userId = userIdString ? parseInt(userIdString) : null;
 
   // Check if current user has liked this creation
   const isLikedByCurrentUser = creation.upvotes.some(
