@@ -125,7 +125,7 @@ model ModelCreation {
 model ModelCreationUpvote {
   creationID Int
   userID     Int
-  isLiked    Boolean       @default(true)
+  isLiked    Boolean       @default(false)
   createdAt  DateTime      @default(now())
   creation   ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user       MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
