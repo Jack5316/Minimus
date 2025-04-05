@@ -10,6 +10,7 @@ import { ContentComments } from "@/components/ContentComments";
 import type { MinimisUser } from "@prisma/client";
 
 import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
+import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 
 import { useRouter } from "next/navigation"; 
@@ -36,6 +37,7 @@ interface ContentDisplayProps {
   commentsCount: number;
   downloadsCount?: number;
   isLiked?: boolean;
+  isDisliked?: boolean;
 
   // Related content
   relatedItems?: ReactNode;
@@ -79,6 +81,7 @@ export function ContentDisplay({
   commentsCount,
   downloadsCount,
   isLiked,
+  isDisliked,
   relatedItems,
   comments = [],
   contentType,
@@ -96,8 +99,6 @@ export function ContentDisplay({
 
   const [userID, setUserID] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [liked, setLiked] = useState(isLiked);
-  const [currentUpvotes, setCurrentUpvotes] = useState(upvotes);
   const router = useRouter(); // Initialize the router
 
   // Fetch user ID from cookie or session
@@ -111,6 +112,14 @@ export function ContentDisplay({
 
     fetchUserID();
   })
+
+  //initialise variables pertaining to like
+  const [liked, setLiked] = useState(isLiked);
+  const [currentUpvotes, setCurrentUpvotes] = useState(upvotes);
+
+  //initialise variables pertaining to dislike
+  const [disliked, setDisliked] = useState(isDisliked);
+  const [currentDownvotes, setCurrentDownvotes] = useState(downvotes);
 
   // Handle engagement actions
   const handleLike = async () => {
@@ -126,9 +135,19 @@ export function ContentDisplay({
     try {
       await likeCreation(id, parseInt(userID), !liked);
       const newLikeStatus = !liked;
-      setLiked(newLikeStatus); // Toggle the liked state
 
+      // Toggle the liked state & update current upvote
+      setLiked(newLikeStatus);
       setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1)); // Update the upvote count based on the new liked state
+      
+      //only allow the user to like or dislike the creation once
+      if (newLikeStatus && disliked) {
+        setCurrentDownvotes((currentDownvotes) => (disliked ? currentDownvotes - 1: currentDownvotes));
+        const newDislikeStatus = false; 
+        setDisliked(newDislikeStatus); // If the user liked the creation, set disliked to false
+        await dislikeCreation(id, parseInt(userID), newDislikeStatus);
+      }
+      
       return;
 
     } catch (error) {
@@ -140,8 +159,42 @@ export function ContentDisplay({
     }
   };
 
-  const handleDislike = () => {
-    console.log(`Dislike ${contentType} with ID: ${id}`);
+
+  const handleDislike = async () => {
+    
+    if (loading) return;
+    setLoading(true);
+
+    if (userID === null) {
+      router.push("/login"); // Redirect to login page
+      return;
+    }
+
+    try {
+      await dislikeCreation(id, parseInt(userID), !disliked);
+      const newDislikeStatus = !disliked;
+
+      // Toggle the disliked state & update current downvote
+      setDisliked(newDislikeStatus); // Toggle the disliked state
+      setCurrentDownvotes((currentDownvotes) => (newDislikeStatus ? currentDownvotes + 1 : currentDownvotes - 1)); // Update the upvote count based on the new disliked state
+      
+      //only allow the user to like or dislike the creation once
+      if (newDislikeStatus && liked) {
+        setCurrentUpvotes((currentUpvotes) => (liked ? currentUpvotes - 1 : currentUpvotes));
+        const newLikeStatus = false; 
+        setLiked(newLikeStatus); // If the user liked the creation, set liked to false
+        await likeCreation(id, parseInt(userID), newLikeStatus);
+      }
+      
+      return;
+
+    } catch (error) {
+      console.error("Error disliking/undisliking creation:", error);
+      return;
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleShare = () => {
@@ -178,7 +231,7 @@ export function ContentDisplay({
 
         <ContentEngagement
           upvotes={currentUpvotes}
-          downvotes={downvotes}
+          downvotes={currentDownvotes}
           commentsCount={commentsCount}
           onLike={handleLike}
           onDislike={handleDislike}
