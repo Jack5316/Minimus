@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import { ContentHeader } from "@/components/ContentHeader";
 import { ContentGallery } from "@/components/ContentGallery";
 import { ContentEngagement } from "@/components/ContentEngagement";
@@ -9,9 +9,14 @@ import { RichTextContent } from "@/components/RichTextContent";
 import { ContentComments } from "@/components/ContentComments";
 import type { MinimisUser } from "@prisma/client";
 
+import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+
+import { useRouter } from "next/navigation"; 
+
 interface ContentDisplayProps {
   // Content metadata
-  id: string | number;
+  id: number;
   title: string;
   summary?: string;
   creatorName: string;
@@ -73,6 +78,7 @@ export function ContentDisplay({
   downvotes,
   commentsCount,
   downloadsCount,
+  isLiked,
   relatedItems,
   comments = [],
   contentType,
@@ -88,9 +94,50 @@ export function ContentDisplay({
 }: ContentDisplayProps) {
   const isModel = contentType === "model";
 
+  const [userID, setUserID] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [liked, setLiked] = useState(isLiked);
+  const [currentUpvotes, setCurrentUpvotes] = useState(upvotes);
+  const router = useRouter(); // Initialize the router
+
+  // Fetch user ID from cookie or session
+  useEffect(() => {
+    const fetchUserID = async () => {
+      const userData = await getUserCookieData(); // Using getUserCookieData from server actions
+      if (userData) {
+        setUserID(userData.userID);
+      }
+    };
+
+    fetchUserID();
+  })
+
   // Handle engagement actions
-  const handleLike = () => {
-    console.log(`Like ${contentType} with ID: ${id}`);
+  const handleLike = async () => {
+
+    if (loading) return;
+    setLoading(true);
+
+    if (userID === null) {
+      router.push("/login"); // Redirect to login page
+      return;
+    }
+
+    try {
+      await likeCreation(id, parseInt(userID), !liked);
+      const newLikeStatus = !liked;
+      setLiked(newLikeStatus); // Toggle the liked state
+
+      setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1)); // Update the upvote count based on the new liked state
+      return;
+
+    } catch (error) {
+      console.error("Error liking/unliking creation:", error);
+      return;
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDislike = () => {
@@ -130,7 +177,7 @@ export function ContentDisplay({
         />
 
         <ContentEngagement
-          upvotes={upvotes}
+          upvotes={currentUpvotes}
           downvotes={downvotes}
           commentsCount={commentsCount}
           onLike={handleLike}
