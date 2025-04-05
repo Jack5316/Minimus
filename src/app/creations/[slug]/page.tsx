@@ -1,6 +1,5 @@
 import { Home } from "lucide-react";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 
 import {
   Breadcrumb,
@@ -14,37 +13,12 @@ import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { getCreation } from "@/actions/creations/getCreation";
 
 interface PageProps {
   params: Promise<{
     slug: string;
   }>;
-}
-
-async function getCreation(slug: string) {
-  const creation = await prisma.modelCreation.findUnique({
-    where: { slug },
-    include: {
-      model: true,
-      user: true,
-      // upvotes: true,
-      license: true,
-      comments: {
-        include: {
-          user: true
-        }
-      },
-      files: true,
-      tags: true,
-      upvotes: true
-    },
-  });
-
-  if (!creation) {
-    return null;
-  }
-
-  return creation;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -74,6 +48,12 @@ export default async function Page({ params }: PageProps) {
     (acc, upvote) => acc + (upvote.isLiked ? 1 : 0),
     0
   );
+
+  // Calculate total downvotes
+  const downvoteCount = creation.downvotes.reduce(
+    (acc, downvote) => acc + (downvote.isDisliked ? 1 : 0),
+    0
+  );
   
   //get user ID from cookie data
   const userIdString = (await getUserCookieData())?.userID || null;
@@ -82,6 +62,11 @@ export default async function Page({ params }: PageProps) {
   // Check if current user has liked this creation
   const isLikedByCurrentUser = creation.upvotes.some(
     upvote => upvote.userID === userId && upvote.isLiked
+  );
+
+  // Check if current user has disliked this creation
+  const isDisikedByCurrentUser = creation.downvotes.some(
+    downvote => downvote.userID === userId && downvote.isDisliked
   );
 
   // Prepare images from files if available
@@ -132,7 +117,7 @@ export default async function Page({ params }: PageProps) {
           images={images}
           imageUrl={creation.imageUrl}
           upvotes={upvoteCount}
-          downvotes={creation.numberOfDownvote}
+          downvotes={downvoteCount}
           commentsCount={creation.comments.length}
           downloadsCount={creation.downloads}
           contentType="creation"
@@ -145,6 +130,7 @@ export default async function Page({ params }: PageProps) {
           tags={creation.tags}
           comments={formattedComments}
           isLiked={isLikedByCurrentUser}
+          isDisliked={isDisikedByCurrentUser}
         />
       </div>
     </section>
