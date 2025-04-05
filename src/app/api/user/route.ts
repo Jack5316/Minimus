@@ -23,7 +23,7 @@ export async function GET() {
     }
 
     //Add debug logging
-    console.log("Session token in /api/user:", sessionToken);
+    //console.log("Session token in /api/user:", sessionToken);
 
     // Verify the JWT token
     const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
@@ -41,7 +41,7 @@ export async function GET() {
       });
 
       if (dbUser) {
-        console.log("Found user in database:", dbUser);
+        //console.log("Found user in database:", dbUser);
         
         return NextResponse.json({
           user: {
@@ -61,7 +61,7 @@ export async function GET() {
     }
     
     // Fallback to token data if user not found in database
-    console.log("User not found in database, using token data");
+    //console.log("User not found in database, using token data");
     return NextResponse.json({
       user: {
         userID: userID,
