@@ -325,8 +325,6 @@ print(multiply(2, 3))
     })
   ));
 
-  console.log('Database seeded!');
-  console.log({ user1, user2, model1, model2, model3, otherModel, mitLicense, ccLicense, apacheLicense, pythonDebuggerCreation });
 }
 
 main()
