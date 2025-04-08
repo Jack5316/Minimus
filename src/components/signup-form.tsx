@@ -23,6 +23,7 @@ import {
 import { InfoCircledIcon } from "@radix-ui/react-icons"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Sparkles, AlertCircle } from "lucide-react"
+import Image from "next/image";
 
 export function SignUpForm({
   className,
@@ -82,6 +83,7 @@ export function SignUpForm({
         setError(data.error || "Unknown signup error");
       }
     } catch (error) {
+      console.error("Signup error:", error);
       setError("An unexpected error occurred. Please try again.");
     }
   }
@@ -93,7 +95,7 @@ export function SignUpForm({
           <Sparkles className="h-4 w-4" />
           <AlertTitle>Welcome to Minimis!</AlertTitle>
           <AlertDescription>
-            We noticed you don't have an account yet. Let's create one for you!
+            We noticed you don&apos;t have an account yet. Let&apos;s create one for you!
           </AlertDescription>
         </Alert>
       )}
@@ -188,11 +190,16 @@ export function SignUpForm({
           <div className="relative hidden bg-muted md:block">
             <div className="absolute inset-0 bg-zinc-900/80" />
             <div className="relative flex h-full items-center justify-center p-6">
-              <img
-                src="/signup.jpeg"
-                alt="AI Education"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              <div className="absolute inset-0">
+                <Image
+                  src="/signup.jpeg"
+                  alt="AI Education"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  priority
+                />
+              </div>
             </div>
           </div>
         </CardContent>

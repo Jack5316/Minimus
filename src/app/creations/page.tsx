@@ -1,25 +1,28 @@
 import { GalleryCard } from "@/components/GalleryCard";
 import { FilterableGallery } from "@/components/FilterableGallery";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@prisma/client";
+import { Prisma , InteractionType } from "@prisma/client";
 
 const creationFilters = [
     { name: "Popularity", key: "popularity", values: ["All", "Most Liked", "Recently Added"] },
 ];
 
 interface CreationsPageProps {
-    searchParams: { [key: string]: string | string[] | undefined };
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export default async function Creations({ searchParams }: CreationsPageProps) {
-    const filterConditions: any = {};
+    const params = await searchParams;
+    const filterConditions: Prisma.ModelCreationWhereInput = {};
 
-    if (searchParams.category && typeof searchParams.category === "string") {
-        filterConditions.category = searchParams.category;
-    }
+    if (params.modelType && typeof params.modelType === "string") {
+        filterConditions.model = {
+          modelType: params.modelType as InteractionType,
+        };
+      }
 
     let orderByCondition: Prisma.ModelCreationOrderByWithRelationInput = { creationID: Prisma.SortOrder.desc };
-    if (searchParams.popularity === "Most Liked") {
+    if (params.popularity === "Most Liked") {
         orderByCondition = { numberOfUpvote: Prisma.SortOrder.desc };
     }
 

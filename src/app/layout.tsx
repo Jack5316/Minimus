@@ -1,4 +1,3 @@
-import { Metadata } from "next";
 import { Space_Mono, Silkscreen } from "next/font/google";
 import "./globals.css";
 import Navbar1 from "@/components/Navbar1";

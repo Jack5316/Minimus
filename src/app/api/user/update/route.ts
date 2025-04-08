@@ -4,6 +4,10 @@ import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 import { RoleType } from "@prisma/client";
 
+interface JwtPayload {
+  userID: string;
+}
+
 interface UpdateProfileBody {
   email: string;
   userRole: RoleType;
@@ -20,7 +24,7 @@ export async function PUT(request: Request) {
     }
 
     // Verify the JWT token
-    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
     
     // Make sure we have a userID and it's parsed as an integer
     const userID = tokenData.userID ? parseInt(tokenData.userID) : null;

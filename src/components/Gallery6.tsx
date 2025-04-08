@@ -34,7 +34,6 @@ interface Gallery6Props {
 const Gallery6 = ({
   heading = "Gallery",
   subheading,
-  demoUrl = "https://www.shadcnblocks.com",
   items = [],
   seeAllButton,
 }: Gallery6Props) => {

@@ -83,7 +83,7 @@ export default function TermsPage() {
           <section id="liability" className="mb-8">
             <h2 className="text-2xl font-bold">4. Limitation of Liability</h2>
             <ul className="list-disc pl-6">
-              <li>Minimis is provided "as is" without any warranties, express or implied.</li>
+              <li>Minimis is provided &quot;as is&quot; without any warranties, express or implied.</li>
               <li>We do not guarantee that the platform will be error-free, uninterrupted, or free from security vulnerabilities.</li>
               <li>Minimis is not responsible for any inaccuracies, errors, or unintended AI-generated outputs.</li>
               <li>Minimis shall not be liable for any direct, indirect, incidental, special, or consequential damages resulting from the use or inability to use this website.</li>

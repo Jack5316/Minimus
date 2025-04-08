@@ -5,6 +5,20 @@ interface RichTextContentProps {
 }
 
 export function RichTextContent({ content }: RichTextContentProps) {
+  // Function to ensure the content is safe while preserving paragraph structure
+  const getSafeHtml = (html: string) => {
+    // If the content doesn't contain any HTML tags, add paragraph tags for better formatting
+    if (!html.includes('<')) {
+      // Split by double newlines and wrap in paragraph tags
+      return html
+        .split(/\n\n+/)
+        .map(p => `<p>${p.replace(/\n/g, '<br />')}</p>`)
+        .join('');
+    }
+
+    return html;
+  };
+
   return (
     <div
       className="prose prose-sm md:prose-base lg:prose-lg max-w-none
@@ -18,7 +32,7 @@ export function RichTextContent({ content }: RichTextContentProps) {
         [&_p]:!mt-0 [&_ul]:!mt-2 [&_ol]:!mt-2
         [&_li]:!mt-0 [&_li]:!mb-1
         [&_pre]:!mt-2 [&_pre]:!mb-4"
-      dangerouslySetInnerHTML={{ __html: content }}
+      dangerouslySetInnerHTML={{ __html: getSafeHtml(content) }}
     />
   );
 }

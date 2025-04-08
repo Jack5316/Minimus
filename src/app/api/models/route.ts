@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import * as z from "zod"
 import { cookies } from "next/headers"
 import jwt from "jsonwebtoken"
+import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
 
 // Helper function to generate a URL-friendly slug
 function generateSlug(title: string): string {
@@ -71,6 +72,10 @@ export async function POST(request: Request) {
     // 3. Parse the request body
     const body = await request.json()
 
+    // Add debug logging
+    console.log('Description length:', body.fullDescription?.length || 0)
+    console.log('Description preview:', body.fullDescription?.substring(0, 100) + '...')
+
     // 4. Validate the request body
     const validationResult = modelSchema.safeParse(body)
 
@@ -100,9 +105,9 @@ export async function POST(request: Request) {
         summary: data.summary,
         fullDescription: data.fullDescription,
         ethicalUse: data.ethicalUse,
-        modelType: data.modelType as any, // Cast to the enum type
-        modelSize: data.modelSize as any, // Cast to the enum type
-        modelDifficulty: data.modelDifficulty as any, // Cast to the enum type
+        modelType: data.modelType as InteractionType, // Cast to the enum type
+        modelSize: data.modelSize as SizeType, // Cast to the enum type
+        modelDifficulty: data.modelDifficulty as DifficultyType, // Cast to the enum type
 
         // Set default values for other required fields
         tagline: data.title,

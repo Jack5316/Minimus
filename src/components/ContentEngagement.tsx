@@ -7,7 +7,6 @@ import {
   Share2,
   ThumbsDown,
   ThumbsUp,
-  Github,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +35,6 @@ export function ContentEngagement({
   onShare,
   downloadsCount,
   onDownload,
-  repoLink,
-  onRepository,
   userVote = null,
   className,
 }: ContentEngagementProps) {

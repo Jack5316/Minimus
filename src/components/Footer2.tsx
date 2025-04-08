@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 interface MenuItem {
   title: string;
   links: {
@@ -69,12 +71,15 @@ const Footer2 = ({
             <div className="col-span-2 mb-8 lg:mb-0">
               <div className="flex items-center gap-2 lg:justify-start">
                 <a href="#">
-                  <img
-                    src={logo.src}
-                    alt={logo.alt}
-                    title={logo.title}
-                    className="h-10"
-                  />
+                  <div className="relative h-10 w-32">
+                    <Image
+                      src={logo.src}
+                      alt={logo.alt}
+                      fill
+                      className="object-contain"
+                      sizes="128px"
+                    />
+                  </div>
                 </a>
                 <p className="text-xl font-semibold">{logo.title}</p>
               </div>

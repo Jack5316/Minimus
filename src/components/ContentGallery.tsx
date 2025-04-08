@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 interface Image {
   id: number;
@@ -45,11 +46,13 @@ export function ContentGallery({
 
   return (
     <div className={cn("relative mb-8", className)}>
-      <div className="aspect-video w-full overflow-hidden rounded-lg">
-        <img
+      <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+        <Image
           src={displayImages[currentIndex].url}
           alt={displayImages[currentIndex].alt || `Image ${currentIndex + 1}`}
-          className="h-full w-full object-cover"
+          fill
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
       </div>
 

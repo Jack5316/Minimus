@@ -1,6 +1,7 @@
 import { GalleryCard } from "@/components/GalleryCard";
 import { FilterableGallery } from "@/components/FilterableGallery";
 import { prisma } from "@/lib/prisma";
+import { Prisma, DifficultyType, SizeType, InteractionType } from "@prisma/client";
 import { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -16,28 +17,24 @@ const modelFilters = [
     { name: "Model Type", key: "modelType", values: ["All", "text", "image", "audio"] },
 ];
 
-interface ModelsPageProps {
-    searchParams: { [key: string]: string | string[] | undefined };
-}
-
 export default async function Models({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const filterConditions: any = {};
+  const filterConditions: Prisma.ModelWhereInput = {};
   const params = await searchParams;
 
   if (params.modelDifficulty && typeof params.modelDifficulty === "string") {
-    filterConditions.modelDifficulty = params.modelDifficulty;
+    filterConditions.modelDifficulty = params.modelDifficulty as DifficultyType;
   }
 
   if (params.modelSize && typeof params.modelSize === "string") {
-    filterConditions.modelSize = params.modelSize;
+    filterConditions.modelSize = params.modelSize as SizeType;
   }
 
   if (params.modelType && typeof params.modelType === "string") {
-    filterConditions.modelType = params.modelType;
+    filterConditions.modelType = params.modelType as InteractionType;
   }
 
   const models = await prisma.model.findMany({

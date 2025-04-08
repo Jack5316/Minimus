@@ -9,6 +9,16 @@ interface MinimisUser extends PrismaMinimisUser {
   isAdmin?: boolean;
 }
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+
+// Define interface for creation data
+interface CreationData {
+  creationID: number;
+  title?: string;
+  summary?: string;
+  description?: string;
+  imageUrl?: string;
+}
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -18,12 +28,16 @@ import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDia
 import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
 import { ModeratorBadge } from "@/components/ModeratorBadge";
 import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
+import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen } from "lucide-react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
+
 
 export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<MinimisUser | null>(null);
-  const [creations, setCreations] = useState([]);
-  const [likedCreations, setLikedCreations] = useState([]);
+  const [creations, setCreations] = useState<CreationData[]>([]);
+  const [likedCreations, setLikedCreations] = useState<CreationData[]>([]);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isModeratorDialogOpen, setIsModeratorDialogOpen] = useState(false);
@@ -72,7 +86,7 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: any) => {
+          const formattedCreations = data.creations.map((creation: CreationData) => {
             console.log("Raw creation data:", creation);
             return {
               creationID: creation.creationID,
@@ -102,7 +116,7 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: any) => {
+          const formattedCreations = data.creations.map((creation: CreationData) => {
             console.log("Raw liked creation data:", creation);
             return {
               creationID: creation.creationID,
@@ -145,15 +159,15 @@ export default function ProfilePage() {
     <div className="container py-8 flex flex-col gap-8">
       {/* Profile Section */}
       {isEditing ? (
-        <EditProfileForm 
-          user={user} 
+        <EditProfileForm
+          user={user}
           onCancel={(updatedUser) => {
             if (updatedUser) {
               // Update user data without refresh
               setUser(updatedUser);
             }
             setIsEditing(false);
-          }} 
+          }}
         />
       ) : (
         <div className="flex gap-4 flex-col md:flex-row">
@@ -163,7 +177,7 @@ export default function ProfilePage() {
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {user && user.avatarEmoji && user.avatarColor ? (
-                    <div 
+                    <div
                       className="rounded-full p-1 flex items-center justify-center"
                       style={{ backgroundColor: user.avatarColor, width: '2.5rem', height: '2.5rem' }}
                     >
@@ -176,8 +190,8 @@ export default function ProfilePage() {
                   )}
                   <span>Profile</span>
                 </div>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="gap-2 hover:bg-primary hover:text-white transition-colors"
                   onClick={() => setIsEditing(true)}
                 >
@@ -191,7 +205,7 @@ export default function ProfilePage() {
                 {/* Avatar Display */}
                 <div className="flex flex-col items-center pb-6 mb-4 border-b">
                   {user.avatarEmoji && user.avatarColor ? (
-                    <div 
+                    <div
                       className="rounded-full p-2 flex items-center justify-center mb-3"
                       style={{ backgroundColor: user.avatarColor, width: '5rem', height: '5rem' }}
                     >
@@ -204,7 +218,7 @@ export default function ProfilePage() {
                   )}
                   <span className="text-lg font-medium">{user.username}</span>
                 </div>
-                
+
                 <div className="border-b pb-3 group hover:bg-slate-50 p-2 rounded-md transition-colors">
                   <h3 className="text-sm font-medium text-muted-foreground">Email</h3>
                   <p className="mt-1 text-lg">{user.email}</p>
@@ -243,6 +257,7 @@ export default function ProfilePage() {
                   <span className="text-3xl font-bold text-primary">{likedCreations.length}</span>
                   <span className="text-sm text-muted-foreground mt-1">Liked Items</span>
                 </div>
+
                 {(user.isAdmin ?? false) ? (
                   <div className="col-span-2 p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
                     <div className="flex items-center justify-between mb-2">
@@ -298,6 +313,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                 )}
+
               </div>
               <div className="mt-6">
                 {!user.isModerator && !(user.isAdmin ?? false) && moderatorApplicationStatus !== "pending" && moderatorApplicationStatus !== "rejected" && (
@@ -413,11 +429,21 @@ export default function ProfilePage() {
                 <div className="bg-primary/10 rounded-full p-5 mb-4">
                   <Folder className="h-10 w-10 text-primary" strokeWidth={1.5} />
                 </div>
-                <h3 className="text-xl font-medium mb-2">No creations found</h3>
-                <p className="text-muted-foreground max-w-md">
-                  You haven't created any content yet. Get started by exploring models and creating your first project!
-                </p>
-                <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button>
+                <div className="mb-8 flex flex-col items-center justify-center gap-4">
+
+                  <h3 className="text-xl font-medium mb-2">No creations found</h3>
+                  <p className="text-muted-foreground max-w-md">
+                    You haven`&apos`t created any content yet. Get started by exploring models and creating your first project!
+                  </p>
+                </div>
+                <Button asChild className="shrink-0">
+                    <Link href="/creations/upload">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Share Your Creation
+                    </Link>
+                </Button>
+                {/* <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button> */}
+
               </div>
             ) : (
               <div className="mt-6">
@@ -426,8 +452,8 @@ export default function ProfilePage() {
                     <GalleryCard
                       key={creation.creationID}
                       id={creation.creationID}
-                      title={creation.title}
-                      summary={creation.summary}
+                      title={creation.title || "Untitled Creation"}
+                      summary={creation.summary || "No description"}
                       url={`/creations/${creation.creationID}`}
                       image={creation.imageUrl || "/placeholder-creation.png"}
                     />
@@ -446,7 +472,7 @@ export default function ProfilePage() {
                 </div>
                 <h3 className="text-xl font-medium mb-2">No liked creations yet</h3>
                 <p className="text-muted-foreground max-w-md">
-                  You haven't liked any creations yet. Explore the community creations to find inspiring projects!
+                You haven&#39;t created any content yet. Explore the community creations to find inspiring projects!
                 </p>
                 <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
               </div>
@@ -457,8 +483,8 @@ export default function ProfilePage() {
                     <GalleryCard
                       key={creation.creationID}
                       id={creation.creationID}
-                      title={creation.title}
-                      summary={creation.summary}
+                      title={creation.title || "Untitled Creation"}
+                      summary={creation.summary || "No description"}
                       url={`/creations/${creation.creationID}`}
                       image={creation.imageUrl || "/placeholder-creation.png"}
                     />

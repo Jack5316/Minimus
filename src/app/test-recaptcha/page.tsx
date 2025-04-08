@@ -5,18 +5,15 @@ import Script from 'next/script';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-declare global {
-  interface Window {
-    grecaptcha: {
-      ready: (callback: () => void) => void;
-      execute: (siteKey: string, options: { action: string }) => Promise<string>;
-    };
-  }
+// Define a separate interface to use with type assertion
+interface ReCaptchaInstance {
+  ready: (callback: () => void) => void;
+  execute: (siteKey: string, options: { action: string }) => Promise<string>;
 }
 
 export default function TestRecaptchaPage() {
   const [recaptchaReady, setRecaptchaReady] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(false);
   
   // Listen for custom dev event
@@ -38,7 +35,7 @@ export default function TestRecaptchaPage() {
   const handleScriptLoad = () => {
     console.log('reCAPTCHA script loaded');
     if (typeof window !== 'undefined' && window.grecaptcha) {
-      window.grecaptcha.ready(() => {
+      (window.grecaptcha as ReCaptchaInstance).ready(() => {
         console.log('reCAPTCHA is ready');
         setRecaptchaReady(true);
       });
@@ -56,7 +53,7 @@ export default function TestRecaptchaPage() {
         token = 'development_dummy_token';
       } else {
         // In production, get a real token
-        token = await window.grecaptcha.execute(
+        token = await (window.grecaptcha as ReCaptchaInstance).execute(
           process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!,
           { action: 'test' }
         );

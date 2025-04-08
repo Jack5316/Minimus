@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -16,7 +15,7 @@ import {
 } from "@/components/ui/select"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { CheckCircle2, AlertCircle } from "lucide-react"
-import { MinimisUser } from "@prisma/client";
+import { MinimisUser, RoleType } from "@prisma/client";
 import AvatarGenerator from "@/components/AvatarGenerator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -25,19 +24,23 @@ interface EditProfileFormProps extends React.ComponentProps<"div"> {
   onCancel: (updatedUser?: MinimisUser) => void;
 }
 
+type AvatarValue = {
+  color: string;
+  emoji: string;
+};
+
 export function EditProfileForm({
   className,
   user,
   onCancel,
   ...props
 }: EditProfileFormProps) {
-  const router = useRouter();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Local state for form fields
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("student"); // "student", "teacher", or "universityPartner"
+  const [role, setRole] = useState<RoleType>(RoleType.student); // "student", "teacher", or "universityPartner"
   const [username, setUsername] = useState("");
   
   // Avatar state
@@ -53,7 +56,9 @@ export function EditProfileForm({
   }, [user]);
 
   // Handle avatar save
-  const handleAvatarSave = async (type: 'notionStyle', value: any) => {
+  const handleAvatarSave = async (type: 'notionStyle', value: string | { color: string; emoji: string }) => {
+    // Ensure value is of the correct type
+    const avatarValue = typeof value === 'object' ? value as AvatarValue : { color: "", emoji: "" };
     try {
       // The correct API endpoint is /api/user/update-avatar/route.ts
       const response = await fetch("/api/user/update-avatar", {
@@ -61,7 +66,7 @@ export function EditProfileForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           avatarType: type,
-          avatarValue: value,
+          avatarValue: avatarValue,
         }),
       });
 
@@ -82,8 +87,8 @@ export function EditProfileForm({
         const updatedUser = {
           ...user,
           avatarType: type,
-          avatarColor: value.color,
-          avatarEmoji: value.emoji
+          avatarColor: avatarValue.color,
+          avatarEmoji: avatarValue.emoji
         };
         
         // Close form and return updated user data
@@ -139,6 +144,7 @@ export function EditProfileForm({
         }, 1500);
       }
     } catch (error) {
+      console.error("Profile update error:", error);
       setError("An unexpected error occurred. Please try again.");
     }
   }
@@ -218,15 +224,15 @@ export function EditProfileForm({
                     <Label htmlFor="accountType">Account Type</Label>
                     <Select
                       value={role}
-                      onValueChange={(val) => setRole(val)}
+                      onValueChange={(val) => setRole(val as RoleType)}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your role" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="student">Student</SelectItem>
-                        <SelectItem value="teacher">Teacher</SelectItem>
-                        <SelectItem value="universityPartner">University Partner</SelectItem>
+                        <SelectItem value={RoleType.student}>Student</SelectItem>
+                        <SelectItem value={RoleType.teacher}>Teacher</SelectItem>
+                        <SelectItem value={RoleType.universityPartner}>University Partner</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
