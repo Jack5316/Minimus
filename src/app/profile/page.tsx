@@ -292,11 +292,7 @@ export default function ProfilePage() {
 
                   <h3 className="text-xl font-medium mb-2">No creations found</h3>
                   <p className="text-muted-foreground max-w-md">
-<<<<<<< HEAD
                     You haven&#39t created any content yet. Get started by exploring models and creating your first project!
-=======
-                    You haven`&apos`t created any content yet. Get started by exploring models and creating your first project!
->>>>>>> origin/main
                   </p>
                 </div>
                 <Button asChild className="shrink-0">

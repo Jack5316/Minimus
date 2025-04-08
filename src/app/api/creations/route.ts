@@ -181,29 +181,6 @@ export async function POST(req: Request) {
 
   } catch (error: unknown) {
     console.error("Creation error:", error);
-<<<<<<< HEAD
-  
-    if (error instanceof Error) {
-      // Create a type that extends Error with an optional code property.
-      const customError = error as Error & { code?: string };
-  
-      if (customError.code === 'P2000') {
-        console.error('Database field length error:', customError);
-        const errorMessage = customError.message || '';
-        const columnMatch = errorMessage.match(/Column: `([^`]+)`/);
-        const column = columnMatch ? columnMatch[1] : 'unknown';
-  
-        return NextResponse.json(
-          {
-            error: "One of the fields is too long",
-            details: `The field "${column}" is too long for the database column.`,
-            message: customError.message,
-          },
-          { status: 400 }
-        );
-      }
-  
-=======
 
     // Define the shape of a Prisma error
     interface PrismaError {
@@ -226,7 +203,6 @@ export async function POST(req: Request) {
       const columnMatch = errorMessage.match(/Column: `([^`]+)`/);
       const column = columnMatch ? columnMatch[1] : 'unknown';
 
->>>>>>> origin/main
       return NextResponse.json(
         {
           error: "Failed to create creation",
@@ -236,11 +212,6 @@ export async function POST(req: Request) {
         { status: 500 }
       );
     }
-<<<<<<< HEAD
-  
-    return NextResponse.json(
-      { error: "An unexpected error occurred" },
-=======
 
     const errorMessage = isPrismaError(error) ? error.message : 'Unknown error';
     const errorCode = isPrismaError(error) ? error.code : undefined;
@@ -251,7 +222,6 @@ export async function POST(req: Request) {
         details: errorMessage,
         code: errorCode
       },
->>>>>>> origin/main
       { status: 500 }
     );
   }
