@@ -14,9 +14,9 @@ import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 async function getModel(slug: string) {
@@ -47,7 +47,7 @@ async function getModel(slug: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = params;
+  const { slug } = await params;
   const model = await getModel(slug);
 
   if (!model) {
@@ -61,20 +61,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function Page({ params }: PageProps) {
-  const slug = params.slug;
+  const { slug } = await params;
   const model = await getModel(slug);
 
   if (!model) {
     notFound();
   }
 
-  // Prepare comments component
-  const comments = (
-    <div>
-      {/* Map through model.modelComments here */}
-      <p className="text-muted-foreground">Comments will be displayed here</p>
-    </div>
-  );
+  // Map comments to match the expected structure
+  const formattedComments = model.modelComments.map(comment => ({
+    id: comment.commentID,
+    content: comment.commentContent,
+    user: comment.user,
+    createdAt: new Date() // Model comments don't have createdAt in schema
+  }));
 
   return (
     <section className="py-32">
@@ -119,7 +119,7 @@ export default async function Page({ params }: PageProps) {
             url: model.license.url || undefined
           } : undefined}
           tags={model.tags}
-          commentsSection={comments}
+          comments={formattedComments}
         />
       </div>
     </section>

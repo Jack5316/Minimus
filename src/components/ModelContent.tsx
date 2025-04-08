@@ -1,11 +1,12 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import {Github } from "lucide-react";
-import { RichTextContent } from "@/components/RichTextContent";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Prisma } from "@prisma/client";
+import { Github } from "lucide-react";
+import Image from "next/image";
+import { RichTextContent } from "@/components/RichTextContent";
 
 type ModelWithRelations = Prisma.ModelGetPayload<{
   include: {
@@ -38,11 +39,15 @@ export function ModelContent({ model }: ModelContentProps) {
         </div>
 
         <div className="mb-8">
-          <img
-            src={model.imageUrl || "/placeholder-model.png"}
-            alt={model.title}
-            className="aspect-video w-full rounded-lg object-cover"
-          />
+          <div className="relative aspect-video w-full rounded-lg">
+            <Image
+              src={model.imageUrl || "/placeholder-model.png"}
+              alt={model.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            />
+          </div>
         </div>
 
         <Tabs defaultValue="description" className="mt-8">
@@ -114,7 +119,7 @@ export function ModelContent({ model }: ModelContentProps) {
 
               <div>
                 <Button asChild className="w-full">
-                  <a href={model.repoLink} target="_blank" rel="noopener noreferrer">
+                  <a href={model.repoLink || "#"} target="_blank" rel="noopener noreferrer">
                     <Github className="mr-2 h-4 w-4" />
                     View Repository
                   </a>

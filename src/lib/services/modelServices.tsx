@@ -1,20 +1,34 @@
 // lib/services/modelServices.tsx
-import { prisma } from "@/lib/prisma";
+import { getPrismaClient } from "@/lib/prisma";
 // import { notFound } from 'next/navigation';
 
 export const getAllModels = async () => {
   try {
-    const models = await prisma.model.findMany();
+    // During build time, return empty array to avoid database connection
+    if (process.env.NEXT_PHASE === 'phase-production-build') {
+      return [];
+    }
+    
+    const models = await getPrismaClient().model.findMany();
     return models;
   } catch (error) {
     console.error("Failed to fetch models:", error);
+    // Return empty array instead of throwing during build
+    if (process.env.NEXT_PHASE === 'phase-production-build') {
+      return [];
+    }
     throw new Error("Failed to fetch models");
   }
 }
 
 export async function getModelById(id: number) {
   try {
-    const model = await prisma.model.findUnique({
+    // During build time, return null to avoid database connection
+    if (process.env.NEXT_PHASE === 'phase-production-build') {
+      return null;
+    }
+    
+    const model = await getPrismaClient().model.findUnique({
       where: {
         modelID: parseInt(id.toString())
       }
@@ -28,7 +42,12 @@ export async function getModelById(id: number) {
 
 export async function getModelBySlug(slug: string) {
   try {
-    const model = await prisma.model.findFirst({
+    // During build time, return null to avoid database connection
+    if (process.env.NEXT_PHASE === 'phase-production-build') {
+      return null;
+    }
+    
+    const model = await getPrismaClient().model.findFirst({
       where: {
         slug: slug
       }

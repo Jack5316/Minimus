@@ -194,27 +194,28 @@ export function LoginForm({
     handleLogin();
   };
 
+  // Move useEffect outside of JSX
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') {
+      console.log('Development mode: Auto-setting reCAPTCHA as ready');
+      setTimeout(() => { setRecaptchaReady(true); }, 500);
+    }
+  }, []);
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       {/* Only load reCAPTCHA in production */}
       {process.env.NODE_ENV === 'production' ? (
         <Script
           src={`https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}`}
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
           onLoad={handleRecaptchaLoad}
           onError={() => {
             console.error("Failed to load reCAPTCHA script");
             setError("Failed to load reCAPTCHA. Please refresh the page and try again.");
           }}
         />
-      ) : (
-        // In development mode, auto-set recaptchaReady to true after component mounts
-        <>{useEffect(() => {
-          console.log('Development mode: Auto-setting reCAPTCHA as ready');
-          setTimeout(() => { setRecaptchaReady(true); }, 500);
-        }, [])}</>
-        
-      )}
+      ) : null}
 
       {showWelcomeMessage && (
         <Alert>

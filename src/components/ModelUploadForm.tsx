@@ -235,7 +235,7 @@ export function ModelUploadForm() {
                     <FormLabel>Instructions/Description</FormLabel>
                     <FormControl>
                       <TiptapEditor
-                        content={field.value}
+                        value={field.value}
                         onChange={field.onChange}
                       />
                     </FormControl>

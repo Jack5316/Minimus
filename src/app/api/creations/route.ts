@@ -99,8 +99,8 @@ export async function POST(req: Request) {
     console.log('Image URL length:', body.imageUrl?.length || 0);
 
     // Store this for error handling later
-    let generatedBaseSlug = '';
-    let validationData = null;
+    // let generatedBaseSlug = '';
+    // let validationData = null;
 
     // 4. Validate the request body
     const validationResult = creationSchema.safeParse(body);
@@ -123,11 +123,11 @@ export async function POST(req: Request) {
     }
 
     const data = validationResult.data;
-    validationData = data;
+    // validationData = data;
 
     // 5. Generate and ensure unique slug
     const baseSlug = generateSlug(data.title);
-    generatedBaseSlug = baseSlug;
+    // generatedBaseSlug = baseSlug;
     console.log('Generated slug:', baseSlug, 'Length:', baseSlug.length);
 
     // Truncate slug if too long
@@ -179,11 +179,22 @@ export async function POST(req: Request) {
       slug: creation.slug,
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Creation error:", error);
 
+    // Define the shape of a Prisma error
+    interface PrismaError {
+      code?: string;
+      message?: string;
+    }
+    
+    // Type guard to check if the error is a Prisma error
+    function isPrismaError(err: unknown): err is PrismaError {
+      return typeof err === 'object' && err !== null && 'code' in err;
+    }
+
     // Add detailed error logging
-    if (error.code === 'P2000') {
+    if (isPrismaError(error) && error.code === 'P2000') {
       // This is a Prisma error for value too long for column
       console.error('Database field length error:', error);
 
@@ -202,11 +213,14 @@ export async function POST(req: Request) {
       );
     }
 
+    const errorMessage = isPrismaError(error) ? error.message : 'Unknown error';
+    const errorCode = isPrismaError(error) ? error.code : undefined;
+    
     return NextResponse.json(
       {
         error: "Failed to create creation",
-        details: error.message,
-        code: error.code
+        details: errorMessage,
+        code: errorCode
       },
       { status: 500 }
     );

@@ -23,6 +23,7 @@ import {
 import { InfoCircledIcon } from "@radix-ui/react-icons"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Sparkles, AlertCircle } from "lucide-react"
+import Image from "next/image";
 
 export function SignUpForm({
   className,
@@ -189,11 +190,16 @@ export function SignUpForm({
           <div className="relative hidden bg-muted md:block">
             <div className="absolute inset-0 bg-zinc-900/80" />
             <div className="relative flex h-full items-center justify-center p-6">
-              <img
-                src="/signup.jpeg"
-                alt="AI Education"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              <div className="absolute inset-0">
+                <Image
+                  src="/signup.jpeg"
+                  alt="AI Education"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  priority
+                />
+              </div>
             </div>
           </div>
         </CardContent>
