@@ -7,8 +7,10 @@ import {
   Share2,
   ThumbsDown,
   ThumbsUp,
+  Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 interface ContentEngagementProps {
   upvotes: number;
@@ -38,6 +40,19 @@ export function ContentEngagement({
   userVote = null,
   className,
 }: ContentEngagementProps) {
+  const [isCopied, setIsCopied] = useState(false);
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000); // Reset after 2 seconds
+      onShare();
+    } catch (err) {
+      console.error('Failed to copy URL:', err);
+    }
+  };
+
   return (
     <div
       className={cn(
@@ -80,12 +95,24 @@ export function ContentEngagement({
         )}
 
       <div className="ml-auto flex gap-2">
-        <Button variant="ghost" size="sm" onClick={onShare}>
-          <Share2 className="h-4 w-4 mr-1.5" />
-          Share
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleShare}
+          className="gap-1.5"
+        >
+          {isCopied ? (
+            <>
+              <Check className="h-4 w-4" />
+              URL Copied!
+            </>
+          ) : (
+            <>
+              <Share2 className="h-4 w-4" />
+              Share
+            </>
+          )}
         </Button>
-
-
       </div>
     </div>
   );
