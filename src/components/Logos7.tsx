@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 const ITEMS = [
   {
     name: "IBM",
@@ -66,13 +68,15 @@ const Logos7 = () => {
             <div className="flex shrink-0 animate-marquee items-center gap-12">
               {ITEMS.map((logo, index) => (
                 <a href={logo.href} target="_blank" key={index} className="p-6">
-                  <img
-                    src={logo.src}
-                    alt={logo.name}
-                    width={logo.width}
-                    height={logo.height}
-                    className="object-contain transition-opacity hover:opacity-70"
-                  />
+                  <div className="relative" style={{ width: logo.width, height: logo.height }}>
+                    <Image
+                      src={logo.src}
+                      alt={logo.name}
+                      fill
+                      className="object-contain transition-opacity hover:opacity-70"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                  </div>
                 </a>
               ))}
             </div>
@@ -80,13 +84,15 @@ const Logos7 = () => {
             <div className="flex shrink-0 animate-marquee items-center gap-12">
               {ITEMS.map((logo, index) => (
                 <a href={logo.href} target="_blank" key={`second-${index}`} className="p-6">
-                  <img
-                    src={logo.src}
-                    alt={logo.name}
-                    width={logo.width}
-                    height={logo.height}
-                    className="object-contain transition-opacity hover:opacity-70"
-                  />
+                  <div className="relative" style={{ width: logo.width, height: logo.height }}>
+                    <Image
+                      src={logo.src}
+                      alt={logo.name}
+                      fill
+                      className="object-contain transition-opacity hover:opacity-70"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                  </div>
                 </a>
               ))}
             </div>

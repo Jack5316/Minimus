@@ -1,6 +1,5 @@
 import { Home } from "lucide-react";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 
 import {
   Breadcrumb,
@@ -13,40 +12,17 @@ import {
 import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
 
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { getCreation } from "@/actions/creations/getCreation";
+
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
-}
-
-async function getCreation(slug: string) {
-  const creation = await prisma.modelCreation.findUnique({
-    where: { slug },
-    include: {
-      model: true,
-      user: true,
-      // upvotes: true,
-      license: true,
-      comments: {
-        include: {
-          user: true
-        }
-      },
-      files: true,
-      tags: true,
-      upvotes: true
-    },
-  });
-
-  if (!creation) {
-    return null;
-  }
-
-  return creation;
+  }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = params;
+  const { slug } = await params;
   const creation = await getCreation(slug);
 
   if (!creation) {
@@ -60,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function Page({ params }: PageProps) {
-  const slug = params.slug;
+  const { slug } = await params;
   const creation = await getCreation(slug);
 
   if (!creation) {
@@ -73,12 +49,24 @@ export default async function Page({ params }: PageProps) {
     0
   );
 
-  // Get current user ID (replace with your auth method)
-  const userId = 1; // Example user ID, replace with actual user ID from session
+  // Calculate total downvotes
+  const downvoteCount = creation.downvotes.reduce(
+    (acc, downvote) => acc + (downvote.isDisliked ? 1 : 0),
+    0
+  );
+  
+  //get user ID from cookie data
+  const userIdString = (await getUserCookieData())?.userID || null;
+  const userId = userIdString ? parseInt(userIdString) : null;
 
   // Check if current user has liked this creation
   const isLikedByCurrentUser = creation.upvotes.some(
     upvote => upvote.userID === userId && upvote.isLiked
+  );
+
+  // Check if current user has disliked this creation
+  const isDisikedByCurrentUser = creation.downvotes.some(
+    downvote => downvote.userID === userId && downvote.isDisliked
   );
 
   // Prepare images from files if available
@@ -90,13 +78,13 @@ export default async function Page({ params }: PageProps) {
       }))
     : undefined;
 
-  // Prepare comments component
-  const comments = (
-    <div>
-      {/* Map through creation.comments here */}
-      <p className="text-muted-foreground">Comments will be displayed here</p>
-    </div>
-  );
+  // Map comments to match the expected structure
+  const formattedComments = creation.comments.map(comment => ({
+    id: comment.creationCommentID,
+    content: comment.creationCommentContent,
+    user: comment.user,
+    createdAt: comment.createdAt || new Date()
+  }));
 
   return (
     <section className="py-32">
@@ -129,7 +117,7 @@ export default async function Page({ params }: PageProps) {
           images={images}
           imageUrl={creation.imageUrl}
           upvotes={upvoteCount}
-          downvotes={creation.numberOfDownvote}
+          downvotes={downvoteCount}
           commentsCount={creation.comments.length}
           downloadsCount={creation.downloads}
           contentType="creation"
@@ -140,8 +128,9 @@ export default async function Page({ params }: PageProps) {
             url: creation.license.url || undefined
           } : undefined}
           tags={creation.tags}
-          commentsSection={comments}
+          comments={formattedComments}
           isLiked={isLikedByCurrentUser}
+          isDisliked={isDisikedByCurrentUser}
         />
       </div>
     </section>

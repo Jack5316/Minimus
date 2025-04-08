@@ -5,7 +5,7 @@ import { verify } from "jsonwebtoken";
 
 // Get user from JWT token
 async function getUserFromToken() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get("session")?.value;
   
   if (!token) {

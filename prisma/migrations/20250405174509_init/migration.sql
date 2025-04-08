@@ -127,10 +127,19 @@ CREATE TABLE "ModelCreation" (
 CREATE TABLE "ModelCreationUpvote" (
     "creationID" INTEGER NOT NULL,
     "userID" INTEGER NOT NULL,
-    "isLiked" BOOLEAN NOT NULL DEFAULT true,
+    "isLiked" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "ModelCreationUpvote_pkey" PRIMARY KEY ("userID","creationID")
+);
+
+-- CreateTable
+CREATE TABLE "ModelCreationDownvote" (
+    "creationID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "isDisliked" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "ModelCreationDownvote_pkey" PRIMARY KEY ("userID","creationID")
 );
 
 -- CreateTable
@@ -225,19 +234,25 @@ ALTER TABLE "ModelComment" ADD CONSTRAINT "ModelComment_userID_fkey" FOREIGN KEY
 ALTER TABLE "CreationFile" ADD CONSTRAINT "CreationFile_creationId_fkey" FOREIGN KEY ("creationId") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_licenseId_fkey" FOREIGN KEY ("licenseId") REFERENCES "License"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_licenseId_fkey" FOREIGN KEY ("licenseId") REFERENCES "License"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "ModelCreationUpvote" ADD CONSTRAINT "ModelCreationUpvote_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelCreationUpvote" ADD CONSTRAINT "ModelCreationUpvote_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ModelCreationUpvote" ADD CONSTRAINT "ModelCreationUpvote_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ModelCreationDownvote" ADD CONSTRAINT "ModelCreationDownvote_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelCreationDownvote" ADD CONSTRAINT "ModelCreationDownvote_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;

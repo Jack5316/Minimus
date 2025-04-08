@@ -442,8 +442,11 @@ print(multiply(2, 3))
     })
   ));
 
+<<<<<<< HEAD
   console.log('Database seeded!');
   console.log({ user1, user2, model1, model2, model3, model5, otherModel, mitLicense, ccLicense, apacheLicense, pythonDebuggerCreation, scienceExperimentCreation });
+=======
+>>>>>>> origin/main
 }
 
 main()
