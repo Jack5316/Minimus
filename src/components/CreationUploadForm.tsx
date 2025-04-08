@@ -46,18 +46,31 @@ const creationFormSchema = z.object({
 
 type CreationFormValues = z.infer<typeof creationFormSchema>
 
-export function CreationUploadForm() {
+interface CreationUploadFormProps {
+  initialData?: {
+    creationID: number;
+    title: string;
+    slug: string;
+    summary: string;
+    fullDescription: string;
+    modelId?: number;
+    licenseId?: number;
+  };
+  isEditing?: boolean;
+}
+
+export function CreationUploadForm({ initialData, isEditing = false }: CreationUploadFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<CreationFormValues>({
     resolver: zodResolver(creationFormSchema),
     defaultValues: {
-      title: "",
-      summary: "",
-      description: "",
-      modelId: "",
-      licenseId: "",
+      title: initialData?.title || "",
+      summary: initialData?.summary || "",
+      description: initialData?.fullDescription || "",
+      modelId: initialData?.modelId?.toString() || "",
+      licenseId: initialData?.licenseId?.toString() || "",
     },
   })
 
@@ -65,8 +78,14 @@ export function CreationUploadForm() {
     try {
       setIsSubmitting(true)
 
-      const response = await fetch("/api/creations", {
-        method: "POST",
+      const endpoint = isEditing && initialData
+        ? `/api/creations/${initialData.creationID}`
+        : "/api/creations"
+
+      const method = isEditing ? "PUT" : "POST"
+
+      const response = await fetch(endpoint, {
+        method,
         headers: {
           "Content-Type": "application/json",
         },
@@ -76,17 +95,17 @@ export function CreationUploadForm() {
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error || "Failed to create creation")
+        throw new Error(result.error || `Failed to ${isEditing ? 'update' : 'create'} creation`)
       }
 
       // Show success message
-      toast.success("Creation uploaded successfully!")
+      toast.success(`Creation ${isEditing ? 'updated' : 'uploaded'} successfully!`)
 
       // Redirect to the new creation page
       router.push(`/creations/${result.slug}`)
     } catch (error) {
       console.error("Submission error:", error)
-      toast.error("Failed to upload creation. Please try again.")
+      toast.error(`Failed to ${isEditing ? 'update' : 'upload'} creation. Please try again.`)
     } finally {
       setIsSubmitting(false)
     }
@@ -95,7 +114,7 @@ export function CreationUploadForm() {
   return (
     <Card className="w-full max-w-3xl mx-auto">
       <CardHeader>
-        <CardTitle>Upload Your Creation</CardTitle>
+        <CardTitle>{isEditing ? 'Edit Creation' : 'Upload Your Creation'}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -232,7 +251,7 @@ export function CreationUploadForm() {
             </div>
 
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Uploading..." : "Upload Creation"}
+              {isSubmitting ? (isEditing ? "Updating..." : "Uploading...") : (isEditing ? "Update Creation" : "Upload Creation")}
             </Button>
           </form>
         </Form>
