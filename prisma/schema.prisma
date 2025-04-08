@@ -33,12 +33,6 @@ model MinimisUser {
   moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
 }
 
-enum SizeType {
-  small
-  medium
-  large
-
-}
 
 model Model {
   modelID             Int             @id @default(autoincrement())
