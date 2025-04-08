@@ -36,10 +36,6 @@ const modelFormSchema = z.object({
   title: z.string()
     .min(3, "Title must be at least 3 characters")
     .max(50, "Title must be less than 50 characters"),
-  slug: z.string()
-    .min(3, "Slug must be at least 3 characters")
-    .max(50, "Slug must be less than 50 characters")
-    .regex(/^[a-z0-9-]+$/, "Slug must contain only lowercase letters, numbers, and hyphens"),
   repoLink: z.string()
     .url("Please enter a valid URL")
     .min(1, "Repository link is required"),
@@ -83,7 +79,6 @@ export function ModelUploadForm() {
     resolver: zodResolver(modelFormSchema),
     defaultValues: {
       title: "",
-      slug: "",
       repoLink: "",
       summary: "",
       fullDescription: "",
@@ -94,24 +89,6 @@ export function ModelUploadForm() {
       modelDifficulty: "",
     },
   })
-
-  // Generate slug from title
-  const title = form.watch("title")
-  useEffect(() => {
-    if (title) {
-      const generatedSlug = title
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-")
-        .substring(0, 50)
-
-      form.setValue("slug", generatedSlug, {
-        shouldValidate: true,
-        shouldDirty: true
-      })
-    }
-  }, [title, form])
 
   async function onSubmit(data: ModelFormValues) {
     try {
@@ -164,23 +141,6 @@ export function ModelUploadForm() {
                     </FormControl>
                     <FormDescription>
                       The name of your model (max 50 characters)
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="slug"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Slug</FormLabel>
-                    <FormControl>
-                      <Input placeholder="your-model-slug" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      URL-friendly identifier (auto-generated from title, but you can customize)
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

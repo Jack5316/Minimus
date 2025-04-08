@@ -41,7 +41,6 @@ const creationFormSchema = z.object({
     .min(10, "Description must be at least 10 characters"),
   modelId: z.string().min(1, "Please select a model"),
   licenseId: z.string().min(1, "Please select a license"),
-  // We'll add file upload and tags later
 })
 
 type CreationFormValues = z.infer<typeof creationFormSchema>
