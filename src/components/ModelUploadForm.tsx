@@ -54,7 +54,24 @@ const modelFormSchema = z.object({
 
 type ModelFormValues = z.infer<typeof modelFormSchema>
 
-export function ModelUploadForm() {
+interface ModelUploadFormProps {
+  initialData?: {
+    modelID: number;
+    title: string;
+    slug: string;
+    repoLink: string;
+    summary: string;
+    fullDescription: string;
+    ethicalUse: string;
+    licenseId: number;
+    modelType: string;
+    modelSize: string;
+    modelDifficulty: string;
+  };
+  isEditing?: boolean;
+}
+
+export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [licenses, setLicenses] = useState<{ id: number; name: string }[]>([])
@@ -78,15 +95,15 @@ export function ModelUploadForm() {
   const form = useForm<ModelFormValues>({
     resolver: zodResolver(modelFormSchema),
     defaultValues: {
-      title: "",
-      repoLink: "",
-      summary: "",
-      fullDescription: "",
-      ethicalUse: "",
-      licenseId: "",
-      modelType: "",
-      modelSize: "",
-      modelDifficulty: "",
+      title: initialData?.title || "",
+      repoLink: initialData?.repoLink || "",
+      summary: initialData?.summary || "",
+      fullDescription: initialData?.fullDescription || "",
+      ethicalUse: initialData?.ethicalUse || "",
+      licenseId: initialData?.licenseId?.toString() || "",
+      modelType: initialData?.modelType || "",
+      modelSize: initialData?.modelSize || "",
+      modelDifficulty: initialData?.modelDifficulty || "",
     },
   })
 
@@ -94,8 +111,14 @@ export function ModelUploadForm() {
     try {
       setIsSubmitting(true)
 
-      const response = await fetch("/api/models", {
-        method: "POST",
+      const endpoint = isEditing && initialData
+        ? `/api/models/${initialData.modelID}`
+        : "/api/models"
+
+      const method = isEditing ? "PUT" : "POST"
+
+      const response = await fetch(endpoint, {
+        method,
         headers: {
           "Content-Type": "application/json",
         },
@@ -105,17 +128,17 @@ export function ModelUploadForm() {
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error || "Failed to create model")
+        throw new Error(result.error || `Failed to ${isEditing ? 'update' : 'create'} model`)
       }
 
       // Show success message
-      toast.success("Model uploaded successfully!")
+      toast.success(`Model ${isEditing ? 'updated' : 'uploaded'} successfully!`)
 
       // Redirect to the new model page
       router.push(`/models/${result.slug}`)
     } catch (error) {
       console.error("Submission error:", error)
-      toast.error("Failed to upload model. Please try again.")
+      toast.error(`Failed to ${isEditing ? 'update' : 'upload'} model. Please try again.`)
     } finally {
       setIsSubmitting(false)
     }
@@ -124,7 +147,7 @@ export function ModelUploadForm() {
   return (
     <Card className="w-full max-w-3xl mx-auto">
       <CardHeader>
-        <CardTitle>Upload Your Model</CardTitle>
+        <CardTitle>{isEditing ? 'Edit Model' : 'Upload Your Model'}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -352,8 +375,8 @@ export function ModelUploadForm() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Uploading..." : "Upload Model"}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (isEditing ? "Updating..." : "Uploading...") : (isEditing ? "Update Model" : "Upload Model")}
             </Button>
           </form>
         </Form>
