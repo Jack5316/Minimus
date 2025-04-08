@@ -51,6 +51,7 @@ export async function GET() {
             userRole: dbUser.userRole,
             isBanned: dbUser.isBanned || false,
             isModerator: dbUser.isModerator || false,
+            isAdmin: dbUser.isAdmin || false,
             avatarColor: dbUser.avatarColor || null,
             avatarEmoji: dbUser.avatarEmoji || null,
             avatarType: dbUser.avatarType || null,
@@ -70,6 +71,7 @@ export async function GET() {
         userRole: tokenData.userRole || tokenData.role, // Handle both formats
         isBanned: tokenData.isBanned || false,
         isModerator: tokenData.isModerator || false,
+        isAdmin: tokenData.isAdmin || false,
       }
     });
 
