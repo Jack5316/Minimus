@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma , InteractionType } from "@prisma/client";
 
 const creationFilters = [
-    { name: "Popularity", key: "popularity", values: ["Most Liked", "Recently Added"] },
+    { name: "Popularity", key: "popularity", values: ["All", "Most Liked", "Recently Added"] },
 ];
 
 interface CreationsPageProps {
