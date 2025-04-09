@@ -12,7 +12,7 @@ interface GalleryCardProps {
 
 const GalleryCard = ({ id, title, summary, slug, url, image }: GalleryCardProps) => {
   // Use url prop if provided, otherwise fall back to slug
-  const href = url || slug || `/creations/${id}`;
+  const href = url || (slug ? `/creations/${slug}` : `/creations/${id}`);
   
   return (
     <a

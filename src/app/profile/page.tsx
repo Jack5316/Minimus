@@ -3,13 +3,19 @@
 import { useEffect, useState } from "react";
 import { MinimisUser as PrismaMinimisUser } from "@prisma/client";
 import { useRouter } from "next/navigation";
-
-// Extended MinimisUser type to include isAdmin
-interface MinimisUser extends PrismaMinimisUser {
-  isAdmin?: boolean;
-}
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { GalleryCard } from "@/components/GalleryCard";
+import { EditProfileForm } from "@/components/edit-profile-form";
+import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
+import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
+import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown, Plus } from "lucide-react";
+import Link from "next/link";
+
+// Use Prisma MinimisUser type directly
+type MinimisUser = PrismaMinimisUser;
 
 // Define interface for creation data
 interface CreationData {
@@ -18,19 +24,8 @@ interface CreationData {
   summary?: string;
   description?: string;
   imageUrl?: string;
+  slug?: string;
 }
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { GalleryCard } from "@/components/GalleryCard";
-import { EditProfileForm } from "@/components/edit-profile-form";
-import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
-import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
-import { ModeratorBadge } from "@/components/ModeratorBadge";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen } from "lucide-react";
-import Link from "next/link";
-import { Plus } from "lucide-react";
 
 
 export default function ProfilePage() {
@@ -461,10 +456,10 @@ export default function ProfilePage() {
                     <GalleryCard
                       key={creation.creationID}
                       id={creation.creationID}
-                      title={creation.title}
-                      summary={creation.summary}
-                      url={`/creations/${creation.slug}`}
-                      image={creation.imageUrl || "/placeholder-creation.png"}
+                      title={creation.title ?? "Untitled Creation"}
+                      summary={creation.summary ?? "No description available"}
+                      url={`/creations/${creation.slug ?? creation.creationID.toString()}`}
+                      image={creation.imageUrl ?? "/placeholder-creation.png"}
                     />
                   ))}
                 </div>
@@ -492,10 +487,10 @@ export default function ProfilePage() {
                     <GalleryCard
                       key={creation.creationID}
                       id={creation.creationID}
-                      title={creation.title || "Untitled Creation"}
-                      summary={creation.summary || "No description"}
-                      url={`/creations/${creation.creationID}`}
-                      image={creation.imageUrl || "/placeholder-creation.png"}
+                      title={creation.title ?? "Untitled Creation"}
+                      summary={creation.summary ?? "No description"}
+                      url={`/creations/${creation.creationID.toString()}`}
+                      image={creation.imageUrl ?? "/placeholder-creation.png"}
                     />
                   ))}
                 </div>
