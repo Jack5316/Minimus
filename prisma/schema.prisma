@@ -39,6 +39,7 @@ model Model {
   title               String          @db.VarChar(50)
   slug                String          @unique @db.VarChar(50)
   repoLink            String?         @db.VarChar(255)
+  modelPageUrl        String?         @db.VarChar(255)
   tagline             String          @db.VarChar(200)
   hardwareReqs        String          @db.VarChar(255)
   instructions        String[]

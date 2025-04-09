@@ -9,7 +9,6 @@ interface MinimisUser extends PrismaMinimisUser {
   isAdmin?: boolean;
 }
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 
 // Define interface for creation data
 interface CreationData {
@@ -28,7 +27,6 @@ import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDia
 import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
 import { ModeratorBadge } from "@/components/ModeratorBadge";
 import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
