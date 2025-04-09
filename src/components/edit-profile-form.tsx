@@ -13,11 +13,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { CheckCircle2, AlertCircle } from "lucide-react"
 import { MinimisUser, RoleType } from "@prisma/client";
 import AvatarGenerator from "@/components/AvatarGenerator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface EditProfileFormProps extends React.ComponentProps<"div"> {
   user: MinimisUser | null;
@@ -151,21 +151,12 @@ export function EditProfileForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      {success && !avatarUpdated && (
+      {success && (
         <Alert className="bg-green-50 border-green-500">
           <CheckCircle2 className="h-4 w-4 text-green-600" />
           <AlertTitle>Success</AlertTitle>
           <AlertDescription>
             Your profile has been updated successfully!
-          </AlertDescription>
-        </Alert>
-      )}
-      {success && avatarUpdated && (
-        <Alert className="bg-green-50 border-green-500">
-          <CheckCircle2 className="h-4 w-4 text-green-600" />
-          <AlertTitle>Success</AlertTitle>
-          <AlertDescription>
-            Your avatar has been updated successfully!
           </AlertDescription>
         </Alert>
       )}
@@ -177,7 +168,7 @@ export function EditProfileForm({
         </Alert>
       )}
       
-      <Tabs defaultValue="profile" className="w-full">
+      <Tabs defaultValue="profile">
         <TabsList className="mb-4">
           <TabsTrigger value="profile">Profile Info</TabsTrigger>
           <TabsTrigger value="avatar">Avatar</TabsTrigger>
