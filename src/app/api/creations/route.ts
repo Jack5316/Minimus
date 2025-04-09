@@ -198,11 +198,6 @@ export async function POST(req: Request) {
       // This is a Prisma error for value too long for column
       console.error('Database field length error:', error);
 
-      // Try to extract information from the error message
-      const errorMessage = error.message || '';
-      const columnMatch = errorMessage.match(/Column: `([^`]+)`/);
-      const column = columnMatch ? columnMatch[1] : 'unknown';
-
       return NextResponse.json(
         {
           error: "Failed to create creation",

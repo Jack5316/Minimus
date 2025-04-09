@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   // Get user from session token
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get("session")?.value;
@@ -11,11 +11,15 @@ export async function GET(req: NextRequest) {
   if (!sessionToken) {
     return NextResponse.json({ error: "You must be logged in to view applications" }, { status: 401 });
   }
-
+  type DecodedToken = {
+    userID: string | number;
+    [key: string]: unknown; // in case there are other fields
+  };
+  
   // Verify the JWT token
-  let tokenData;
+  let tokenData: DecodedToken;
   try {
-    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as unknown as DecodedToken;
   } catch (jwtError) {
     console.error("JWT verification error:", jwtError);
     return NextResponse.json({ error: "Invalid token" }, { status: 401 });

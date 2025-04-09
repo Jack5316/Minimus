@@ -25,7 +25,6 @@ import { GalleryCard } from "@/components/GalleryCard";
 import { EditProfileForm } from "@/components/edit-profile-form";
 import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
 import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
-import { ModeratorBadge } from "@/components/ModeratorBadge";
 import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
 import Link from "next/link";
 import { Plus } from "lucide-react";

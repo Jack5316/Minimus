@@ -11,12 +11,15 @@ export async function POST(req: NextRequest) {
   if (!sessionToken) {
     return NextResponse.json({ error: "You must be logged in to apply for moderator status" }, { status: 401 });
   }
-
+  type DecodedToken = {
+    userID: string | number;
+    [key: string]: unknown;
+  };
   // Verify the JWT token
-  let tokenData;
+  let tokenData: DecodedToken;
   try {
-    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
-  } catch (jwtError) {
+    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as DecodedToken;
+} catch (jwtError) {
     console.error("JWT verification error:", jwtError);
     return NextResponse.json({ error: "Invalid token" }, { status: 401 });
   }

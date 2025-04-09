@@ -3,6 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 
+type DecodedToken = {
+  userID: string | number;
+  [key: string]: unknown;
+};
+
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
@@ -22,16 +27,16 @@ export async function POST(
   }
 
   // Verify the JWT token
-  let tokenData;
+  let tokenData: DecodedToken;
   try {
-    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as DecodedToken;
   } catch (jwtError) {
     console.error("JWT verification error:", jwtError);
     return NextResponse.json({ error: "Invalid token" }, { status: 401 });
   }
   
   // Make sure we have a userID and it's parsed as an integer
-  const reviewerId = tokenData.userID ? parseInt(tokenData.userID) : null;
+  const reviewerId = tokenData.userID ? parseInt(tokenData.userID as string) : null;
   
   if (!reviewerId) {
     return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
