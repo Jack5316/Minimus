@@ -40,6 +40,10 @@ const modelFormSchema = z.object({
     .min(3, "Slug must be at least 3 characters")
     .max(50, "Slug must be less than 50 characters")
     .regex(/^[a-z0-9-]+$/, "Slug must contain only lowercase letters, numbers, and hyphens"),
+  modelPageUrl: z.string()
+    .url("Please enter a valid URL")
+    .optional()
+    .or(z.literal("")),
   repoLink: z.string()
     .url("Please enter a valid URL")
     .min(1, "Repository link is required"),
@@ -84,6 +88,7 @@ export function ModelUploadForm() {
     defaultValues: {
       title: "",
       slug: "",
+      modelPageUrl: "",
       repoLink: "",
       summary: "",
       fullDescription: "",
@@ -181,6 +186,23 @@ export function ModelUploadForm() {
                     </FormControl>
                     <FormDescription>
                       URL-friendly identifier (auto-generated from title, but you can customize)
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="modelPageUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Model Page URL (optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://model's-site.com" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Add a link to the official model page if available
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
