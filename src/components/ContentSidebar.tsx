@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Github } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { Download } from "lucide-react";
 
 interface ContentSidebarProps {
   // Common props
@@ -21,6 +22,7 @@ interface ContentSidebarProps {
   modelDifficulty?: string;
   hardwareReqs?: string;
   repoLink?: string;
+  modelPageUrl?: string;
 
   // Creation-specific props
   modelName?: string;
@@ -40,6 +42,7 @@ export function ContentSidebar({
   modelDifficulty,
   hardwareReqs,
   repoLink,
+  modelPageUrl,
   modelName,
   modelSlug,
   className,
@@ -140,6 +143,22 @@ export function ContentSidebar({
                 </div>
               )}
             </div>
+          )}
+
+          {/* Download link for models */}
+          {modelPageUrl && (
+            <>
+            <Separator className="my-4" />
+            <div>
+              <p className="text-sm text-muted-foreground mb-2">Download</p>
+              <Button asChild variant="default" className="w-full">
+                <a href={modelPageUrl} target="_blank" rel="noopener noreferrer">
+                <Download className="mr-2 h-4 w-4" />
+                  Download
+                </a>
+              </Button>
+            </div>
+          </>
           )}
 
           {/* Repository link for models */}

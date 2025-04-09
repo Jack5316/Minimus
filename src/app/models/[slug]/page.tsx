@@ -18,6 +18,8 @@ interface PageProps {
     slug: string;
   }>;
 }
+const model = await prisma.model.findUnique({ where: { slug: "janai" } });
+console.log(model.modelPageUrl);
 
 async function getModel(slug: string) {
   const model = await prisma.model.findUnique({
@@ -113,6 +115,7 @@ export default async function Page({ params }: PageProps) {
           modelSize={model.modelSize}
           modelDifficulty={model.modelDifficulty}
           hardwareReqs={model.hardwareReqs}
+          modelPageUrl={model.modelPageUrl ?? undefined}
           repoLink={model.repoLink || ""}
           license={model.license ? {
             name: model.license.name,

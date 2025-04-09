@@ -22,6 +22,8 @@ interface ContentEngagementProps {
   // Optional props for different content types
   downloadsCount?: number;
   onDownload?: () => void;
+  modelPageUrl?: string;
+  onExternalDownload?: () => void;
   repoLink?: string;
   onRepository?: () => void;
   userVote?: "up" | "down" | null;

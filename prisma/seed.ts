@@ -196,6 +196,7 @@ async function main() {
         title: 'JanAI',
         slug: 'janai',
         repoLink: 'https://github.com/isaka/JanAI',
+        modelPageUrl: 'https://jan.ai/download',
         tagline: 'Multiple options for Speech-to-Text',
         hardwareReqs: '✅ 8GB RAM | Windows/macOS/Linux',
         instructions: [

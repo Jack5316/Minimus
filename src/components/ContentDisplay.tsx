@@ -58,6 +58,7 @@ interface ContentDisplayProps {
   modelSize?: string;
   modelDifficulty?: string;
   hardwareReqs?: string;
+  modelPageUrl?: string;
   repoLink?: string;
   license?: {
     name: string;
@@ -94,6 +95,7 @@ export function ContentDisplay({
   repoLink,
   license,
   tags,
+  modelPageUrl,
 }: ContentDisplayProps) {
   const isModel = contentType === "model";
 
@@ -205,6 +207,12 @@ export function ContentDisplay({
     console.log(`Download ${contentType} with ID: ${id}`);
   };
 
+  const handleExternalDownload = () => {
+    if (modelPageUrl) {
+      window.open(modelPageUrl, "_blank");
+    }
+  };
+  
   const handleRepository = () => {
     if (repoLink) {
       window.open(repoLink, "_blank");
@@ -241,6 +249,8 @@ export function ContentDisplay({
           onDownload={!isModel ? handleDownload : undefined}
           repoLink={isModel ? repoLink : undefined}
           onRepository={isModel ? handleRepository : undefined}
+          modelPageUrl={isModel ? modelPageUrl : undefined}
+          onExternalDownload={isModel ? handleExternalDownload : undefined}
         />
 
         {/* Main Content Section - No Tabs */}
@@ -297,6 +307,7 @@ export function ContentDisplay({
           modelDifficulty={isModel ? modelDifficulty : undefined}
           hardwareReqs={isModel ? hardwareReqs : undefined}
           repoLink={isModel ? repoLink : undefined}
+          modelPageUrl={isModel ? modelPageUrl : undefined}
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}
         />
