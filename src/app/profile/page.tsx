@@ -9,7 +9,6 @@ interface MinimisUser extends PrismaMinimisUser {
   isAdmin?: boolean;
 }
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 
 // Define interface for creation data
 interface CreationData {
@@ -28,7 +27,6 @@ import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDia
 import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
 import { ModeratorBadge } from "@/components/ModeratorBadge";
 import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
@@ -65,12 +63,12 @@ export default function ProfilePage() {
         console.error("Error fetching user:", error);
       }
     };
-    
+
     const checkModeratorApplicationStatus = async () => {
       try {
         const response = await fetch("/api/user/moderator-application/status");
         const data = await response.json();
-        
+
         if (response.ok && data.status) {
           setModeratorApplicationStatus(data.status);
         }
@@ -326,8 +324,8 @@ export default function ProfilePage() {
               </div>
               <div className="mt-6">
                 {!user.isModerator && !(user.isAdmin ?? false) && moderatorApplicationStatus !== "pending" && moderatorApplicationStatus !== "rejected" && (
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     className="w-full group hover:bg-primary hover:text-white transition-colors"
                     onClick={() => setIsModeratorDialogOpen(true)}
                   >
@@ -338,9 +336,9 @@ export default function ProfilePage() {
                     <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
                   </Button>
                 )}
-                
+
                 {!user.isModerator && !(user.isAdmin ?? false) && moderatorApplicationStatus === "rejected" && (
-                  <Button 
+                  <Button
                     variant="outline"
                     className="w-full bg-red-50 border-red-200 text-red-700 hover:bg-red-100 hover:border-red-300"
                     onClick={() => setIsModeratorDialogOpen(true)}
@@ -351,9 +349,9 @@ export default function ProfilePage() {
                     </span>
                   </Button>
                 )}
-                
+
                 {user.isModerator && !(user.isAdmin ?? false) && (
-                  <Button 
+                  <Button
                     variant="outline"
                     className="w-full bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300"
                   >
@@ -364,9 +362,9 @@ export default function ProfilePage() {
                     <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
                   </Button>
                 )}
-                
+
                 {(user.isAdmin ?? false) && (
-                  <Button 
+                  <Button
                     variant="outline"
                     className="w-full bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 group"
                   >
@@ -384,21 +382,21 @@ export default function ProfilePage() {
       )}
 
       {/* Moderator badge has been integrated into the user stats card */}
-      
+
       {/* Moderator applications review for admins */}
       {(user.isAdmin ?? false) && (
         <div className="mt-8">
           <ModeratorApplicationsReview />
         </div>
       )}
-      
+
       {/* Moderator application dialog */}
       <ModeratorApplicationDialog
         isOpen={isModeratorDialogOpen}
         onClose={() => setIsModeratorDialogOpen(false)}
         onSuccess={() => setModeratorApplicationStatus("pending")}
       />
-      
+
       {/* User Content Section */}
       <div className="mt-8">
         <Tabs defaultValue="my-creations" className="bg-white p-6 rounded-xl shadow-sm border">
