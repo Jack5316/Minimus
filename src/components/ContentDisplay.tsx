@@ -16,7 +16,7 @@ import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { useRouter } from "next/navigation";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Folder, MessageSquare, Square, SquareDashed, ThumbsUp, Link2, Sparkles } from "lucide-react";
+import { BookOpen, MessageSquare, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 
