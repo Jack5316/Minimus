@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
+import { GalleryCard } from "@/components/GalleryCard";
 
 interface PageProps {
   params: Promise<{
@@ -120,6 +121,20 @@ export default async function Page({ params }: PageProps) {
           } : undefined}
           tags={model.tags}
           comments={formattedComments}
+          relatedItems={
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {model.modelCreations.map((creation) => (
+                <GalleryCard
+                  key={creation.creationID}
+                  id={creation.creationID}
+                  title={creation.title}
+                  summary={creation.summary || ""}
+                  url={`/creations/${creation.slug}`}
+                  image={creation.imageUrl || "/placeholder-creation.png"}
+                />
+              ))}
+            </div>
+          }
         />
       </div>
     </section>

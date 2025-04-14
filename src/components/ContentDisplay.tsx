@@ -301,16 +301,33 @@ export function ContentDisplay({
               </div>
             </TabsContent>
 
-            {/* Custom Tab 2 */}
+            {/* Relevant Creations */}
             <TabsContent value="relevant" className="mt-0">
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="bg-primary/10 rounded-full p-5 mb-4">
-                  <SquareDashed className="h-10 w-10 text-primary" strokeWidth={1.5} />
-                </div>
-                <h3 className="text-xl font-medium mb-2">Relevant Creations</h3>
-                <p className="text-muted-foreground max-w-md">
-                  This is a placeholder for additional functionality that will be coming soon!
-                </p>
+              <div className="flex flex-col p-5">
+                {relatedItems ? (
+                  <div className="mt-6">
+                    <h2 className="text-2xl font-semibold mb-4">
+                      {isModel ? "Creations Using This Model" : "Related Creations"}
+                    </h2>
+                    <div className="grid gap-4">
+                      {relatedItems}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-16 text-center">
+                    <div className="bg-primary/10 rounded-full p-5 mb-4">
+                      <Sparkles className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                    </div>
+                    <h3 className="text-xl font-medium mb-2">
+                      {isModel ? "No creations using this model yet" : "No similar creations found"}
+                    </h3>
+                    <p className="text-muted-foreground max-w-md">
+                      {isModel
+                        ? "Be the first to create something amazing with this model!"
+                        : "Explore more creations to find similar content."}
+                    </p>
+                  </div>
+                )}
               </div>
             </TabsContent>
           </Tabs>
@@ -337,14 +354,14 @@ export function ContentDisplay({
         )}
 
         {/* Related Items Section */}
-        {relatedItems && (
+        {/* {relatedItems && (
           <div className="mt-12">
             <h2 className="text-2xl font-semibold mb-4">
               {isModel ? "Creations Using This Model" : "Related Creations"}
             </h2>
             {relatedItems}
           </div>
-        )}
+        )} */}
 
         {/* Comments Section */}
         {/* <div className="mt-12">
