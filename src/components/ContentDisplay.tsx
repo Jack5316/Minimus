@@ -266,8 +266,8 @@ export function ContentDisplay({
                 </TabsTrigger>
                 <TabsTrigger value="relevant" className="rounded-tr-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
                   <Sparkles className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline">{isModel ? "Creations Using This Model" : "Similar Creations"}</span>
-                  <span className="md:hidden">{isModel ? "Creations Using This Model" : "Similar Creations"}</span>
+                  <span className="hidden md:inline">{isModel ? "Relevant Creations" : "Similar Creations"}</span>
+                  <span className="md:hidden">{isModel ? "Relevant Creations" : "Similar Creations"}</span>
                 </TabsTrigger>
               </TabsList>
             </div>
