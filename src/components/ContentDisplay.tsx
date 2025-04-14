@@ -13,7 +13,12 @@ import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
 import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 
-import { useRouter } from "next/navigation"; 
+import { useRouter } from "next/navigation";
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BookOpen, Folder, ThumbsUp, Square, SquareDashed } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
 
 interface ContentDisplayProps {
   // Content metadata
@@ -139,15 +144,15 @@ export function ContentDisplay({
       // Toggle the liked state & update current upvote
       setLiked(newLikeStatus);
       setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1)); // Update the upvote count based on the new liked state
-      
+
       //only allow the user to like or dislike the creation once
       if (newLikeStatus && disliked) {
         setCurrentDownvotes((currentDownvotes) => (disliked ? currentDownvotes - 1: currentDownvotes));
-        const newDislikeStatus = false; 
+        const newDislikeStatus = false;
         setDisliked(newDislikeStatus); // If the user liked the creation, set disliked to false
         await dislikeCreation(id, parseInt(userID), newDislikeStatus);
       }
-      
+
       return;
 
     } catch (error) {
@@ -161,7 +166,7 @@ export function ContentDisplay({
 
 
   const handleDislike = async () => {
-    
+
     if (loading) return;
     setLoading(true);
 
@@ -177,15 +182,15 @@ export function ContentDisplay({
       // Toggle the disliked state & update current downvote
       setDisliked(newDislikeStatus); // Toggle the disliked state
       setCurrentDownvotes((currentDownvotes) => (newDislikeStatus ? currentDownvotes + 1 : currentDownvotes - 1)); // Update the upvote count based on the new disliked state
-      
+
       //only allow the user to like or dislike the creation once
       if (newDislikeStatus && liked) {
         setCurrentUpvotes((currentUpvotes) => (liked ? currentUpvotes - 1 : currentUpvotes));
-        const newLikeStatus = false; 
+        const newLikeStatus = false;
         setLiked(newLikeStatus); // If the user liked the creation, set liked to false
         await likeCreation(id, parseInt(userID), newLikeStatus);
       }
-      
+
       return;
 
     } catch (error) {
@@ -242,6 +247,68 @@ export function ContentDisplay({
           repoLink={isModel ? repoLink : undefined}
           onRepository={isModel ? handleRepository : undefined}
         />
+
+        {/* Let's try with tabs */}
+        {/* User Content Section */}
+        <div className="">
+          <Tabs defaultValue="my-creations" className="bg-white p-6 rounded-xl shadow-sm border">
+            <div className="flex justify-between items-center">
+              <TabsList className="h-auto grid grid-cols-4 md:flex gap-1 bg-slate-100 p-1 rounded-lg w-full">
+                <TabsTrigger value="my-creations" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                  <Folder className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline">Description</span>
+                  <span className="md:hidden">Description</span>
+                </TabsTrigger>
+                <TabsTrigger value="my-thumbs-up" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                  <ThumbsUp className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline">Comments</span>
+                  <span className="md:hidden">Comments</span>
+                </TabsTrigger>
+                <TabsTrigger value="custom-tab-1" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                  <Square className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline">Relevant Creations</span>
+                  <span className="md:hidden">Relevant Creations</span>
+                </TabsTrigger>
+                <TabsTrigger value="custom-tab-2" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                  <SquareDashed className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline">Custom 2</span>
+                  <span className="md:hidden">Custom 2</span>
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            {/* My Creations */}
+            <TabsContent value="my-creations" className="mt-0">
+
+            </TabsContent>
+
+            {/* Custom Tab 1 */}
+            <TabsContent value="custom-tab-1" className="mt-0">
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="bg-primary/10 rounded-full p-5 mb-4">
+                  <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                </div>
+                <h3 className="text-xl font-medium mb-2">Custom Tab 1</h3>
+                <p className="text-muted-foreground max-w-md">
+                  This is a placeholder for additional functionality that will be coming soon!
+                </p>
+              </div>
+            </TabsContent>
+
+            {/* Custom Tab 2 */}
+            <TabsContent value="custom-tab-2" className="mt-0">
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="bg-primary/10 rounded-full p-5 mb-4">
+                  <SquareDashed className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                </div>
+                <h3 className="text-xl font-medium mb-2">Custom Tab 2</h3>
+                <p className="text-muted-foreground max-w-md">
+                  This is a placeholder for additional functionality that will be coming soon!
+                </p>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
 
         {/* Main Content Section - No Tabs */}
         {mainContent && (
