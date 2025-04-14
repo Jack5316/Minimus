@@ -122,18 +122,20 @@ export default async function Page({ params }: PageProps) {
           tags={model.tags}
           comments={formattedComments}
           relatedItems={
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {model.modelCreations.map((creation) => (
-                <GalleryCard
-                  key={creation.creationID}
-                  id={creation.creationID}
-                  title={creation.title}
-                  summary={creation.summary || ""}
-                  url={`/creations/${creation.slug}`}
-                  image={creation.imageUrl || "/placeholder-creation.png"}
-                />
-              ))}
-            </div>
+            model.modelCreations.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {model.modelCreations.map((creation) => (
+                  <GalleryCard
+                    key={creation.creationID}
+                    id={creation.creationID}
+                    title={creation.title}
+                    summary={creation.summary || ""}
+                    url={`/creations/${creation.slug}`}
+                    image={creation.imageUrl || "/placeholder-creation.png"}
+                  />
+                ))}
+              </div>
+            ) : null
           }
         />
       </div>

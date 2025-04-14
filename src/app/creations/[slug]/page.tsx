@@ -133,18 +133,20 @@ export default async function Page({ params }: PageProps) {
           isLiked={isLikedByCurrentUser}
           isDisliked={isDisikedByCurrentUser}
           relatedItems={
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {creation.relatedCreations.map((relatedCreation) => (
-                <GalleryCard
-                  key={relatedCreation.creationID}
-                  id={relatedCreation.creationID}
-                  title={relatedCreation.title}
-                  summary={relatedCreation.summary}
-                  slug={`/creations/${relatedCreation.slug}`}
-                  image={relatedCreation.imageUrl || "/placeholder-creation.png"}
-                />
-              ))}
-            </div>
+            creation.relatedCreations.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {creation.relatedCreations.map((relatedCreation) => (
+                  <GalleryCard
+                    key={relatedCreation.creationID}
+                    id={relatedCreation.creationID}
+                    title={relatedCreation.title}
+                    summary={relatedCreation.summary}
+                    slug={`/creations/${relatedCreation.slug}`}
+                    image={relatedCreation.imageUrl || "/placeholder-creation.png"}
+                  />
+                ))}
+              </div>
+            ) : null
           }
         />
       </div>
