@@ -250,45 +250,48 @@ export function ContentDisplay({
 
         {/* Let's try with tabs */}
         {/* User Content Section */}
-        <div className="">
-          <Tabs defaultValue="my-creations" className="bg-white p-6 rounded-xl shadow-sm border">
-            <div className="flex justify-between items-center">
-              <TabsList className="h-auto grid grid-cols-4 md:flex gap-1 bg-slate-100 p-1 rounded-lg w-full">
-                <TabsTrigger value="my-creations" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+        <div className="mt-8">
+          <Tabs defaultValue="description" className="w-full bg-white rounded-xl shadow-sm border">
+            <div className="flex w-full">
+              <TabsList className="h-auto grid w-full grid-cols-3 bg-slate-100 rounded-t-xl">
+                <TabsTrigger value="description" className="rounded-tl-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
                   <Folder className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
                   <span className="hidden md:inline">Description</span>
                   <span className="md:hidden">Description</span>
                 </TabsTrigger>
-                <TabsTrigger value="my-thumbs-up" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                <TabsTrigger value="comments" className="data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
                   <ThumbsUp className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
                   <span className="hidden md:inline">Comments</span>
                   <span className="md:hidden">Comments</span>
                 </TabsTrigger>
-                <TabsTrigger value="custom-tab-1" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                <TabsTrigger value="relevant" className="rounded-tr-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
                   <Square className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
                   <span className="hidden md:inline">Relevant Creations</span>
                   <span className="md:hidden">Relevant Creations</span>
                 </TabsTrigger>
-                <TabsTrigger value="custom-tab-2" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <SquareDashed className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline">Custom 2</span>
-                  <span className="md:hidden">Custom 2</span>
-                </TabsTrigger>
               </TabsList>
             </div>
 
-            {/* My Creations */}
-            <TabsContent value="my-creations" className="mt-0">
-
+            {/* Description */}
+            <TabsContent value="description" className="mt-0">
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="bg-primary/10 rounded-full p-5 mb-4">
+                    <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-xl font-medium mb-2">Description</h3>
+                  <p className="text-muted-foreground max-w-md">
+                    This is a placeholder for additional functionality that will be coming soon!
+                  </p>
+              </div>
             </TabsContent>
 
             {/* Custom Tab 1 */}
-            <TabsContent value="custom-tab-1" className="mt-0">
+            <TabsContent value="comments" className="mt-0">
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <div className="bg-primary/10 rounded-full p-5 mb-4">
                   <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
                 </div>
-                <h3 className="text-xl font-medium mb-2">Custom Tab 1</h3>
+                <h3 className="text-xl font-medium mb-2">Comments</h3>
                 <p className="text-muted-foreground max-w-md">
                   This is a placeholder for additional functionality that will be coming soon!
                 </p>
@@ -296,12 +299,12 @@ export function ContentDisplay({
             </TabsContent>
 
             {/* Custom Tab 2 */}
-            <TabsContent value="custom-tab-2" className="mt-0">
+            <TabsContent value="relevant" className="mt-0">
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <div className="bg-primary/10 rounded-full p-5 mb-4">
                   <SquareDashed className="h-10 w-10 text-primary" strokeWidth={1.5} />
                 </div>
-                <h3 className="text-xl font-medium mb-2">Custom Tab 2</h3>
+                <h3 className="text-xl font-medium mb-2">Relevant Creations</h3>
                 <p className="text-muted-foreground max-w-md">
                   This is a placeholder for additional functionality that will be coming soon!
                 </p>
