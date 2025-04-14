@@ -286,16 +286,18 @@ export function ContentDisplay({
               </div>
             </TabsContent>
 
-            {/* Custom Tab 1 */}
+            {/* Comments */}
             <TabsContent value="comments" className="mt-0">
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="bg-primary/10 rounded-full p-5 mb-4">
-                  <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
+              <div className="flex flex-col p-5">
+              {/* Comments Section */}
+                <div className="mt-6">
+                  <h2 className="text-2xl font-semibold mb-4">Comments</h2>
+                  <ContentComments
+                    comments={comments}
+                    contentId={Number(id)}
+                    contentType={contentType}
+                  />
                 </div>
-                <h3 className="text-xl font-medium mb-2">Comments</h3>
-                <p className="text-muted-foreground max-w-md">
-                  This is a placeholder for additional functionality that will be coming soon!
-                </p>
               </div>
             </TabsContent>
 
@@ -345,14 +347,14 @@ export function ContentDisplay({
         )}
 
         {/* Comments Section */}
-        <div className="mt-12">
+        {/* <div className="mt-12">
           <h2 className="text-2xl font-semibold mb-4">Comments</h2>
           <ContentComments
             comments={comments}
             contentId={Number(id)}
             contentType={contentType}
           />
-        </div>
+        </div> */}
       </div>
 
       {/* Sidebar Column */}
