@@ -274,14 +274,15 @@ export function ContentDisplay({
 
             {/* Description */}
             <TabsContent value="description" className="mt-0">
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <div className="bg-primary/10 rounded-full p-5 mb-4">
-                    <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
+              <div className="flex flex-col p-5">
+                {mainContent && (
+                  <div className="mt-8 p-1">
+                    <div className="prose max-w-none dark:prose-invert">
+                      <RichTextContent content={mainContent} />
+                    </div>
                   </div>
-                  <h3 className="text-xl font-medium mb-2">Description</h3>
-                  <p className="text-muted-foreground max-w-md">
-                    This is a placeholder for additional functionality that will be coming soon!
-                  </p>
+                )}
+
               </div>
             </TabsContent>
 
@@ -314,14 +315,14 @@ export function ContentDisplay({
         </div>
 
         {/* Main Content Section - No Tabs */}
-        {mainContent && (
+        {/* {mainContent && (
           <div className="mt-8">
             {<h2 className="text-2xl font-semibold mb-4">Description</h2>}
             <div className="prose max-w-none dark:prose-invert">
               <RichTextContent content={mainContent} />
             </div>
           </div>
-        )}
+        )} */}
 
         {/* Secondary Content Section (for models) */}
         {secondaryContent && isModel && (
