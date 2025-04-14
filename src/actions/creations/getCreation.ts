@@ -25,5 +25,29 @@ export async function getCreation(slug: string) {
     return null;
   }
 
-  return creation;
+  // Fetch other creations made with the same model
+  const relatedCreations = await prisma.modelCreation.findMany({
+    where: {
+      modelID: creation.modelID,
+      creationID: {
+        not: creation.creationID // Exclude the current creation
+      }
+    },
+    take: 6, // Limit to 6 related creations
+    orderBy: {
+      timePosted: 'desc' // Get the most recent ones
+    },
+    select: {
+      creationID: true,
+      title: true,
+      summary: true,
+      imageUrl: true,
+      slug: true
+    }
+  });
+
+  return {
+    ...creation,
+    relatedCreations
+  };
 }
