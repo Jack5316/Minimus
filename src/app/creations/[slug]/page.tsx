@@ -14,7 +14,6 @@ import { Metadata } from 'next';
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { getCreation } from "@/actions/creations/getCreation";
-import { GalleryCard } from "@/components/GalleryCard";
 
 interface PageProps {
   params: Promise<{
@@ -55,7 +54,7 @@ export default async function Page({ params }: PageProps) {
     (acc, downvote) => acc + (downvote.isDisliked ? 1 : 0),
     0
   );
-
+  
   //get user ID from cookie data
   const userIdString = (await getUserCookieData())?.userID || null;
   const userId = userIdString ? parseInt(userIdString) : null;
@@ -132,20 +131,6 @@ export default async function Page({ params }: PageProps) {
           comments={formattedComments}
           isLiked={isLikedByCurrentUser}
           isDisliked={isDisikedByCurrentUser}
-          relatedItems={
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {creation.relatedCreations.map((relatedCreation) => (
-                <GalleryCard
-                  key={relatedCreation.creationID}
-                  id={relatedCreation.creationID}
-                  title={relatedCreation.title}
-                  summary={relatedCreation.summary}
-                  slug={`/creations/${relatedCreation.slug}`}
-                  image={relatedCreation.imageUrl || "/placeholder-creation.png"}
-                />
-              ))}
-            </div>
-          }
         />
       </div>
     </section>
