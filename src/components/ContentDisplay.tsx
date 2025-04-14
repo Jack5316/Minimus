@@ -16,7 +16,7 @@ import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { useRouter } from "next/navigation";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Folder, ThumbsUp, Square, SquareDashed } from "lucide-react";
+import { BookOpen, Folder, MessageSquare, Square, SquareDashed, ThumbsUp, Link2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 
@@ -255,19 +255,19 @@ export function ContentDisplay({
             <div className="flex w-full">
               <TabsList className="h-auto grid w-full grid-cols-3 bg-slate-100 rounded-t-xl">
                 <TabsTrigger value="description" className="rounded-tl-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <Folder className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <BookOpen className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
                   <span className="hidden md:inline">Description</span>
                   <span className="md:hidden">Description</span>
                 </TabsTrigger>
                 <TabsTrigger value="comments" className="data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <ThumbsUp className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <MessageSquare className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
                   <span className="hidden md:inline">Comments</span>
                   <span className="md:hidden">Comments</span>
                 </TabsTrigger>
                 <TabsTrigger value="relevant" className="rounded-tr-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <Square className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline">Relevant Creations</span>
-                  <span className="md:hidden">Relevant Creations</span>
+                  <Sparkles className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline">{isModel ? "Creations Using This Model" : "Similar Creations"}</span>
+                  <span className="md:hidden">{isModel ? "Creations Using This Model" : "Similar Creations"}</span>
                 </TabsTrigger>
               </TabsList>
             </div>
