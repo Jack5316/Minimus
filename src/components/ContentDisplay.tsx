@@ -248,26 +248,22 @@ export function ContentDisplay({
           onRepository={isModel ? handleRepository : undefined}
         />
 
-        {/* Let's try with tabs */}
-        {/* User Content Section */}
+        {/* User Content Section with Tabs */}
         <div className="mt-8">
           <Tabs defaultValue="description" className="w-full bg-white rounded-xl shadow-sm border">
             <div className="flex w-full">
               <TabsList className="h-auto grid w-full grid-cols-3 bg-slate-100 rounded-t-xl">
                 <TabsTrigger value="description" className="rounded-tl-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <BookOpen className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline">Description</span>
-                  <span className="md:hidden">Description</span>
+                  <BookOpen className="h-5 w-5 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline ml-2">Description</span>
                 </TabsTrigger>
                 <TabsTrigger value="comments" className="data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <MessageSquare className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline">Comments</span>
-                  <span className="md:hidden">Comments</span>
+                  <MessageSquare className="h-5 w-5 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline ml-2">Comments</span>
                 </TabsTrigger>
                 <TabsTrigger value="relevant" className="rounded-tr-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <Sparkles className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline">{isModel ? "Relevant Creations" : "Similar Creations"}</span>
-                  <span className="md:hidden">{isModel ? "Relevant Creations" : "Similar Creations"}</span>
+                  <Sparkles className="h-5 w-5 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline ml-2">{isModel ? "Relevant Creations" : "Similar Creations"}</span>
                 </TabsTrigger>
               </TabsList>
             </div>
