@@ -1,9 +1,16 @@
 import { Home } from "lucide-react";
 import { notFound } from "next/navigation";
-import { Metadata } from "next";
+
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { ContentDisplay } from "@/components/ContentDisplay";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { ModelCreation } from "@prisma/client";
+import { Metadata } from 'next';
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { getCreation } from "@/actions/creations/getCreation";
@@ -13,49 +20,6 @@ interface PageProps {
   params: Promise<{
     slug: string;
   }>;
-}
-
-interface RelatedCreation {
-  creationID: number;
-  title: string;
-  summary: string;
-  imageUrl: string;
-  slug: string;
-}
-
-interface CreationWithRelated extends ModelCreation {
-  relatedCreations: RelatedCreation[];
-  upvotes: { userID: number; isLiked: boolean }[];
-  downvotes: { userID: number; isDisliked: boolean }[];
-  model: {
-    title: string;
-    slug: string;
-  };
-  user: {
-    username: string;
-  };
-  license?: {
-    name: string;
-    url?: string | null;
-  };
-  tags: { id: number; name: string }[];
-  comments: {
-    creationCommentID: number;
-    creationCommentContent: string;
-    user: {
-      username: string;
-    };
-    createdAt: Date;
-  }[];
-  files: {
-    id: number;
-    fileName: string;
-    fileUrl: string;
-    fileSize: number;
-    fileType: string;
-    isThumbail: boolean;
-    uploadedAt: Date;
-  }[];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -74,13 +38,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
-  const creationData = await getCreation(slug);
+  const creation = await getCreation(slug);
 
-  if (!creationData) {
+  if (!creation) {
     notFound();
   }
-
-  const creation = creationData as unknown as CreationWithRelated;
 
   // Calculate total upvotes
   const upvoteCount = creation.upvotes.reduce(
@@ -170,8 +132,6 @@ export default async function Page({ params }: PageProps) {
           comments={formattedComments}
           isLiked={isLikedByCurrentUser}
           isDisliked={isDisikedByCurrentUser}
-          itemSlug={creation.slug}
-          creatorId={creation.userID || 0}
           relatedItems={
             creation.relatedCreations.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
