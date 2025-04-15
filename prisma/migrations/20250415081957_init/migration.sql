@@ -18,6 +18,7 @@ CREATE TABLE "MinimisUser" (
     "userRole" "RoleType" NOT NULL,
     "isBanned" BOOLEAN NOT NULL,
     "isModerator" BOOLEAN NOT NULL,
+    "isAdmin" BOOLEAN NOT NULL DEFAULT false,
     "avatarColor" VARCHAR(10),
     "avatarEmoji" VARCHAR(10),
     "avatarType" VARCHAR(20),
@@ -65,6 +66,7 @@ CREATE TABLE "ModelComment" (
     "commentContent" VARCHAR(750) NOT NULL,
     "modelID" INTEGER NOT NULL,
     "userID" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "ModelComment_pkey" PRIMARY KEY ("commentID")
 );
@@ -124,6 +126,24 @@ CREATE TABLE "ModelCreation" (
 );
 
 -- CreateTable
+CREATE TABLE "ModelUpvote" (
+    "modelID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "isLiked" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "ModelUpvote_pkey" PRIMARY KEY ("userID","modelID")
+);
+
+-- CreateTable
+CREATE TABLE "ModelDownvote" (
+    "modelID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "isDisliked" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "ModelDownvote_pkey" PRIMARY KEY ("userID","modelID")
+);
+
+-- CreateTable
 CREATE TABLE "ModelCreationUpvote" (
     "creationID" INTEGER NOT NULL,
     "userID" INTEGER NOT NULL,
@@ -170,6 +190,22 @@ CREATE TABLE "ModelTag" (
     "name" TEXT NOT NULL,
 
     CONSTRAINT "ModelTag_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ModeratorApplication" (
+    "id" SERIAL NOT NULL,
+    "userId" INTEGER NOT NULL,
+    "reason" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "reviewedAt" TIMESTAMP(3),
+    "reviewedById" INTEGER,
+    "agreedToTerms1" BOOLEAN NOT NULL DEFAULT false,
+    "agreedToTerms2" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "ModeratorApplication_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -243,6 +279,18 @@ ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_modelID_fkey" FOREIGN 
 ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "ModelUpvote" ADD CONSTRAINT "ModelUpvote_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelUpvote" ADD CONSTRAINT "ModelUpvote_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelDownvote" ADD CONSTRAINT "ModelDownvote_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelDownvote" ADD CONSTRAINT "ModelDownvote_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "ModelCreationUpvote" ADD CONSTRAINT "ModelCreationUpvote_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -259,6 +307,12 @@ ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_creati
 
 -- AddForeignKey
 ALTER TABLE "ModelCreationComments" ADD CONSTRAINT "ModelCreationComments_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModeratorApplication" ADD CONSTRAINT "ModeratorApplication_userId_fkey" FOREIGN KEY ("userId") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModeratorApplication" ADD CONSTRAINT "ModeratorApplication_reviewedById_fkey" FOREIGN KEY ("reviewedById") REFERENCES "MinimisUser"("userID") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_ModelToTag" ADD CONSTRAINT "_ModelToTag_A_fkey" FOREIGN KEY ("A") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;

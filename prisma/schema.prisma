@@ -21,15 +21,18 @@ model MinimisUser {
   avatarType   String?  @db.VarChar(20) // "dicebear", "boring", or "notionStyle"
   avatarValue  String?  @db.VarChar(255) // Serialized avatar data
 
+  modelUpvotes          ModelUpvote[]
+  modelDownvotes        ModelDownvote[]
+
   modelComments         ModelComment[]
   modelCreations        ModelCreation[]
   modelCreationComments ModelCreationComments[]
 
   modelCreationUpvote   ModelCreationUpvote[]
+  modelCreationDownvote ModelCreationDownvote[]
 
   Model                 Model[]
   moderatorApplications ModeratorApplication[]
-  modelCreationDownvote ModelCreationDownvote[]
   moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
 }
 
@@ -67,6 +70,8 @@ model Model {
   modelComments       ModelComment[]
   modelCreations      ModelCreation[]
   tags                ModelTag[]      @relation("ModelToTag")
+  upvotes             ModelUpvote[]
+  downvotes           ModelDownvote[]
 }
 
 model ModelComment {
@@ -74,6 +79,7 @@ model ModelComment {
   commentContent String      @db.VarChar(750)
   modelID        Int
   userID         Int
+  createdAt      DateTime    @default(now())
   model          Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
   user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
 }
@@ -131,6 +137,27 @@ model ModelCreation {
   downvotes        ModelCreationDownvote[]
   tags             CreationTag[]           @relation("CreationToTag")
 }
+
+model ModelUpvote {
+  modelID Int
+  userID     Int
+  isLiked    Boolean       @default(false)
+  model      Model         @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user       MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+
+  @@id([userID, modelID])
+}
+
+model ModelDownvote {
+  modelID       Int
+  userID        Int
+  isDisliked    Boolean       @default(false)
+  model         Model         @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user          MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+
+  @@id([userID, modelID])
+}
+
 
 model ModelCreationUpvote {
   creationID Int
