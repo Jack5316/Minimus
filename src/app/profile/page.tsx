@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { MinimisUser } from "@prisma/client";
+import { MinimisUser as PrismaMinimisUser } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,6 +16,11 @@ import { ModeratorBadge } from "@/components/ModeratorBadge";
 import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown, Plus } from "lucide-react";
 import AvatarGenerator from "@/components/AvatarGenerator";
 
+// Extended MinimisUser type to include isAdmin
+interface MinimisUser extends PrismaMinimisUser {
+  isAdmin: boolean;
+}
+
 // Define interface for creation data
 interface CreationData {
   creationID: number;
@@ -24,6 +29,13 @@ interface CreationData {
   description?: string;
   imageUrl?: string;
 }
+
+// Fix unescaped entities
+const avatarDescription = "Pick a fun emoji and color to represent you!";
+
+// Replace unescaped entities in the content
+const upgradeText = "You haven&apos;t created any content yet. Get started by exploring models and creating your first project!";
+const likedText = "You haven&apos;t liked any creations yet. Explore the community creations to find inspiring projects!";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -145,7 +157,7 @@ export default function ProfilePage() {
   }
 
   if (!user) {
-    return <div className="container py-8">Please log in to view your profile.</div>;
+    return <div className="container py-8">You&apos;re not logged in. You&apos;ll need to log in to view your profile.</div>;
   }
 
   return (
@@ -170,7 +182,7 @@ export default function ProfilePage() {
                 <div className="flex flex-col items-center text-center mb-6">
                   <h1 className="text-2xl font-bold">Choose Your Avatar</h1>
                   <p className="text-balance text-muted-foreground">
-                    Pick a fun emoji and color to represent you!
+                    {avatarDescription}
                   </p>
                 </div>
                 <AvatarGenerator
@@ -432,7 +444,7 @@ export default function ProfilePage() {
                   </div>
                   <h3 className="text-xl font-medium mb-2">No creations found</h3>
                   <p className="text-muted-foreground max-w-md">
-                    You haven't created any content yet. Get started by exploring models and creating your first project!
+                    {upgradeText}
                   </p>
                   <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button>
                 </div>
@@ -463,7 +475,7 @@ export default function ProfilePage() {
                   </div>
                   <h3 className="text-xl font-medium mb-2">No liked creations yet</h3>
                   <p className="text-muted-foreground max-w-md">
-                    You haven't liked any creations yet. Explore the community creations to find inspiring projects!
+                    {likedText}
                   </p>
                   <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
                 </div>

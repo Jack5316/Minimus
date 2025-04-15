@@ -1,34 +1,37 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 
-export async function GET(req: NextRequest) {
-  // Get user from session token
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get("session")?.value;
+interface JwtPayload {
+  userID: string;
+  email?: string;
+  username?: string;
+  userRole?: string;
+  role?: string;
+  isBanned?: boolean;
+  isModerator?: boolean;
+  isAdmin?: boolean;
+}
 
-  if (!sessionToken) {
-    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-  }
-
-  // Verify the JWT token
-  let tokenData;
+export async function GET() {
   try {
-    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
-  } catch (jwtError) {
-    console.error("JWT verification error:", jwtError);
-    return NextResponse.json({ error: "Invalid token" }, { status: 401 });
-  }
-  
-  // Make sure we have a userID and it's parsed as an integer
-  const userId = tokenData.userID ? parseInt(tokenData.userID) : null;
-  
-  if (!userId) {
-    return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
-  }
+    const cookieStore = await cookies();
+    const sessionToken = cookieStore.get("session")?.value;
 
-  try {
+    if (!sessionToken) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
+
+    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
+  
+    // Make sure we have a userID and it's parsed as an integer
+    const userId = tokenData.userID ? parseInt(tokenData.userID) : null;
+    
+    if (!userId) {
+      return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+    }
+
     // Find the latest application for this user
     const application = await prisma.moderatorApplication.findFirst({
       where: {

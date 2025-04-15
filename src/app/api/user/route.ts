@@ -11,6 +11,7 @@ interface JwtPayload {
   role?: string;
   isBanned?: boolean;
   isModerator?: boolean;
+  isAdmin?: boolean;
 }
 
 export async function GET() {
