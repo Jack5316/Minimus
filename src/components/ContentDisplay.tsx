@@ -28,6 +28,7 @@ interface ContentDisplayProps {
   creatorName: string;
   timePosted: Date;
   itemSlug: string;
+  creatorId: number;
 
   // Content details
   mainContent?: string;
@@ -81,6 +82,7 @@ export function ContentDisplay({
   creatorName,
   timePosted,
   itemSlug,
+  creatorId,
   mainContent,
   secondaryContent,
   imageUrl,
@@ -232,6 +234,7 @@ export function ContentDisplay({
           modelSlug={!isModel ? modelSlug : undefined}
           contentType={contentType}
           itemSlug={itemSlug}
+          creatorId={creatorId}
         />
 
         <ContentGallery

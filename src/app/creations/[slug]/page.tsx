@@ -171,6 +171,7 @@ export default async function Page({ params }: PageProps) {
           isLiked={isLikedByCurrentUser}
           isDisliked={isDisikedByCurrentUser}
           itemSlug={creation.slug}
+          creatorId={creation.userID || 0}
           relatedItems={
             creation.relatedCreations.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
