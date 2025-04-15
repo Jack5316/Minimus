@@ -2,18 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { MinimisUser as PrismaMinimisUser } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import { GalleryCard } from "@/components/GalleryCard";
 import { EditProfileForm } from "@/components/edit-profile-form";
 import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
 import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
-import { ModeratorBadge } from "@/components/ModeratorBadge";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown, Plus } from "lucide-react";
+import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
 import AvatarGenerator from "@/components/AvatarGenerator";
 
 // Extended MinimisUser type to include isAdmin
