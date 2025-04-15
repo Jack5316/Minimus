@@ -7,9 +7,13 @@ import { MinimisUser } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { GalleryCard } from "@/components/GalleryCard";
 import { EditProfileForm } from "@/components/edit-profile-form";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Plus } from "lucide-react";
+import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
+import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
+import { ModeratorBadge } from "@/components/ModeratorBadge";
+import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown, Plus } from "lucide-react";
 import AvatarGenerator from "@/components/AvatarGenerator";
 
 // Define interface for creation data
@@ -29,6 +33,8 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isEditingAvatar, setIsEditingAvatar] = useState(false);
+  const [isModeratorDialogOpen, setIsModeratorDialogOpen] = useState(false);
+  const [moderatorApplicationStatus, setModeratorApplicationStatus] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -49,6 +55,19 @@ export default function ProfilePage() {
         }
       } catch (error) {
         console.error("Error fetching user:", error);
+      }
+    };
+
+    const checkModeratorApplicationStatus = async () => {
+      try {
+        const response = await fetch("/api/user/moderator-application/status");
+        const data = await response.json();
+
+        if (response.ok && data.status) {
+          setModeratorApplicationStatus(data.status);
+        }
+      } catch (error) {
+        console.error("Error checking moderator application status:", error);
       }
     };
 
@@ -111,6 +130,7 @@ export default function ProfilePage() {
     };
 
     fetchUserData();
+    checkModeratorApplicationStatus();
   }, []);
 
   if (loading) {
@@ -153,11 +173,11 @@ export default function ProfilePage() {
                     Pick a fun emoji and color to represent you!
                   </p>
                 </div>
-                <AvatarGenerator 
+                <AvatarGenerator
                   initialType="notionStyle"
-                  initialValue={user ? { 
-                    color: user.avatarColor || "#FFD4DB", 
-                    emoji: user.avatarEmoji || "🦊" 
+                  initialValue={user ? {
+                    color: user.avatarColor || "#FFD4DB",
+                    emoji: user.avatarEmoji || "🦊"
                   } : undefined}
                   onSave={async (type, value) => {
                     try {
@@ -178,7 +198,7 @@ export default function ProfilePage() {
                     } catch (error) {
                       console.error("Avatar update error:", error);
                     }
-                  }} 
+                  }}
                 />
                 <div className="flex justify-end mt-6">
                   <Button variant="outline" onClick={() => setIsEditingAvatar(false)}>
@@ -197,7 +217,7 @@ export default function ProfilePage() {
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {user && user.avatarEmoji && user.avatarColor ? (
-                    <div 
+                    <div
                       className="rounded-full p-1 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
                       style={{ backgroundColor: user.avatarColor, width: '2.5rem', height: '2.5rem' }}
                       onClick={() => setIsEditingAvatar(true)}
@@ -205,7 +225,7 @@ export default function ProfilePage() {
                       <span className="text-xl">{user.avatarEmoji}</span>
                     </div>
                   ) : (
-                    <div 
+                    <div
                       className="bg-primary/10 rounded-full p-2 cursor-pointer hover:scale-105 transition-transform"
                       onClick={() => setIsEditingAvatar(true)}
                     >
@@ -229,7 +249,7 @@ export default function ProfilePage() {
                 {/* Avatar Display */}
                 <div className="flex flex-col items-center pb-6 mb-4 border-b">
                   {user.avatarEmoji && user.avatarColor ? (
-                    <div 
+                    <div
                       className="rounded-full p-2 flex items-center justify-center mb-3 cursor-pointer hover:scale-105 transition-transform"
                       style={{ backgroundColor: user.avatarColor, width: '5rem', height: '5rem' }}
                       onClick={() => setIsEditingAvatar(true)}
@@ -237,7 +257,7 @@ export default function ProfilePage() {
                       <span className="text-4xl">{user.avatarEmoji}</span>
                     </div>
                   ) : (
-                    <div 
+                    <div
                       className="bg-primary/10 rounded-full p-4 mb-3 cursor-pointer hover:scale-105 transition-transform"
                       onClick={() => setIsEditingAvatar(true)}
                     >
@@ -296,15 +316,79 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div className="mt-6">
-                <Button variant="outline" className="w-full group hover:bg-primary hover:text-white transition-colors">
-                  <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">Upgrade Account</span>
-                  <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
-                </Button>
+                {!user.isModerator && !(user.isAdmin ?? false) && moderatorApplicationStatus !== "pending" && moderatorApplicationStatus !== "rejected" && (
+                  <Button
+                    variant="outline"
+                    className="w-full group hover:bg-primary hover:text-white transition-colors"
+                    onClick={() => setIsModeratorDialogOpen(true)}
+                  >
+                    <Shield className="h-4 w-4 mr-2" />
+                    <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">
+                      Apply to be a Moderator
+                    </span>
+                    <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  </Button>
+                )}
+
+                {!user.isModerator && !(user.isAdmin ?? false) && moderatorApplicationStatus === "rejected" && (
+                  <Button
+                    variant="outline"
+                    className="w-full bg-red-50 border-red-200 text-red-700 hover:bg-red-100 hover:border-red-300"
+                    onClick={() => setIsModeratorDialogOpen(true)}
+                  >
+                    <span className="flex items-center">
+                      <Shield className="h-4 w-4 mr-2 text-red-500" />
+                      Application declined - Reapply
+                    </span>
+                  </Button>
+                )}
+
+                {user.isModerator && !(user.isAdmin ?? false) && (
+                  <Button
+                    variant="outline"
+                    className="w-full bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300"
+                  >
+                    <Shield className="h-4 w-4 mr-2 text-amber-500" />
+                    <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">
+                      Moderator Dashboard
+                    </span>
+                    <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  </Button>
+                )}
+
+                {(user.isAdmin ?? false) && (
+                  <Button
+                    variant="outline"
+                    className="w-full bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 group"
+                  >
+                    <Crown className="h-4 w-4 mr-2 text-indigo-500" />
+                    <span className="mr-2 group-hover:translate-x-1 transition-transform duration-300">
+                      Admin Dashboard
+                    </span>
+                    <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
       )}
+
+      {/* Moderator badge has been integrated into the user stats card */}
+
+      {/* Moderator applications review for admins */}
+      {(user.isAdmin ?? false) && (
+        <div className="mt-8">
+          <ModeratorApplicationsReview />
+        </div>
+      )}
+
+      {/* Moderator application dialog */}
+      <ModeratorApplicationDialog
+        isOpen={isModeratorDialogOpen}
+        onClose={() => setIsModeratorDialogOpen(false)}
+        onSuccess={() => setModeratorApplicationStatus("pending")}
+      />
 
       {/* User Content Section - Only show when not in edit mode */}
       {!isEditing && !isEditingAvatar && (
@@ -332,7 +416,7 @@ export default function ProfilePage() {
                   <span className="md:hidden">Custom 1</span>
                 </TabsTrigger>
                 <TabsTrigger value="custom-tab-2" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <Square className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <SquareDashed className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
                   <span className="hidden md:inline">Custom 2</span>
                   <span className="md:hidden">Custom 2</span>
                 </TabsTrigger>

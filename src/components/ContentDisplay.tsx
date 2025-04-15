@@ -7,13 +7,15 @@ import { ContentEngagement } from "@/components/ContentEngagement";
 import { ContentSidebar } from "@/components/ContentSidebar";
 import { RichTextContent } from "@/components/RichTextContent";
 import { ContentComments } from "@/components/ContentComments";
-import type { MinimisUser } from "@prisma/client";
 
 import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
 import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 
-import { useRouter } from "next/navigation"; 
+import { useRouter } from "next/navigation";
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BookOpen, MessageSquare, Sparkles } from "lucide-react";
 
 interface ContentDisplayProps {
   // Content metadata
@@ -22,6 +24,8 @@ interface ContentDisplayProps {
   summary?: string;
   creatorName: string;
   timePosted: Date;
+  itemSlug: string;
+  creatorId: number;
 
   // Content details
   mainContent?: string;
@@ -46,7 +50,9 @@ interface ContentDisplayProps {
   comments?: {
     id: number;
     content: string;
-    user: MinimisUser;
+    user: {
+      username: string;
+    };
     createdAt: Date;
   }[];
 
@@ -72,6 +78,8 @@ export function ContentDisplay({
   summary,
   creatorName,
   timePosted,
+  itemSlug,
+  creatorId,
   mainContent,
   secondaryContent,
   imageUrl,
@@ -139,15 +147,15 @@ export function ContentDisplay({
       // Toggle the liked state & update current upvote
       setLiked(newLikeStatus);
       setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1)); // Update the upvote count based on the new liked state
-      
+
       //only allow the user to like or dislike the creation once
       if (newLikeStatus && disliked) {
         setCurrentDownvotes((currentDownvotes) => (disliked ? currentDownvotes - 1: currentDownvotes));
-        const newDislikeStatus = false; 
+        const newDislikeStatus = false;
         setDisliked(newDislikeStatus); // If the user liked the creation, set disliked to false
         await dislikeCreation(id, parseInt(userID), newDislikeStatus);
       }
-      
+
       return;
 
     } catch (error) {
@@ -161,7 +169,7 @@ export function ContentDisplay({
 
 
   const handleDislike = async () => {
-    
+
     if (loading) return;
     setLoading(true);
 
@@ -177,15 +185,15 @@ export function ContentDisplay({
       // Toggle the disliked state & update current downvote
       setDisliked(newDislikeStatus); // Toggle the disliked state
       setCurrentDownvotes((currentDownvotes) => (newDislikeStatus ? currentDownvotes + 1 : currentDownvotes - 1)); // Update the upvote count based on the new disliked state
-      
+
       //only allow the user to like or dislike the creation once
       if (newDislikeStatus && liked) {
         setCurrentUpvotes((currentUpvotes) => (liked ? currentUpvotes - 1 : currentUpvotes));
-        const newLikeStatus = false; 
+        const newLikeStatus = false;
         setLiked(newLikeStatus); // If the user liked the creation, set liked to false
         await likeCreation(id, parseInt(userID), newLikeStatus);
       }
-      
+
       return;
 
     } catch (error) {
@@ -222,6 +230,8 @@ export function ContentDisplay({
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}
           contentType={contentType}
+          itemSlug={itemSlug}
+          creatorId={creatorId}
         />
 
         <ContentGallery
@@ -243,15 +253,96 @@ export function ContentDisplay({
           onRepository={isModel ? handleRepository : undefined}
         />
 
+        {/* User Content Section with Tabs */}
+        <div className="mt-8">
+          <Tabs defaultValue="description" className="w-full bg-white rounded-xl shadow-sm border">
+            <div className="flex w-full">
+              <TabsList className="h-auto grid w-full grid-cols-3 bg-slate-100 rounded-t-xl">
+                <TabsTrigger value="description" className="rounded-tl-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                  <BookOpen className="h-5 w-5 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline ml-2">Description</span>
+                </TabsTrigger>
+                <TabsTrigger value="comments" className="data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                  <MessageSquare className="h-5 w-5 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline ml-2">Comments</span>
+                </TabsTrigger>
+                <TabsTrigger value="relevant" className="rounded-tr-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                  <Sparkles className="h-5 w-5 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline ml-2">{isModel ? "Relevant Creations" : "Similar Creations"}</span>
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            {/* Description */}
+            <TabsContent value="description" className="mt-0">
+              <div className="flex flex-col p-5">
+                {mainContent && (
+                  <div className="mt-8 p-1">
+                    <div className="prose max-w-none dark:prose-invert">
+                      <RichTextContent content={mainContent} />
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </TabsContent>
+
+            {/* Comments */}
+            <TabsContent value="comments" className="mt-0">
+              <div className="flex flex-col p-5">
+              {/* Comments Section */}
+                <div className="mt-6">
+                  <h2 className="text-2xl font-semibold mb-4">Comments</h2>
+                  <ContentComments
+                    comments={comments}
+                    contentId={Number(id)}
+                    contentType={contentType}
+                  />
+                </div>
+              </div>
+            </TabsContent>
+
+            {/* Relevant Creations */}
+            <TabsContent value="relevant" className="mt-0">
+              <div className="flex flex-col p-5">
+                {relatedItems ? (
+                  <div className="mt-6">
+                    <h2 className="text-2xl font-semibold mb-4">
+                      {isModel ? "Creations Using This Model" : "Related Creations"}
+                    </h2>
+                    <div className="grid gap-4">
+                      {relatedItems}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-16 text-center">
+                    <div className="bg-primary/10 rounded-full p-5 mb-4">
+                      <Sparkles className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                    </div>
+                    <h3 className="text-xl font-medium mb-2">
+                      {isModel ? "No creations using this model yet" : "No similar creations found"}
+                    </h3>
+                    <p className="text-muted-foreground max-w-md">
+                      {isModel
+                        ? "Be the first to create something amazing with this model!"
+                        : "Explore more creations to find similar content."}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+
         {/* Main Content Section - No Tabs */}
-        {mainContent && (
+        {/* {mainContent && (
           <div className="mt-8">
             {<h2 className="text-2xl font-semibold mb-4">Description</h2>}
             <div className="prose max-w-none dark:prose-invert">
               <RichTextContent content={mainContent} />
             </div>
           </div>
-        )}
+        )} */}
 
         {/* Secondary Content Section (for models) */}
         {secondaryContent && isModel && (
@@ -264,24 +355,24 @@ export function ContentDisplay({
         )}
 
         {/* Related Items Section */}
-        {relatedItems && (
+        {/* {relatedItems && (
           <div className="mt-12">
             <h2 className="text-2xl font-semibold mb-4">
               {isModel ? "Creations Using This Model" : "Related Creations"}
             </h2>
             {relatedItems}
           </div>
-        )}
+        )} */}
 
         {/* Comments Section */}
-        <div className="mt-12">
+        {/* <div className="mt-12">
           <h2 className="text-2xl font-semibold mb-4">Comments</h2>
           <ContentComments
             comments={comments}
             contentId={Number(id)}
             contentType={contentType}
           />
-        </div>
+        </div> */}
       </div>
 
       {/* Sidebar Column */}

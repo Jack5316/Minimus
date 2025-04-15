@@ -1,24 +1,61 @@
 import { Home } from "lucide-react";
 import { notFound } from "next/navigation";
-
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { Metadata } from "next";
 import { ContentDisplay } from "@/components/ContentDisplay";
-import { Metadata } from 'next';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { ModelCreation } from "@prisma/client";
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { getCreation } from "@/actions/creations/getCreation";
+import { GalleryCard } from "@/components/GalleryCard";
 
 interface PageProps {
   params: Promise<{
     slug: string;
   }>;
+}
+
+interface RelatedCreation {
+  creationID: number;
+  title: string;
+  summary: string;
+  imageUrl: string;
+  slug: string;
+}
+
+interface CreationWithRelated extends ModelCreation {
+  relatedCreations: RelatedCreation[];
+  upvotes: { userID: number; isLiked: boolean }[];
+  downvotes: { userID: number; isDisliked: boolean }[];
+  model: {
+    title: string;
+    slug: string;
+  };
+  user: {
+    username: string;
+  };
+  license?: {
+    name: string;
+    url?: string | null;
+  };
+  tags: { id: number; name: string }[];
+  comments: {
+    creationCommentID: number;
+    creationCommentContent: string;
+    user: {
+      username: string;
+    };
+    createdAt: Date;
+  }[];
+  files: {
+    id: number;
+    fileName: string;
+    fileUrl: string;
+    fileSize: number;
+    fileType: string;
+    isThumbail: boolean;
+    uploadedAt: Date;
+  }[];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -37,11 +74,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
-  const creation = await getCreation(slug);
+  const creationData = await getCreation(slug);
 
-  if (!creation) {
+  if (!creationData) {
     notFound();
   }
+
+  const creation = creationData as unknown as CreationWithRelated;
 
   // Calculate total upvotes
   const upvoteCount = creation.upvotes.reduce(
@@ -54,7 +93,7 @@ export default async function Page({ params }: PageProps) {
     (acc, downvote) => acc + (downvote.isDisliked ? 1 : 0),
     0
   );
-  
+
   //get user ID from cookie data
   const userIdString = (await getUserCookieData())?.userID || null;
   const userId = userIdString ? parseInt(userIdString) : null;
@@ -131,6 +170,24 @@ export default async function Page({ params }: PageProps) {
           comments={formattedComments}
           isLiked={isLikedByCurrentUser}
           isDisliked={isDisikedByCurrentUser}
+          itemSlug={creation.slug}
+          creatorId={creation.userID || 0}
+          relatedItems={
+            creation.relatedCreations.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {creation.relatedCreations.map((relatedCreation) => (
+                  <GalleryCard
+                    key={relatedCreation.creationID}
+                    id={relatedCreation.creationID}
+                    title={relatedCreation.title}
+                    summary={relatedCreation.summary}
+                    slug={`/creations/${relatedCreation.slug}`}
+                    image={relatedCreation.imageUrl || "/placeholder-creation.png"}
+                  />
+                ))}
+              </div>
+            ) : null
+          }
         />
       </div>
     </section>
