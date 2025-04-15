@@ -1,20 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle, XCircle, UserCheck, Clock, Users } from "lucide-react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 
 interface ModeratorApplication {
   id: number;
@@ -31,8 +23,6 @@ export function ModeratorApplicationsReview() {
   const [applications, setApplications] = useState<ModeratorApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [processingIds, setProcessingIds] = useState<number[]>([]);
-  
-  const router = useRouter();
   
   const fetchApplications = async () => {
     setLoading(true);

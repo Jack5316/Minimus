@@ -3,6 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 
+interface JwtPayload {
+  userID: string;
+  email?: string;
+  username?: string;
+  userRole?: string;
+  role?: string;
+  isBanned?: boolean;
+  isModerator?: boolean;
+  isAdmin?: boolean;
+}
+
 export async function POST(req: NextRequest) {
   // Get user from session token
   const cookieStore = await cookies();
@@ -15,7 +26,7 @@ export async function POST(req: NextRequest) {
   // Verify the JWT token
   let tokenData;
   try {
-    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
   } catch (jwtError) {
     console.error("JWT verification error:", jwtError);
     return NextResponse.json({ error: "Invalid token" }, { status: 401 });
