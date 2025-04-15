@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback} from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +20,8 @@ interface ContentHeaderProps {
   // Optional className for custom styling
   className?: string;
   contentType: "creation" | "model";
+  // Required for edit/delete actions
+  itemSlug: string;
 }
 
 export function ContentHeader({
@@ -29,6 +32,7 @@ export function ContentHeader({
   modelSlug,
   className,
   contentType,
+  itemSlug,
 }: ContentHeaderProps) {
   const creatorInitials = creatorName.slice(0, 2).toUpperCase();
 
@@ -53,9 +57,9 @@ export function ContentHeader({
             {modelName && modelSlug && (
               <p className="text-sm text-muted-foreground">
                 Created with{" "}
-                <a href={`/models/${modelSlug}`} className="hover:underline">
+                <Link href={`/models/${modelSlug}`} className="hover:underline">
                   {modelName}
-                </a>
+                </Link>
               </p>
             )}
           </div>
@@ -68,8 +72,10 @@ export function ContentHeader({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>
-              Edit my {contentType}
+            <DropdownMenuItem asChild>
+              <Link href={`/${contentType}s/${itemSlug}/edit`}>
+                Edit my {contentType}
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem className="text-destructive">
               Delete my {contentType}

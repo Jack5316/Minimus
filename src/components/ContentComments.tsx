@@ -11,7 +11,11 @@ import { MinimisUser } from "@prisma/client";
 interface Comment {
   id: number;
   content: string;
-  user: MinimisUser;
+  user: {
+    username: string;
+    avatarEmoji?: string | null;
+    avatarColor?: string | null;
+  };
   createdAt: Date;
 }
 
@@ -98,7 +102,7 @@ export function ContentComments({
         const newCommentObj: Comment = {
           id: data.comment.commentID || data.comment.creationCommentID,
           content: data.comment.commentContent || data.comment.creationCommentContent,
-          user: currentUser as MinimisUser,
+          user: currentUser as Comment['user'],
           createdAt: new Date(),
         };
 
@@ -112,7 +116,7 @@ export function ContentComments({
     }
   };
 
-  const renderAvatar = (user: MinimisUser) => {
+  const renderAvatar = (user: Comment['user']) => {
     if (user.avatarEmoji && user.avatarColor) {
       return (
         <div

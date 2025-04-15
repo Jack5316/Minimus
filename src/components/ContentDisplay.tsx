@@ -27,6 +27,7 @@ interface ContentDisplayProps {
   summary?: string;
   creatorName: string;
   timePosted: Date;
+  itemSlug: string;
 
   // Content details
   mainContent?: string;
@@ -51,7 +52,9 @@ interface ContentDisplayProps {
   comments?: {
     id: number;
     content: string;
-    user: MinimisUser;
+    user: {
+      username: string;
+    };
     createdAt: Date;
   }[];
 
@@ -77,6 +80,7 @@ export function ContentDisplay({
   summary,
   creatorName,
   timePosted,
+  itemSlug,
   mainContent,
   secondaryContent,
   imageUrl,
@@ -227,6 +231,7 @@ export function ContentDisplay({
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}
           contentType={contentType}
+          itemSlug={itemSlug}
         />
 
         <ContentGallery
