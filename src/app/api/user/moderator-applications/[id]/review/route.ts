@@ -5,10 +5,11 @@ import jwt from "jsonwebtoken";
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   // Get the application ID from the URL
-  const applicationId = parseInt(params.id);
+  const applicationId = parseInt(id);
   if (isNaN(applicationId)) {
     return NextResponse.json({ error: "Invalid application ID" }, { status: 400 });
   }

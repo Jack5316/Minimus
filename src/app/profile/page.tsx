@@ -1,12 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MinimisUser as PrismaMinimisUser } from "@prisma/client";
 import { useRouter } from "next/navigation";
 
-// Extended MinimisUser type to include isAdmin
-interface MinimisUser extends PrismaMinimisUser {
-  isAdmin?: boolean;
+import { RoleType } from "@prisma/client";
+
+// Extended MinimisUser type with required fields for the UI
+interface MinimisUser {
+  userID: number;
+  email: string;
+  username: string;
+  userRole: RoleType;
+  isBanned: boolean;
+  isModerator: boolean;
+  isAdmin: boolean;
+  avatarColor: string | null;
+  avatarEmoji: string | null;
+  avatarType: string | null;
+  avatarValue: string | null;
 }
 import { Button } from "@/components/ui/button";
 
@@ -17,6 +28,7 @@ interface CreationData {
   summary?: string;
   description?: string;
   imageUrl?: string;
+  slug?: string;
 }
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -458,9 +470,9 @@ export default function ProfilePage() {
                     <GalleryCard
                       key={creation.creationID}
                       id={creation.creationID}
-                      title={creation.title}
-                      summary={creation.summary}
-                      url={`/creations/${creation.slug}`}
+                      title={creation.title || "Untitled Creation"}
+                      summary={creation.summary || "No description"}
+                      url={`/creations/${creation.slug || creation.creationID}`}
                       image={creation.imageUrl || "/placeholder-creation.png"}
                     />
                   ))}
