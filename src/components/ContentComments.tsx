@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
-import { MinimisUser } from "@prisma/client";
 
 // Generic comment interface that works for both model and creation comments
 interface Comment {
@@ -25,12 +24,10 @@ interface ContentCommentsProps {
   contentType: "model" | "creation";
 }
 
+// Define User interface without extending MinimisUser
 interface User {
   userID: number;
   username: string;
-  userRole: string;
-  isBanned: boolean;
-  isModerator: boolean;
   avatarEmoji?: string | null;
   avatarColor?: string | null;
 }
