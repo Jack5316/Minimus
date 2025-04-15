@@ -7,7 +7,6 @@ import { ContentEngagement } from "@/components/ContentEngagement";
 import { ContentSidebar } from "@/components/ContentSidebar";
 import { RichTextContent } from "@/components/RichTextContent";
 import { ContentComments } from "@/components/ContentComments";
-import type { MinimisUser } from "@prisma/client";
 
 import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
 import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
@@ -17,8 +16,6 @@ import { useRouter } from "next/navigation";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, MessageSquare, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-
 
 interface ContentDisplayProps {
   // Content metadata
@@ -27,6 +24,8 @@ interface ContentDisplayProps {
   summary?: string;
   creatorName: string;
   timePosted: Date;
+  itemSlug: string;
+  creatorId: number;
 
   // Content details
   mainContent?: string;
@@ -51,7 +50,9 @@ interface ContentDisplayProps {
   comments?: {
     id: number;
     content: string;
-    user: MinimisUser;
+    user: {
+      username: string;
+    };
     createdAt: Date;
   }[];
 
@@ -77,6 +78,8 @@ export function ContentDisplay({
   summary,
   creatorName,
   timePosted,
+  itemSlug,
+  creatorId,
   mainContent,
   secondaryContent,
   imageUrl,
@@ -227,6 +230,8 @@ export function ContentDisplay({
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}
           contentType={contentType}
+          itemSlug={itemSlug}
+          creatorId={creatorId}
         />
 
         <ContentGallery
