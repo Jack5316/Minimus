@@ -84,7 +84,7 @@ export function ModeratorApplicationDialog({
         <DialogHeader>
           <DialogTitle>Apply to become a Moderator</DialogTitle>
           <DialogDescription>
-            Moderators help maintain the quality and safety of our platform. Share why you'd like to become a moderator.
+            Moderators help maintain the quality and safety of our platform. Share why you&apos;d like to become a moderator.
           </DialogDescription>
         </DialogHeader>
         

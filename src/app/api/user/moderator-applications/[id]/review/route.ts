@@ -22,9 +22,13 @@ export async function POST(
   }
 
   // Verify the JWT token
+  interface TokenData {
+    userID: string;
+  }
+
   let tokenData;
   try {
-    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as any;
+    tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as TokenData;
   } catch (jwtError) {
     console.error("JWT verification error:", jwtError);
     return NextResponse.json({ error: "Invalid token" }, { status: 401 });
