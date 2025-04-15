@@ -1,7 +1,6 @@
 import { Home } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
 import { ContentDisplay } from "@/components/ContentDisplay";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { ModelCreation } from "@prisma/client";
