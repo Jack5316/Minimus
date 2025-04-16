@@ -74,6 +74,7 @@ model ModelComment {
   commentContent String      @db.VarChar(750)
   modelID        Int
   userID         Int
+  createdAt      DateTime    @default(now())
   model          Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
   user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
 }
