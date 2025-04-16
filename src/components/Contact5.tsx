@@ -9,7 +9,7 @@ const Contact5 = () => {
     <section className="py-32">
       <div className="container">
         <div className="mb-14 text-center">
-          <span className="text-sm font-semibold">Reach Out to Us</span>
+          <span className="text-sm font-semibold">Reach Out to the Minimis Team</span>
           <h1 className="mt-1 mb-3 text-3xl font-semibold md:text-4xl">
             We&apos;re Here to Help
           </h1>
@@ -42,7 +42,7 @@ const Contact5 = () => {
             <Label htmlFor="phone">
               Contact Number<sup className="ml-0.5">*</sup>
             </Label>
-            <Input type="text" id="phone" placeholder="+123 456 7890" />
+            <Input type="text" id="phone" placeholder="+44 7890 123456" />
           </div>
           <div className="grid w-full gap-1.5">
             <Label htmlFor="message">
@@ -59,7 +59,7 @@ const Contact5 = () => {
               htmlFor="terms"
               className="text-sm leading-none font-medium text-muted-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
-              I agree to the
+              I agree to Minimis'
               <span className="ml-1 underline">privacy policy</span>
             </label>
           </div>
