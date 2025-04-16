@@ -11,10 +11,26 @@ import {
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { deleteCreation } from "@/actions/creations/[creationSlug]/deleteCreation";
+import { deleteModel } from "@/actions/models/[modelSlug]/deleteModel";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 interface ContentHeaderProps {
   title: string;
   creatorName: string;
   timePosted: Date;
+  contentId: number;
   // Optional props for creation-specific content
   modelName?: string;
   modelSlug?: string;
@@ -31,6 +47,7 @@ export function ContentHeader({
   title,
   creatorName,
   timePosted,
+  contentId,
   modelName,
   modelSlug,
   className,
@@ -41,21 +58,21 @@ export function ContentHeader({
   const creatorInitials = creatorName.slice(0, 2).toUpperCase();
   const [isCreator, setIsCreator] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isModerator, setIsModerator] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   useEffect(() => {
     const checkIfCreator = async () => {
       try {
-        const response = await fetch("/api/user", {
-          credentials: 'include',
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.user) {
-            // Check if the current user is the creator
-            setIsCreator(data.user.userID === creatorId);
-          }
+        const userData = await getUserCookieData();
+        if (userData) {
+          // Check if the current user is the creator
+          setIsCreator(parseInt(userData.userID) === creatorId);
+          setIsModerator(userData.isModerator);
         }
+        
       } catch (error) {
         console.error("Failed to fetch user:", error);
       } finally {
@@ -65,6 +82,51 @@ export function ContentHeader({
 
     checkIfCreator();
   }, [creatorId]);
+
+  // Open delete confirmation dialog
+  const openDeleteDialog = () => {
+    // Reset any previous state first to ensure clean state
+    setIsSubmitting(false);
+
+    // Finally open the dialog
+    setTimeout(() => {
+      setDeleteDialogOpen(true);
+    }, 0);
+  };
+
+
+  const confirmDeletePost = async () => {
+
+    if (isSubmitting || !isCreator ) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const isModel = contentType === "model";
+
+      let success;
+      if (isModel) {
+        success = await deleteModel(contentId);
+      } else {
+        success = await deleteCreation(contentId);
+      }
+
+      if (success) {
+        // Redirect to the home page or show a success message
+        window.location.href = `/${contentType}s`;
+      } else {
+        // Handle deletion failure (e.g., show an error message)
+        throw new Error(`Failed to delete ${contentType}`);
+      }
+
+    } catch (error) {
+      console.error("Failed to delete:", error);
+    } finally {
+      setDeleteDialogOpen(false);
+      setIsSubmitting(false);
+    }
+  };
+
 
   return (
     <div className={`mb-8 ${className || ""}`}>
@@ -94,7 +156,32 @@ export function ContentHeader({
             )}
           </div>
         </div>
-        {!isLoading && isCreator && (
+
+        {/* Delete confirmation dialog - using a simplified approach */}
+        <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. The comment will be permanently deleted.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isSubmitting}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={confirmDeletePost}
+                disabled={isSubmitting}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {isSubmitting ? "Deleting..." : "Delete"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        
+        {!isLoading && (isCreator || isModerator) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-8 w-8 p-0">
@@ -108,7 +195,9 @@ export function ContentHeader({
                   Edit my {contentType}
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive">
+              <DropdownMenuItem 
+              onClick={() => openDeleteDialog()}
+              className="text-destructive">
                 Delete my {contentType}
               </DropdownMenuItem>
             </DropdownMenuContent>
