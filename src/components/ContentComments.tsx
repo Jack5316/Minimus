@@ -7,6 +7,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { MinimisUser } from "@prisma/client";
 
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { addCreationComment } from "@/actions/creations/[creationSlug]/addCreationComment";
+import { addModelComment } from "@/actions/models/[modelSlug]/addModelComment";
+
 // Generic comment interface that works for both model and creation comments
 interface Comment {
   id: number;
@@ -46,27 +50,28 @@ export function ContentComments({
     fetchUser();
   }, []);
 
+  //get the user data from cookies and set it to the currentUser state
   const fetchUser = async () => {
     try {
-      const response = await fetch("/api/user", {
-        credentials: 'include',
-      });
+      const userData = await getUserCookieData();
+      if (userData) {
+        const currentUser: User = {
+          userID: parseInt(userData.userID.toString(), 10),
+          username: userData.username,
+          userRole: userData.userRole,
+          isBanned: userData.isBanned,
+          isModerator: userData.isModerator,
+          avatarEmoji: userData.avatarEmoji || null,
+          avatarColor: userData.avatarColor || null,
+        };
 
-      if (response.ok) {
-        const data = await response.json();
-        if (data.user) {
-          setCurrentUser(data.user);
-        }
+        setCurrentUser(currentUser);
       }
     } catch (error) {
       console.error("Failed to fetch user:", error);
       setCurrentUser(null);
     }
   };
-
-  useEffect(() => {
-    console.log('Current user state:', currentUser);
-  }, [currentUser]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,36 +80,47 @@ export function ContentComments({
     setIsSubmitting(true);
 
     try {
-      // Use different endpoints based on content type
-      const endpoint = contentType === "model"
-        ? "/api/comments/model"
-        : "/api/comments/creation";
 
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          content: newComment,
-          contentId: contentId,
-        }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-
-        // Create a new comment object with the current user
-        const newCommentObj: Comment = {
-          id: data.comment.commentID || data.comment.creationCommentID,
-          content: data.comment.commentContent || data.comment.creationCommentContent,
-          user: currentUser as MinimisUser,
-          createdAt: new Date(),
-        };
-
-        setComments([newCommentObj, ...comments]);
-        setNewComment("");
+      //check if user is logged in
+      if (!currentUser) {
+        window.location.href = '/login';
+        return;
       }
+
+      const isModel = contentType === "model" ? "model" : "creation";
+      let success;
+      if (isModel === "model") {
+        success = await addModelComment(newComment, contentId, currentUser.userID);
+
+        if (success) {
+          const newCommentObj: Comment = {
+            id: success.commentID,
+            content: newComment,
+            user: currentUser as MinimisUser,
+            createdAt: new Date(),
+          }
+  
+          setComments([newCommentObj, ...comments]);
+          setNewComment("");
+        }
+
+      }
+      else {
+        success = await addCreationComment(newComment, contentId, currentUser.userID);
+
+        if (success) {
+          const newCommentObj: Comment = {
+            id: success.creationCommentID,
+            content: newComment,
+            user: currentUser as MinimisUser,
+            createdAt: new Date(),
+          }
+  
+          setComments([newCommentObj, ...comments]);
+          setNewComment("");
+        }
+      }
+
     } catch (error) {
       console.error("Failed to submit comment:", error);
     } finally {
