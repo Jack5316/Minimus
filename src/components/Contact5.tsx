@@ -11,7 +11,7 @@ const Contact5 = () => {
         <div className="mb-14 text-center">
           <span className="text-sm font-semibold">Reach Out to the Minimis Team</span>
           <h1 className="mt-1 mb-3 text-3xl font-semibold md:text-4xl">
-            We&apos;re Here to Help
+            We Are Here to Help
           </h1>
           <p className="text-lg text-muted-foreground">
             Please fill out the form below, and we will get back to you soon.
@@ -59,7 +59,7 @@ const Contact5 = () => {
               htmlFor="terms"
               className="text-sm leading-none font-medium text-muted-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
-              I agree to Minimis'
+              I agree to Minimis&apos;
               <span className="ml-1 underline"><a href="/privacy">privacy policy</a></span>
             </label>
 
