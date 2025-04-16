@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
-import { MinimisUser } from "@prisma/client";
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { addCreationComment } from "@/actions/creations/[creationSlug]/addCreationComment";
@@ -15,7 +14,11 @@ import { addModelComment } from "@/actions/models/[modelSlug]/addModelComment";
 interface Comment {
   id: number;
   content: string;
-  user: MinimisUser;
+  user: {
+    username: string;
+    avatarEmoji?: string | null;
+    avatarColor?: string | null;
+  };
   createdAt: Date;
 }
 
@@ -25,12 +28,10 @@ interface ContentCommentsProps {
   contentType: "model" | "creation";
 }
 
+// Define User interface without extending MinimisUser
 interface User {
   userID: number;
   username: string;
-  userRole: string;
-  isBanned: boolean;
-  isModerator: boolean;
   avatarEmoji?: string | null;
   avatarColor?: string | null;
 }
@@ -128,7 +129,7 @@ export function ContentComments({
     }
   };
 
-  const renderAvatar = (user: MinimisUser) => {
+  const renderAvatar = (user: Comment['user']) => {
     if (user.avatarEmoji && user.avatarColor) {
       return (
         <div

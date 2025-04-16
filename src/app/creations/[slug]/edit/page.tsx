@@ -3,9 +3,9 @@ import { CreationUploadForm } from "@/components/CreationUploadForm"
 import { prisma } from "@/lib/prisma"
 
 interface EditCreationPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>;
 }
 
 async function getCreation(slug: string) {
@@ -25,7 +25,7 @@ async function getCreation(slug: string) {
 }
 
 export default async function EditCreationPage({ params }: EditCreationPageProps) {
-  const { slug } = params
+  const { slug } = await params
   const creation = await getCreation(slug)
 
   if (!creation) {

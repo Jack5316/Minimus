@@ -38,7 +38,7 @@ export function FilterableGallery({ title, filters, children, action }: Filterab
     });
 
 
-    const handleFilterChange = (key, value) => {
+    const handleFilterChange = (key: string, value: string) => {
         const newFilters = { ...selectedFilters };
         if (value === "All") {
             delete newFilters[key];

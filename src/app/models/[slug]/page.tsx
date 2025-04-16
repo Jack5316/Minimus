@@ -121,6 +121,8 @@ export default async function Page({ params }: PageProps) {
           } : undefined}
           tags={model.tags}
           comments={formattedComments}
+          itemSlug={model.slug}
+          creatorId={model.user?.userID || 0}
           relatedItems={
             model.modelCreations.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

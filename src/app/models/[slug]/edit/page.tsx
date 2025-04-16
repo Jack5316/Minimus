@@ -3,9 +3,9 @@ import { ModelUploadForm } from "@/components/ModelUploadForm"
 import { prisma } from "@/lib/prisma"
 
 interface EditModelPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>;
 }
 
 async function getModel(slug: string) {
@@ -25,7 +25,7 @@ async function getModel(slug: string) {
 }
 
 export default async function EditModelPage({ params }: EditModelPageProps) {
-  const { slug } = params
+  const { slug } = await params
   const model = await getModel(slug)
 
   if (!model) {
