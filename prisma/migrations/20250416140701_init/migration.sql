@@ -191,6 +191,19 @@ CREATE TABLE "ModeratorApplication" (
 );
 
 -- CreateTable
+CREATE TABLE "ContactForm" (
+    "id" SERIAL NOT NULL,
+    "firstName" VARCHAR(30) NOT NULL,
+    "lastName" VARCHAR(30) NOT NULL,
+    "email" VARCHAR(50) NOT NULL,
+    "contactNumber" VARCHAR(20) NOT NULL,
+    "message" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ContactForm_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "_ModelToTag" (
     "A" INTEGER NOT NULL,
     "B" INTEGER NOT NULL,
