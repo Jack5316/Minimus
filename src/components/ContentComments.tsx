@@ -12,6 +12,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { addCreationComment } from "@/actions/creations/[creationSlug]/addCreationComment";
@@ -56,6 +66,8 @@ export function ContentComments({
   const [showCommentForm, setShowCommentForm] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
   const [editedContent, setEditedContent] = useState("");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [commentToDelete, setCommentToDelete] = useState<number | null>(null);
 
   useEffect(() => {
     fetchUser();
@@ -80,6 +92,20 @@ export function ContentComments({
       setCurrentUser(null);
     }
   };
+
+  // When mapping initial comments to state, ensure userId is set
+  useEffect(() => {
+    // Map the initial comments to include userId if not already set
+    const mappedComments = initialComments.map(comment => {
+      // Try to extract user ID from the user object if not explicitly set
+      const userId = comment.userId || (comment.user as any)?.userID;
+      return {
+        ...comment,
+        userId
+      };
+    });
+    setComments(mappedComments);
+  }, [initialComments]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,7 +166,9 @@ export function ContentComments({
 
   // Helper function to check if the current user is the comment owner
   const isCommentOwner = (comment: Comment) => {
-    return currentUser && (currentUser.userID === comment.userId);
+    // If comment doesn't have userId but has a user object, attempt to use that
+    const commentUserId = comment.userId || (comment.user as any)?.userID;
+    return currentUser && commentUserId !== undefined && currentUser.userID === commentUserId;
   };
 
   // Handle edit comment
@@ -180,23 +208,33 @@ export function ContentComments({
     }
   };
 
-  // Handle delete comment
-  const handleDeleteComment = async (commentId: number) => {
-    if (isSubmitting || !currentUser) return;
+  // Open delete confirmation dialog
+  const openDeleteDialog = (commentId: number) => {
+    setCommentToDelete(commentId);
+    setDeleteDialogOpen(true);
+  };
+
+  // Handle delete comment (after confirmation)
+  const confirmDeleteComment = async () => {
+    if (isSubmitting || !currentUser || commentToDelete === null) return;
 
     setIsSubmitting(true);
     try {
       // Placeholder for server action that will be implemented by backend team
       if (contentType === "model") {
         // deleteModelComment will be implemented by backend team
-        console.log(`Delete model comment ${commentId}`);
+        console.log(`Delete model comment ${commentToDelete}`);
       } else {
         // deleteCreationComment will be implemented by backend team
-        console.log(`Delete creation comment ${commentId}`);
+        console.log(`Delete creation comment ${commentToDelete}`);
       }
 
       // Optimistic update for frontend
-      setComments(comments.filter(comment => comment.id !== commentId));
+      setComments(comments.filter(comment => comment.id !== commentToDelete));
+
+      // Close the dialog and reset state
+      setDeleteDialogOpen(false);
+      setCommentToDelete(null);
     } catch (error) {
       console.error("Failed to delete comment:", error);
     } finally {
@@ -284,70 +322,94 @@ export function ContentComments({
         </form>
       )}
 
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. The comment will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteComment}
+              disabled={isSubmitting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isSubmitting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <div className="space-y-6">
         {comments.length > 0 ? (
-          comments.map((comment) => (
-            <div key={comment.id} className="border-b pb-4">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  {renderAvatar(comment.user)}
-                  <div>
-                    <div className="font-medium">{comment.user.username}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+          comments.map((comment) => {
+            return (
+              <div key={comment.id} className="border-b pb-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    {renderAvatar(comment.user)}
+                    <div>
+                      <div className="font-medium">{comment.user.username}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+                      </div>
                     </div>
                   </div>
+                  {isCommentOwner(comment) && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Open menu</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleEditComment(comment.id, comment.content)}>
+                          Edit comment
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => openDeleteDialog(comment.id)}
+                        >
+                          Delete comment
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
-                {isCommentOwner(comment) && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">Open menu</span>
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleEditComment(comment.id, comment.content)}>
-                        Edit comment
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => handleDeleteComment(comment.id)}
+                {editingCommentId === comment.id ? (
+                  <div className="space-y-2 mt-2">
+                    <Textarea
+                      value={editedContent}
+                      onChange={(e) => setEditedContent(e.target.value)}
+                      className="min-h-[80px]"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="ghost"
+                        onClick={cancelEdit}
+                        disabled={isSubmitting}
                       >
-                        Delete comment
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={() => handleUpdateComment(comment.id)}
+                        disabled={isSubmitting || !editedContent.trim()}
+                      >
+                        {isSubmitting ? "Saving..." : "Save"}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-2">{comment.content}</p>
                 )}
               </div>
-              {editingCommentId === comment.id ? (
-                <div className="space-y-2 mt-2">
-                  <Textarea
-                    value={editedContent}
-                    onChange={(e) => setEditedContent(e.target.value)}
-                    className="min-h-[80px]"
-                  />
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      onClick={cancelEdit}
-                      disabled={isSubmitting}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={() => handleUpdateComment(comment.id)}
-                      disabled={isSubmitting || !editedContent.trim()}
-                    >
-                      {isSubmitting ? "Saving..." : "Save"}
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <p className="mt-2">{comment.content}</p>
-              )}
-            </div>
-          ))
+            );
+          })
         ) : (
           <p className="text-center text-muted-foreground py-4">
             No comments yet. Be the first to comment!
