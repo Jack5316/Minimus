@@ -47,7 +47,7 @@ const Footer2 = ({
       links: [
         { text: "About Us", url: "#" },
         { text: "Team", url: "#" },
-        { text: "Contact", url: "#" },
+        { text: "Contact", url: "/contact" },
       ],
     },
     {

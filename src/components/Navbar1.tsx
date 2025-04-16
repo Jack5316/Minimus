@@ -130,10 +130,14 @@ const Navbar1 = ({
       title: "Blog",
       url: "#",
     },
+    {
+      title: "Contact",
+      url: "/contact",
+    },
   ],
   mobileExtraLinks = [
     { name: "Press", url: "#" },
-    { name: "Contact", url: "#" },
+    { name: "Contact", url: "/contact" },
     { name: "Imprint", url: "#" },
     { name: "Sitemap", url: "#" },
   ],
@@ -199,7 +203,7 @@ const Navbar1 = ({
         <div className="flex gap-2 flex-shrink-0 w-[200px] justify-end">
           <Button variant="ghost" size="sm" className="gap-2" onClick={() => router.push("/profile")}>
             {user.avatarEmoji && user.avatarColor ? (
-              <div 
+              <div
                 className="flex items-center justify-center rounded-full"
                 style={{ backgroundColor: user.avatarColor, width: '1.5rem', height: '1.5rem' }}
               >
@@ -321,7 +325,7 @@ const Navbar1 = ({
                       <>
                         <Button variant="ghost" className="gap-2" onClick={() => router.push("/profile")}>
                           {user.avatarEmoji && user.avatarColor ? (
-                            <div 
+                            <div
                               className="flex items-center justify-center rounded-full"
                               style={{ backgroundColor: user.avatarColor, width: '1.5rem', height: '1.5rem' }}
                             >

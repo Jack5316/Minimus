@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             <a href="#storage-security" className="text-sm text-muted-foreground hover:text-primary">6. Data Storage & Security</a>
             <a href="#rights" className="text-sm text-muted-foreground hover:text-primary">7. Your Rights Under UK GDPR</a>
             <a href="#retention" className="text-sm text-muted-foreground hover:text-primary">8. Data Retention</a>
-            <a href="#children" className="text-sm text-muted-foreground hover:text-primary">9. Children's Privacy</a>
+            <a href="#children" className="text-sm text-muted-foreground hover:text-primary">9. Children&apos;s Privacy</a>
             <a href="#changes" className="text-sm text-muted-foreground hover:text-primary">10. Changes to This Policy</a>
             <a href="#contact" className="text-sm text-muted-foreground hover:text-primary">11. Contact Us</a>
           </nav>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
           <section id="introduction" className="mb-8">
             <h2 className="text-2xl font-bold">1. Introduction</h2>
             <p>
-              This Privacy Policy outlines how <strong>Minimis</strong> ("we", "our", or "us") collects, uses, stores, and protects personal information when you use our website and platform.
+              This Privacy Policy outlines how <strong>Minimis</strong> (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) collects, uses, stores, and protects personal information when you use our website and platform.
             </p>
             <p>
               By accessing and using Minimis, you agree to the terms of this policy. If you do not agree with this policy, please <strong>do not use the platform</strong>.
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
           </section>
 
           <section id="children" className="mb-8">
-            <h2 className="text-2xl font-bold">9. Children's Privacy</h2>
+            <h2 className="text-2xl font-bold">9. Children&apos;s Privacy</h2>
             <p>
               Minimis is intended for use under the <strong>supervision of educators</strong>. We do not knowingly collect personal data from users under 13 without appropriate consent.
             </p>

@@ -1,7 +1,5 @@
-export default function Contact() {
-    return (
-        <div>
-        <h1>Contact</h1>
-        </div>
-    );
+import { Contact5 } from "@/components/Contact5";
+
+export default function ContactPage() {
+  return <Contact5 />;
 }

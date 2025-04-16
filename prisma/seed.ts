@@ -217,7 +217,7 @@ async function main() {
       modelSize: 'medium',
       modelDifficulty: 'medium',
       summary: 'This is a placeholder for creations that use models not specifically listed on the platform.',
-      imageUrl: 'https://placehold.co/600x400',
+      imageUrl: 'https://placehold.co/600x400.png',
       fullDescription: "This is a placeholder for creations that use AI models not specifically listed on the platform. You can select this option when sharing creations made with custom or third-party models.",
       userID: 1,
     }

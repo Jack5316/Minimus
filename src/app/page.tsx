@@ -1,3 +1,5 @@
+"use server"
+
 import { Hero3 } from "@/components/Hero3";
 import { Gallery6 } from "@/components/Gallery6";
 import { Logos7 } from "@/components/Logos7";
@@ -5,8 +7,8 @@ import { Faq3 } from "@/components/Faq3";
 import { Cta17 } from "@/components/Cta17";
 import { generalFaqs } from "@/lib/data/faqs";
 
-import { getAllModels } from "@/lib/services/modelServices";
-import { getAllModelCreations } from "@/lib/services/modelCreations";
+import { getFiveLatestModels } from "@/actions/models/getFiveLatestModels";
+import { getFiveLatestCreations } from "@/actions/creations/getFiveLatestCreations";
 import { Prisma } from '@prisma/client';
 
 type Model = Prisma.ModelGetPayload<undefined>;
@@ -14,10 +16,10 @@ type ModelCreation = Prisma.ModelCreationGetPayload<undefined>;
 
 export default async function Home() {
 
-  const models = await getAllModels();
-  const modelCreations = await getAllModelCreations();
+  const models = await getFiveLatestModels();
+  const modelCreations = await getFiveLatestCreations();
 
-  const aiModelsGalleryItems = models.map((model: Model) => ({
+  const aiModelsGalleryItems = models?.map((model: Model) => ({
     id: model.modelID,
     title: model.title,
     summary: model.summary || "No summary available",  // Default if no summary exists
@@ -25,7 +27,7 @@ export default async function Home() {
     image: model.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
 
-  const communityProjectsGalleryItems = modelCreations.map((modelCreation: ModelCreation) => ({
+  const communityProjectsGalleryItems = modelCreations?.map((modelCreation: ModelCreation) => ({
     id: modelCreation.creationID,
     title: modelCreation.title,
     summary: modelCreation.summary || "No summary available",  // Default if no summary exists
