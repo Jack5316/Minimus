@@ -30,6 +30,16 @@ interface CreationData {
   imageUrl?: string;
   slug?: string;
 }
+
+// Define interface for comment data
+interface CommentData {
+  id: number;
+  content: string;
+  createdAt: string;
+  creationId: number;
+  creationTitle?: string;
+  creationSlug?: string;
+}
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +47,7 @@ import { GalleryCard } from "@/components/GalleryCard";
 import { EditProfileForm } from "@/components/edit-profile-form";
 import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
 import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
+import { ThumbsUp, Folder, MessageSquare, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
@@ -47,6 +57,7 @@ export default function ProfilePage() {
   const [user, setUser] = useState<MinimisUser | null>(null);
   const [creations, setCreations] = useState<CreationData[]>([]);
   const [likedCreations, setLikedCreations] = useState<CreationData[]>([]);
+  const [userComments, setUserComments] = useState<CommentData[]>([]);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isModeratorDialogOpen, setIsModeratorDialogOpen] = useState(false);
@@ -68,6 +79,7 @@ export default function ProfilePage() {
           setUser(data.user);
           fetchUserCreations();
           fetchLikedCreations();
+          fetchUserComments();
           checkModeratorApplicationStatus();
         }
       } catch (error) {
@@ -141,6 +153,7 @@ export default function ProfilePage() {
               title: creation.title || "Untitled Creation",
               summary: creation.summary || creation.description?.substring(0, 100) || "No description",
               imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
+              slug: creation.slug,
             };
           });
           setLikedCreations(formattedCreations);
@@ -152,6 +165,24 @@ export default function ProfilePage() {
       } catch (error) {
         console.error("Error fetching liked creations:", error);
         setLikedCreations([]);
+      }
+    };
+    
+    const fetchUserComments = async () => {
+      try {
+        // Fetch user comments from API
+        const response = await fetch("/api/user/comments");
+        const data = await response.json();
+        if (response.ok && data.comments) {
+          setUserComments(data.comments);
+          console.log("User comments loaded:", data.comments);
+        } else {
+          console.error("Failed to fetch user comments:", data.error);
+          setUserComments([]);
+        }
+      } catch (error) {
+        console.error("Error fetching user comments:", error);
+        setUserComments([]);
       }
     };
 
@@ -427,15 +458,10 @@ export default function ProfilePage() {
                 <span className="hidden md:inline">Likes</span>
                 <span className="md:hidden">Likes</span>
               </TabsTrigger>
-              <TabsTrigger value="custom-tab-1" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                <Square className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                <span className="hidden md:inline">Custom 1</span>
-                <span className="md:hidden">Custom 1</span>
-              </TabsTrigger>
-              <TabsTrigger value="custom-tab-2" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                <SquareDashed className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                <span className="hidden md:inline">Custom 2</span>
-                <span className="md:hidden">Custom 2</span>
+              <TabsTrigger value="my-comments" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                <MessageSquare className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                <span className="hidden md:inline">Comments</span>
+                <span className="md:hidden">Comments</span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -451,7 +477,7 @@ export default function ProfilePage() {
 
                   <h3 className="text-xl font-medium mb-2">No creations found</h3>
                   <p className="text-muted-foreground max-w-md">
-                    You haven`&apos`t created any content yet. Get started by exploring models and creating your first project!
+                    You haven&apos;t created any content yet. Get started by exploring models and creating your first project!
                   </p>
                 </div>
                 <Button asChild className="shrink-0">
@@ -503,7 +529,7 @@ export default function ProfilePage() {
                       id={creation.creationID}
                       title={creation.title || "Untitled Creation"}
                       summary={creation.summary || "No description"}
-                      url={`/creations/${creation.creationID}`}
+                      url={`/creations/${creation.slug || creation.creationID}`}
                       image={creation.imageUrl || "/placeholder-creation.png"}
                     />
                   ))}
@@ -512,30 +538,40 @@ export default function ProfilePage() {
             )}
           </TabsContent>
 
-          {/* Custom Tab 1 */}
-          <TabsContent value="custom-tab-1" className="mt-0">
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="bg-primary/10 rounded-full p-5 mb-4">
-                <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
+          {/* My Comments */}
+          <TabsContent value="my-comments" className="mt-0">
+            {userComments.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="bg-primary/10 rounded-full p-5 mb-4">
+                  <MessageSquare className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                </div>
+                <h3 className="text-xl font-medium mb-2">No comments yet</h3>
+                <p className="text-muted-foreground max-w-md">
+                  You haven&apos;t commented on any creations yet. Engage with the community by sharing your thoughts!
+                </p>
+                <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>
+                  Explore Creations
+                </Button>
               </div>
-              <h3 className="text-xl font-medium mb-2">Custom Tab 1</h3>
-              <p className="text-muted-foreground max-w-md">
-                This is a placeholder for additional functionality that will be coming soon!
-              </p>
-            </div>
-          </TabsContent>
-
-          {/* Custom Tab 2 */}
-          <TabsContent value="custom-tab-2" className="mt-0">
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="bg-primary/10 rounded-full p-5 mb-4">
-                <SquareDashed className="h-10 w-10 text-primary" strokeWidth={1.5} />
+            ) : (
+              <div className="mt-6">
+                <div className="grid gap-4 divide-y">
+                  {userComments.map((comment) => (
+                    <div key={comment.id} className="pt-4">
+                      <Link href={`/creations/${comment.creationSlug || comment.creationId}`} className="group">
+                        <h3 className="text-lg font-medium group-hover:text-primary transition-colors">
+                          {comment.creationTitle || `Creation #${comment.creationId}`}
+                        </h3>
+                        <p className="mt-2 text-muted-foreground">{comment.content}</p>
+                        <div className="mt-2 text-xs text-muted-foreground">
+                          {new Date(comment.createdAt).toLocaleDateString()}
+                        </div>
+                      </Link>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <h3 className="text-xl font-medium mb-2">Custom Tab 2</h3>
-              <p className="text-muted-foreground max-w-md">
-                This is a placeholder for additional functionality that will be coming soon!
-              </p>
-            </div>
+            )}
           </TabsContent>
         </Tabs>
       </div>
