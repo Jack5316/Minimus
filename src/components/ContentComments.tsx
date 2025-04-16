@@ -59,9 +59,6 @@ export function ContentComments({
         const currentUser: User = {
           userID: parseInt(userData.userID.toString(), 10),
           username: userData.username,
-          userRole: userData.userRole,
-          isBanned: userData.isBanned,
-          isModerator: userData.isModerator,
           avatarEmoji: userData.avatarEmoji || null,
           avatarColor: userData.avatarColor || null,
         };
@@ -97,7 +94,7 @@ export function ContentComments({
           const newCommentObj: Comment = {
             id: success.commentID,
             content: newComment,
-            user: currentUser as MinimisUser,
+            user: currentUser,
             createdAt: new Date(),
           }
   
@@ -113,7 +110,7 @@ export function ContentComments({
           const newCommentObj: Comment = {
             id: success.creationCommentID,
             content: newComment,
-            user: currentUser as MinimisUser,
+            user: currentUser,
             createdAt: new Date(),
           }
   
