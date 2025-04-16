@@ -27,6 +27,12 @@ import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { addCreationComment } from "@/actions/creations/[creationSlug]/addCreationComment";
 import { addModelComment } from "@/actions/models/[modelSlug]/addModelComment";
 
+import { editCreationComment } from "@/actions/creations/[creationSlug]/editCreationComment";
+import { editModelComment } from "@/actions/models/[modelSlug]/editModelComment";
+
+import { deleteCreationComment } from "@/actions/creations/[creationSlug]/deleteCreationComment";
+import { deleteModelComment } from "@/actions/models/[modelSlug]/deleteModelComment";
+
 // Generic comment interface that works for both model and creation comments
 interface Comment {
   id: number;
@@ -108,6 +114,8 @@ export function ContentComments({
     setComments(mappedComments);
   }, [initialComments]);
 
+
+  //handle comment submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || isSubmitting) return;
@@ -187,10 +195,10 @@ export function ContentComments({
       // Placeholder for server action that will be implemented by backend team
       if (contentType === "model") {
         // updateModelComment will be implemented by backend team
-        console.log(`Update model comment ${commentId} with: ${editedContent}`);
+        await editModelComment(commentId, editedContent);
       } else {
         // updateCreationComment will be implemented by backend team
-        console.log(`Update creation comment ${commentId} with: ${editedContent}`);
+        await editCreationComment(commentId, editedContent);
       }
 
       // Optimistic update for frontend
@@ -231,16 +239,20 @@ export function ContentComments({
 
     try {
       // Placeholder for server action that will be implemented by backend team
+      let success;
       if (contentType === "model") {
         // deleteModelComment will be implemented by backend team
-        console.log(`Delete model comment ${commentToDelete}`);
+        success = await deleteModelComment(commentToDelete);
       } else {
         // deleteCreationComment will be implemented by backend team
-        console.log(`Delete creation comment ${commentToDelete}`);
+        success = await deleteCreationComment(commentToDelete);
       }
 
       // Optimistic update for frontend
-      setComments(comments.filter(comment => comment.id !== commentToDelete));
+      if (success) {
+        setComments(comments.filter(comment => comment.id !== commentToDelete));
+      }
+
 
     } catch (error) {
       console.error("Failed to delete comment:", error);
