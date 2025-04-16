@@ -60,8 +60,10 @@ const Contact5 = () => {
               className="text-sm leading-none font-medium text-muted-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
               I agree to Minimis'
-              <span className="ml-1 underline">privacy policy</span>
+              <span className="ml-1 underline"><a href="/privacy">privacy policy</a></span>
             </label>
+
+
           </div>
           <Button className="w-full">Submit</Button>
         </div>
