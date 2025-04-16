@@ -33,6 +33,7 @@ interface Comment {
   content: string;
   user: {
     username: string;
+    userID?: number; // Add userID to the user object type
     avatarEmoji?: string | null;
     avatarColor?: string | null;
   };
@@ -98,7 +99,7 @@ export function ContentComments({
     // Map the initial comments to include userId if not already set
     const mappedComments = initialComments.map(comment => {
       // Try to extract user ID from the user object if not explicitly set
-      const userId = comment.userId || (comment.user as any)?.userID;
+      const userId = comment.userId || comment.user.userID;
       return {
         ...comment,
         userId
@@ -167,7 +168,7 @@ export function ContentComments({
   // Helper function to check if the current user is the comment owner
   const isCommentOwner = (comment: Comment) => {
     // If comment doesn't have userId but has a user object, attempt to use that
-    const commentUserId = comment.userId || (comment.user as any)?.userID;
+    const commentUserId = comment.userId || comment.user.userID;
     return currentUser && commentUserId !== undefined && currentUser.userID === commentUserId;
   };
 
