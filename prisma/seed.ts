@@ -45,7 +45,7 @@ async function main() {
       username: 'Bobby',
       userRole: 'student',
       isBanned:   false,
-      isModerator: false,
+      isModerator: true,
     }
   });
 
