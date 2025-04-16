@@ -60,7 +60,7 @@ const Footer2 = ({
   copyright = "© 2025 Copyright. All rights reserved.",
   bottomLinks = [
     { text: "Terms and Conditions", url: "/terms" },
-    { text: "Privacy Policy", url: "#" },
+    { text: "Privacy Policy", url: "/privacy" },
   ],
 }: Footer2Props) => {
   return (
