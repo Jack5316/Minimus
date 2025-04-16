@@ -210,8 +210,16 @@ export function ContentComments({
 
   // Open delete confirmation dialog
   const openDeleteDialog = (commentId: number) => {
+    // Reset any previous state first to ensure clean state
+    setIsSubmitting(false);
+
+    // Then set the new comment to delete
     setCommentToDelete(commentId);
-    setDeleteDialogOpen(true);
+
+    // Finally open the dialog
+    setTimeout(() => {
+      setDeleteDialogOpen(true);
+    }, 0);
   };
 
   // Handle delete comment (after confirmation)
@@ -219,6 +227,7 @@ export function ContentComments({
     if (isSubmitting || !currentUser || commentToDelete === null) return;
 
     setIsSubmitting(true);
+
     try {
       // Placeholder for server action that will be implemented by backend team
       if (contentType === "model") {
@@ -232,15 +241,23 @@ export function ContentComments({
       // Optimistic update for frontend
       setComments(comments.filter(comment => comment.id !== commentToDelete));
 
-      // Close the dialog and reset state
-      setDeleteDialogOpen(false);
-      setCommentToDelete(null);
     } catch (error) {
       console.error("Failed to delete comment:", error);
     } finally {
+      // Always clean up the state
+      setDeleteDialogOpen(false);
+      setCommentToDelete(null);
       setIsSubmitting(false);
     }
   };
+
+  // Add an effect to handle cleanup when the dialog closes
+  useEffect(() => {
+    if (!deleteDialogOpen) {
+      // Reset the comment to delete when the dialog is closed
+      setCommentToDelete(null);
+    }
+  }, [deleteDialogOpen]);
 
   // Cancel editing
   const cancelEdit = () => {
@@ -322,7 +339,7 @@ export function ContentComments({
         </form>
       )}
 
-      {/* Delete confirmation dialog */}
+      {/* Delete confirmation dialog - using a simplified approach */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -332,7 +349,9 @@ export function ContentComments({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSubmitting}>
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteComment}
               disabled={isSubmitting}
