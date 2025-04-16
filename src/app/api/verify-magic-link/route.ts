@@ -47,7 +47,9 @@ export async function GET(request: Request) {
         username: user.username,
         email: user.email,
         isBanned: user.isBanned,
-        isModerator: user.isModerator
+        isModerator: user.isModerator,
+        avatarEmoji: user.avatarEmoji || null,
+        avatarColor: user.avatarColor || null,
       },
       process.env.JWT_SECRET! || "dev_secret",
       { expiresIn: "7d" }
