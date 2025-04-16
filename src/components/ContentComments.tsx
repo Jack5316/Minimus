@@ -5,6 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
+import { MoreHorizontal } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { addCreationComment } from "@/actions/creations/[creationSlug]/addCreationComment";
@@ -20,6 +27,7 @@ interface Comment {
     avatarColor?: string | null;
   };
   createdAt: Date;
+  userId?: number; // User ID to identify the comment author
 }
 
 interface ContentCommentsProps {
@@ -46,6 +54,8 @@ export function ContentComments({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [showCommentForm, setShowCommentForm] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
+  const [editedContent, setEditedContent] = useState("");
 
   useEffect(() => {
     fetchUser();
@@ -95,9 +105,10 @@ export function ContentComments({
             id: success.commentID,
             content: newComment,
             user: currentUser,
+            userId: currentUser.userID,
             createdAt: new Date(),
           }
-  
+
           setComments([newCommentObj, ...comments]);
           setNewComment("");
         }
@@ -111,9 +122,10 @@ export function ContentComments({
             id: success.creationCommentID,
             content: newComment,
             user: currentUser,
+            userId: currentUser.userID,
             createdAt: new Date(),
           }
-  
+
           setComments([newCommentObj, ...comments]);
           setNewComment("");
         }
@@ -124,6 +136,78 @@ export function ContentComments({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // Helper function to check if the current user is the comment owner
+  const isCommentOwner = (comment: Comment) => {
+    return currentUser && (currentUser.userID === comment.userId);
+  };
+
+  // Handle edit comment
+  const handleEditComment = (commentId: number, content: string) => {
+    setEditingCommentId(commentId);
+    setEditedContent(content);
+  };
+
+  // Handle save edited comment
+  const handleUpdateComment = async (commentId: number) => {
+    if (!editedContent.trim() || isSubmitting || !currentUser) return;
+
+    setIsSubmitting(true);
+    try {
+      // Placeholder for server action that will be implemented by backend team
+      if (contentType === "model") {
+        // updateModelComment will be implemented by backend team
+        console.log(`Update model comment ${commentId} with: ${editedContent}`);
+      } else {
+        // updateCreationComment will be implemented by backend team
+        console.log(`Update creation comment ${commentId} with: ${editedContent}`);
+      }
+
+      // Optimistic update for frontend
+      setComments(comments.map(comment =>
+        comment.id === commentId
+          ? { ...comment, content: editedContent }
+          : comment
+      ));
+
+      setEditingCommentId(null);
+      setEditedContent("");
+    } catch (error) {
+      console.error("Failed to update comment:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Handle delete comment
+  const handleDeleteComment = async (commentId: number) => {
+    if (isSubmitting || !currentUser) return;
+
+    setIsSubmitting(true);
+    try {
+      // Placeholder for server action that will be implemented by backend team
+      if (contentType === "model") {
+        // deleteModelComment will be implemented by backend team
+        console.log(`Delete model comment ${commentId}`);
+      } else {
+        // deleteCreationComment will be implemented by backend team
+        console.log(`Delete creation comment ${commentId}`);
+      }
+
+      // Optimistic update for frontend
+      setComments(comments.filter(comment => comment.id !== commentId));
+    } catch (error) {
+      console.error("Failed to delete comment:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Cancel editing
+  const cancelEdit = () => {
+    setEditingCommentId(null);
+    setEditedContent("");
   };
 
   const renderAvatar = (user: Comment['user']) => {
@@ -204,16 +288,64 @@ export function ContentComments({
         {comments.length > 0 ? (
           comments.map((comment) => (
             <div key={comment.id} className="border-b pb-4">
-              <div className="flex items-center gap-2 mb-2">
-                {renderAvatar(comment.user)}
-                <div>
-                  <div className="font-medium">{comment.user.username}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  {renderAvatar(comment.user)}
+                  <div>
+                    <div className="font-medium">{comment.user.username}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+                    </div>
                   </div>
                 </div>
+                {isCommentOwner(comment) && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="h-8 w-8 p-0">
+                        <span className="sr-only">Open menu</span>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => handleEditComment(comment.id, comment.content)}>
+                        Edit comment
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onClick={() => handleDeleteComment(comment.id)}
+                      >
+                        Delete comment
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </div>
-              <p className="mt-2">{comment.content}</p>
+              {editingCommentId === comment.id ? (
+                <div className="space-y-2 mt-2">
+                  <Textarea
+                    value={editedContent}
+                    onChange={(e) => setEditedContent(e.target.value)}
+                    className="min-h-[80px]"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="ghost"
+                      onClick={cancelEdit}
+                      disabled={isSubmitting}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={() => handleUpdateComment(comment.id)}
+                      disabled={isSubmitting || !editedContent.trim()}
+                    >
+                      {isSubmitting ? "Saving..." : "Save"}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-2">{comment.content}</p>
+              )}
             </div>
           ))
         ) : (
