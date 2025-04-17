@@ -102,6 +102,7 @@ async function main() {
         imageUrl: 'https://blog.marvik.ai/wp-content/uploads/2023/11/an_intro_to_diffusion_models_img_1-2.png',
         fullDescription: 'A pure C/C++ implementation of Stable Diffusion that generates high-quality images from text prompts.',
         userID: 1,
+        licenseId: mitLicense.id
     }
   });
 
@@ -143,6 +144,7 @@ async function main() {
         imageUrl: 'https://nordicapis.com/wp-content/uploads/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
         fullDescription: "A C/C++ implementation of OpenAI's Whisper model for efficient speech recognition in low-resource environments. Perfect for transcribing lectures, creating real-time notes, and making content more accessible.",
         userID: 1,
+        licenseId: mitLicense.id
     }
   });
 
@@ -184,6 +186,7 @@ async function main() {
       imageUrl: 'https://www.cos.net.au/c/wp-content/uploads/2023/05/64063dbcad97bd421b437096_chatgpt.jpg',
       fullDescription: 'An optimized C/C++ implementation of GPT-2 for local text generation and natural language processing, designed for efficient inference on consumer hardware.',
       userID: 1,
+      licenseId: mitLicense.id
     }
   });
 
@@ -220,6 +223,7 @@ async function main() {
       imageUrl: 'https://placehold.co/600x400.png',
       fullDescription: "This is a placeholder for creations that use AI models not specifically listed on the platform. You can select this option when sharing creations made with custom or third-party models.",
       userID: 1,
+      licenseId: mitLicense.id
     }
   });
 
