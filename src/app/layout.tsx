@@ -3,7 +3,7 @@ import "./globals.css";
 import Navbar1 from "@/components/Navbar1";
 import { Footer2 } from "@/components/Footer2";
 import { Toaster } from "sonner";
-import { Book, Lightbulb, Upload, Users, HelpCircle, Mail } from "lucide-react";
+import { Sparkles, Lightbulb, Upload, Users, HelpCircle, Mail } from "lucide-react";
 
 const spaceMono = Space_Mono({
   weight: ['400', '700'],
@@ -55,7 +55,7 @@ export default function RootLayout({
                   {
                     title: "Creations",
                     description: "Community-made creations powered by AI models",
-                    icon: <Book className="size-5 shrink-0" />,
+                    icon: <Sparkles className="size-5 shrink-0" />,
                     url: "/creations",
                   },
                 ],
