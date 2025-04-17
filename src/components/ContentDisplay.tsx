@@ -227,6 +227,7 @@ export function ContentDisplay({
           title={title}
           creatorName={creatorName}
           timePosted={timePosted}
+          contentId={Number(id)}
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}
           contentType={contentType}

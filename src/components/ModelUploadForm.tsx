@@ -31,6 +31,11 @@ import { TiptapEditor } from "@/components/ui/tiptap-editor"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { InfoIcon } from "lucide-react"
 
+import { getAllLicenses } from "@/actions/licenses/getAllLicenses";
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { createModel } from "@/actions/models/createModel";
+import { editModel } from "@/actions/models/[modelSlug]/editModel";
+
 // Form schema based on Model
 const modelFormSchema = z.object({
   title: z.string()
@@ -80,9 +85,8 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
   useEffect(() => {
     const fetchLicenses = async () => {
       try {
-        const response = await fetch("/api/licenses")
-        const data = await response.json()
-        setLicenses(data)
+        const licenseData = await getAllLicenses();
+        setLicenses(licenseData)
       } catch (error) {
         console.error("Failed to fetch licenses:", error)
         toast.error("Failed to load licenses. Please refresh the page.")
@@ -108,34 +112,26 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
   })
 
   async function onSubmit(data: ModelFormValues) {
+
+    const userData = await getUserCookieData();
+    if (!userData) {
+      window.location.href = "/login"
+      return;
+    }
+
     try {
-      setIsSubmitting(true)
+      setIsSubmitting(true);
 
-      const endpoint = isEditing && initialData
-        ? `/api/models/${initialData.modelID}`
-        : "/api/models"
-
-      const method = isEditing ? "PUT" : "POST"
-
-      const response = await fetch(endpoint, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || `Failed to ${isEditing ? 'update' : 'create'} model`)
+      let chosenFunction;
+      if (isEditing && initialData) {
+        chosenFunction = await editModel(initialData.modelID, data);
+      } else {
+        chosenFunction = await createModel(data, Number(userData.userID));
       }
-
-      // Show success message
-      toast.success(`Model ${isEditing ? 'updated' : 'uploaded'} successfully!`)
+      
 
       // Redirect to the new model page
-      router.push(`/models/${result.slug}`)
+      router.push(`/models/${chosenFunction}`)
     } catch (error) {
       console.error("Submission error:", error)
       toast.error(`Failed to ${isEditing ? 'update' : 'upload'} model. Please try again.`)
