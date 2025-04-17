@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar1 from "@/components/Navbar1";
 import { Footer2 } from "@/components/Footer2";
 import { Toaster } from "sonner";
+import { Book, Lightbulb, Upload, Users, HelpCircle, Mail } from "lucide-react";
 
 const spaceMono = Space_Mono({
   weight: ['400', '700'],
@@ -41,11 +42,64 @@ export default function RootLayout({
               title: ""
             }}
             menu={[
-              { title: "AI Models", url: "/models" },
-              { title: "Community Creations", url: "/creations" },
-              { title: "Help & FAQs", url: "/help" },
-              { title: "About", url: "/about" },
-              { title: "Contact", url: "/contact" },
+              {
+                title: "Explore",
+                url: "#",
+                items: [
+                  {
+                    title: "AI Models",
+                    description: "Discover and learn about various AI models",
+                    icon: <Lightbulb className="size-5 shrink-0" />,
+                    url: "/models",
+                  },
+                  {
+                    title: "Creations",
+                    description: "Browse community-made AI creations",
+                    icon: <Book className="size-5 shrink-0" />,
+                    url: "/creations",
+                  },
+                ],
+              },
+              {
+                title: "Contribute",
+                url: "#",
+                items: [
+                  {
+                    title: "Upload Model",
+                    description: "Share your AI model with the community",
+                    icon: <Upload className="size-5 shrink-0" />,
+                    url: "/upload/model",
+                  },
+                  {
+                    title: "Upload Your Creation",
+                    description: "Showcase what you've built with AI",
+                    icon: <Upload className="size-5 shrink-0" />,
+                    url: "/upload/creation",
+                  },
+                ],
+              },
+              {
+                title: "About",
+                url: "#",
+                items: [
+                  {
+                    title: "About Minimis",
+                    description: "Learn about our mission and vision",
+                    icon: <Users className="size-5 shrink-0" />,
+                    url: "/about",
+                  },
+                  {
+                    title: "Contact",
+                    description: "Get in touch with our team",
+                    icon: <Mail className="size-5 shrink-0" />,
+                    url: "/contact",
+                  },
+                ],
+              },
+              {
+                title: "Help & FAQs",
+                url: "/help",
+              },
             ]}
             auth={{
               login: { text: "Login", url: "/login" },
