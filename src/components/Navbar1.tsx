@@ -136,7 +136,7 @@ const Navbar1 = ({
     },
   ],
   mobileExtraLinks = [
-    { name: "Contact", url: "/contact" }
+    // { name: "Contact", url: "/contact" }
   ],
   auth = {
     login: { text: "Log in", url: "/auth/login" },
