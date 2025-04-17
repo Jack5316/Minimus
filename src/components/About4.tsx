@@ -15,36 +15,48 @@ const About4 = () => {
           </p>
         </div>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          <img
-            src="https://shadcnblocks.com/images/block/placeholder-4.svg"
-            alt="placeholder"
-            className="max-h-80 w-full object-cover"
-          />
-          <img
-            src="/University_College_London_logo.svg.png"
-            alt="UCL"
-            className="max-h-80 w-full object-cover"
-          />
-          <img
-            src="https://shadcnblocks.com/images/block/placeholder-6.svg"
-            alt="placeholder"
-            className="max-h-80 w-full object-cover"
-          />
-          <img
-            src="/IBM_logo.svg.png"
-            alt="IBM"
-            className="center max-h-80 w-full object-cover"
-          />
-          <img
-            src="https://shadcnblocks.com/images/block/placeholder-3.svg"
-            alt="placeholder"
-            className="max-h-80 w-full object-cover"
-          />
-          <img
-            src="/Intel_logo_2023.svg.png"
-            alt="placeholder"
-            className="max-h-80 w-full object-cover"
-          />
+          <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
+            <img
+              src="https://shadcnblocks.com/images/block/placeholder-4.svg"
+              alt="placeholder"
+              className="max-h-80 w-full object-cover"
+              />
+          </div>
+          <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
+            <img
+              src="/University_College_London_logo.svg.png"
+              alt="UCL"
+              className="max-h-80 w-full object-cover"
+              />
+          </div>
+          <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
+            <img
+              src="https://shadcnblocks.com/images/block/placeholder-6.svg"
+              alt="placeholder"
+              className="max-h-80 w-full object-cover"
+              />
+          </div>
+          <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
+            <img
+              src="/IBM_logo.svg.png"
+              alt="IBM"
+              className="max-h-80 w-full object-cover"
+              />
+          </div>
+          <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
+            <img
+              src="https://shadcnblocks.com/images/block/placeholder-3.svg"
+              alt="placeholder"
+              className="max-h-80 w-full object-cover"
+              />
+          </div>
+          <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
+            <img
+              src="/Intel_logo_2023.svg.png"
+              alt="placeholder"
+              className="max-h-80 w-full object-cover"
+              />
+          </div>
         </div>
         <div className="mx-auto grid max-w-screen-lg gap-28 py-28 md:grid-cols-2">
           <div>
