@@ -84,13 +84,13 @@ export default function RootLayout({
                 items: [
                   {
                     title: "About Minimis",
-                    description: "Learn about our mission and vision",
+                    description: "Learn about our mission and why Minimis was created",
                     icon: <Users className="size-5 shrink-0" />,
                     url: "/about",
                   },
                   {
                     title: "Contact",
-                    description: "Get in touch with our team",
+                    description: "Reach out to us to share your thoughts or feedback",
                     icon: <Mail className="size-5 shrink-0" />,
                     url: "/contact",
                   },
