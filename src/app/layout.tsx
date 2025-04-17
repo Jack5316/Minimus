@@ -3,7 +3,7 @@ import "./globals.css";
 import Navbar1 from "@/components/Navbar1";
 import { Footer2 } from "@/components/Footer2";
 import { Toaster } from "sonner";
-import { Sparkles, Lightbulb, Upload, Users, HelpCircle, Mail } from "lucide-react";
+import { Sparkles, Lightbulb, Upload, Users, Mail } from "lucide-react";
 
 const spaceMono = Space_Mono({
   weight: ['400', '700'],
