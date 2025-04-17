@@ -302,8 +302,11 @@ export function ContentComments({
   return (
     <div className="space-y-6">
       <div className="text-sm text-muted-foreground">
-        {currentUser ? '' : 'You need to be logged in to comment'}
+        {!currentUser && (
+          <p className="mb-6">You need to be logged in to comment.</p>
+        )}
         {!showCommentForm && (
+        <div className="flex justify-center">
           <Button
             onClick={() => {
               if (currentUser) {
@@ -316,8 +319,9 @@ export function ContentComments({
           >
             {currentUser ? 'Add Comment' : 'Login to Comment'}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
+    </div>
 
       <div className="flex justify-between items-center">
 
