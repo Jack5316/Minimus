@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-// import jwt from 'jsonwebtoken'
 
 // This function can be marked `async` if using `await` inside
 export function middleware(request: NextRequest) {
@@ -12,8 +11,6 @@ export function middleware(request: NextRequest) {
   }
 
   try {
-    // Decode the JWT (use the secret key from environment variables)
-    //const user = jwt.verify(sessionToken, process.env.JWT_SECRET!);
 
     // Allow the request to proceed to the next handler
     return NextResponse.next();
@@ -28,5 +25,9 @@ export function middleware(request: NextRequest) {
 // See "Matching Paths" below to learn more
 //update upload to only logged in users
 export const config = {
-  matcher: ['/creations/upload', '/profile/:path*'],
+  matcher: ['/creations/upload', 
+            '/models/upload', 
+            '/profile/:path*',
+            '/creations/:path*/edit',
+            '/models/:path*/edit'],
 }
