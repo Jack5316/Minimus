@@ -97,7 +97,7 @@ export function ContentHeader({
 
   const confirmDeletePost = async () => {
 
-    if (isSubmitting || !isCreator ) return;
+    if (isSubmitting || !(isCreator || isModerator) ) return;
 
     setIsSubmitting(true);
 
