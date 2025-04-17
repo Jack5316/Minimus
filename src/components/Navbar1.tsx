@@ -307,18 +307,20 @@ const Navbar1 = ({
                   <div className="flex flex-col gap-3">
                     {user ? (
                       <>
-                        <Button variant="ghost" className="gap-2" onClick={() => router.push("/profile")}>
-                          {user.avatarEmoji && user.avatarColor ? (
-                            <div
-                              className="flex items-center justify-center rounded-full"
-                              style={{ backgroundColor: user.avatarColor, width: '1.5rem', height: '1.5rem' }}
-                            >
-                              <span className="text-sm">{user.avatarEmoji}</span>
-                            </div>
-                          ) : (
-                            <User className="h-4 w-4" />
-                          )}
-                          {user.username}
+                        <Button asChild variant="ghost" className="gap-2">
+                          <a href="/profile">
+                            {user.avatarEmoji && user.avatarColor ? (
+                              <div
+                                className="flex items-center justify-center rounded-full"
+                                style={{ backgroundColor: user.avatarColor, width: '1.5rem', height: '1.5rem' }}
+                              >
+                                <span className="text-sm">{user.avatarEmoji}</span>
+                              </div>
+                            ) : (
+                              <User className="h-4 w-4" />
+                            )}
+                            {user.username}
+                          </a>
                         </Button>
                         <Button variant="outline" onClick={handleLogout}>
                           <LogOut className="h-4 w-4" />
