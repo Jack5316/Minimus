@@ -501,12 +501,12 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                   name="licenseId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="items-center gap-2">
+                      <FormLabel>
                         License
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <InfoIcon className="h-4 w-4 text-muted-foreground inline" />
+                              <InfoIcon className="h-4 w-4 text-muted-foreground inline-block align-text-bottom ml-2" />
                             </TooltipTrigger>
                             <TooltipContent>
                               <p className="max-w-xs">Select the appropriate license for your model to clarify how others can use it</p>
