@@ -64,15 +64,15 @@ const About4 = () => {
           <div>
             <h2 className="mb-5 text-4xl font-semibold">What You Can Do</h2>
             <p className="text-xl leading-8 font-medium text-muted-foreground">
-              <strong>Teachers:</strong> Launch hands‑on demos, track progress, and curate lesson modules.
+              <strong>Teachers:</strong> Incorporate models into the classroom or experiment with community creations.
               <br /><br />
-              <strong>Students:</strong> Run models through no‑code guides, share projects, and get AI‑powered help.
+              <strong>Students:</strong> Download and run pre‑compiled models, share your creations, and get help from the community.
               <br /><br />
-              <strong>University Partners:</strong> Contribute tutorials and research, and access real‑world adoption analytics.
+              <strong>University Partners:</strong> Contribute tutorials and research, and contribute to the development of Minimis.
             </p>
           </div>
           <div>
-            <h2 className="mb-5 text-4xl font-semibold">Our Technology Partners</h2>
+            <h2 className="mb-5 text-4xl font-semibold">Our Partners</h2>
             <p className="text-xl leading-8 font-medium text-muted-foreground">
               In partnership with Microsoft, IBM and Intel, we optimise model performance, ensure cross‑platform compatibility, and tap into world‑class research. Their expertise keeps Minimis at the forefront of accessible, classroom‑friendly AI.
             </p>
