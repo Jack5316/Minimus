@@ -1,8 +1,7 @@
+"use server"
+
 import { prisma } from "@/lib/prisma"
-import { NextResponse } from "next/server"
 import * as z from "zod"
-import { cookies } from "next/headers"
-import jwt from "jsonwebtoken"
 import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
 
 // Helper function to generate a URL-friendly slug
@@ -33,17 +32,15 @@ async function ensureUniqueSlug(baseSlug: string): Promise<string> {
 }
 
 interface ModelUploadFormProps {
-    modelID: number;
-    title: string;
-    slug: string;
-    repoLink: string;
-    summary: string;
-    fullDescription: string;
-    ethicalUse: string;
-    licenseId: number;
-    modelType: string;
-    modelSize: string;
-    modelDifficulty: string;
+  title: string;
+  repoLink: string;
+  summary: string;
+  fullDescription: string;
+  ethicalUse: string;
+  licenseId: string;
+  modelType: string;
+  modelSize: string;
+  modelDifficulty: string;
 }
 
 const modelSchema = z.object({
@@ -97,6 +94,8 @@ export async function createModel(data: ModelUploadFormProps, userID: number) {
                 imageUrl: "https://placehold.co/600x400.png",
             },
         });
+
+        return newModel.slug;
 
     } catch (error) {
         console.error("Error creating model:", error)
