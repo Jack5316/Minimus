@@ -6,11 +6,10 @@ const About4 = () => {
       <div className="container">
         <div className="mx-auto flex max-w-screen-md flex-col gap-8 pb-28 text-center">
           <h1 className="text-4xl font-semibold md:text-7xl">
-            Welcome to Our Team
+            About Minimis
           </h1>
           <p className="text-xl font-medium text-muted-foreground">
-            Meet our team, discover our values, and learn how we balance work,
-            life, and everything in between.
+            An open, free, and easy‑to‑use AI learning platform built for UK schools and students (ages 7–18).
           </p>
         </div>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -47,57 +46,45 @@ const About4 = () => {
         </div>
         <div className="mx-auto grid max-w-screen-lg gap-28 py-28 md:grid-cols-2">
           <div>
-            <h2 className="mb-5 text-4xl font-semibold">Our Vision</h2>
+            <h2 className="mb-5 text-4xl font-semibold">Our Mission</h2>
             <p className="text-xl leading-8 font-medium text-muted-foreground">
-              For years, the process of building custom software has remained
-              challenging. Today, visual builders exist, but tailored solutions
-              still require technical expertise and a lot of time. This is a
-              problem for businesses and individuals alike.
-              <br />
-              <br />
-              What if you could create custom software without writing a single
-              line of code? What if you could build your own tools.
-              <br />
-              <br />
-              With our platform, you can! Our tools let you design layouts and
-              create functionality—all without needing to code.
-              <br />
-              <br />
-              We believe that everyone should be able to build their own
-              solutions, regardless of their technical background.
+              Minimis makes AI education free, local and simple. We host lightweight, pre‑compiled models that run on any standard PC—no costly APIs or high‑end hardware needed. Backed by UCL and partners IBM, Intel and Microsoft, we empower students (7–18) and teachers across the UK to explore, teach and build with AI, regardless of technical background.
             </p>
           </div>
           <div>
-            <h2 className="mb-5 text-4xl font-semibold">Our Creators</h2>
+            <h2 className="mb-5 text-4xl font-semibold">Why Minimis Matters</h2>
             <p className="text-xl leading-8 font-medium text-muted-foreground">
-              <a href="#" className="mr-1 underline">
-                Our Company
-              </a>
-              has been building web tools for over a decade, focusing on
-              efficiency and user control in every project. We know that the
-              best solutions are the ones that you can create yourself.
-              <br />
-              <br />
-              We initially developed these solutions for our own team, and now
-              everyone can benefit from them too. We are proud to offer a
-              platform that is accessible to all, regardless of technical
-              expertise.
-              <br />
-              <br />
-              Our team is made up of talented individuals who are passionate
-              about creating tools that empower users to build their own
-              solutions with ease. We are dedicated to helping you achieve your
-              goals, and we can’t wait to see what you create!
+              Across the UK, many schools lack funding or infrastructure for AI. Minimis bridges that digital divide by removing fees and complexity—so every learner can experience AI as creators, not just consumers. Our built‑in community moderation ensures a safe space for sharing, feedback and collaboration.
+            </p>
+          </div>
+        </div>
+        <div className="mx-auto grid max-w-screen-lg gap-28 py-10 md:grid-cols-2">
+          <div>
+            <h2 className="mb-5 text-4xl font-semibold">What You Can Do</h2>
+            <p className="text-xl leading-8 font-medium text-muted-foreground">
+              <strong>Teachers:</strong> Launch hands‑on demos, track progress, and curate lesson modules.
+              <br /><br />
+              <strong>Students:</strong> Run models through no‑code guides, share projects, and get AI‑powered help.
+              <br /><br />
+              <strong>University Partners:</strong> Contribute tutorials and research, and access real‑world adoption analytics.
+            </p>
+          </div>
+          <div>
+            <h2 className="mb-5 text-4xl font-semibold">Our Technology Partners</h2>
+            <p className="text-xl leading-8 font-medium text-muted-foreground">
+              In partnership with Microsoft, IBM and Intel, we optimise model performance, ensure cross‑platform compatibility, and tap into world‑class research. Their expertise keeps Minimis at the forefront of accessible, classroom‑friendly AI.
             </p>
           </div>
         </div>
         <div className="mx-auto flex max-w-screen-lg flex-col items-center justify-between gap-8 rounded-2xl bg-muted/50 p-14 text-center md:flex-row md:text-left">
           <h3 className="text-3xl font-semibold">
-            Part of
+            Ready to Contribute?
             <br />
-            Our Global Team
+            <span className="text-lg font-normal text-muted-foreground mt-2 block">
+              —invite educators, developers and institutions to share tutorials, models and ideas.
+            </span>
           </h3>
-          <Button size="lg">Get to know the team</Button>
+          <Button size="lg">Join the Community</Button>
         </div>
       </div>
     </section>
