@@ -48,13 +48,13 @@ export default function RootLayout({
                 items: [
                   {
                     title: "AI Models",
-                    description: "Discover and learn about various AI models",
+                    description: "Selection of AI Models, ready to use and open source",
                     icon: <Lightbulb className="size-5 shrink-0" />,
                     url: "/models",
                   },
                   {
                     title: "Creations",
-                    description: "Browse community-made AI creations",
+                    description: "Community-made creations powered by AI models",
                     icon: <Book className="size-5 shrink-0" />,
                     url: "/creations",
                   },
@@ -68,13 +68,13 @@ export default function RootLayout({
                     title: "Upload Model",
                     description: "Share your AI model with the community",
                     icon: <Upload className="size-5 shrink-0" />,
-                    url: "/upload/model",
+                    url: "/models/upload",
                   },
                   {
                     title: "Upload Your Creation",
                     description: "Showcase what you've built with AI",
                     icon: <Upload className="size-5 shrink-0" />,
-                    url: "/upload/creation",
+                    url: "/creations/upload",
                   },
                 ],
               },
