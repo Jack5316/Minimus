@@ -29,6 +29,10 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { TiptapEditor } from "@/components/ui/tiptap-editor"
 
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { createCreation } from "@/actions/creations/createCreations";
+import { editCreation } from "@/actions/creations/[creationSlug]/editCreation";
+
 // Form schema based on ModelCreation
 const creationFormSchema = z.object({
   title: z.string()
@@ -37,7 +41,7 @@ const creationFormSchema = z.object({
   summary: z.string()
     .min(10, "Summary must be at least 10 characters")
     .max(400, "Summary must be less than 400 characters"),
-  description: z.string()
+  fullDescription: z.string()
     .min(10, "Description must be at least 10 characters"),
   modelId: z.string().min(1, "Please select a model"),
   licenseId: z.string().min(1, "Please select a license"),
@@ -67,48 +71,39 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
     defaultValues: {
       title: initialData?.title || "",
       summary: initialData?.summary || "",
-      description: initialData?.fullDescription || "",
+      fullDescription: initialData?.fullDescription || "",
       modelId: initialData?.modelId?.toString() || "",
       licenseId: initialData?.licenseId?.toString() || "",
     },
   })
 
   async function onSubmit(data: CreationFormValues) {
+
+    const userData = await getUserCookieData();
+    if (!userData) {
+      window.location.href = "/login"
+      return;
+    }
+    
     try {
-      setIsSubmitting(true)
+      setIsSubmitting(true);
 
-      const endpoint = isEditing && initialData
-        ? `/api/creations/${initialData.creationID}`
-        : "/api/creations"
-
-      const method = isEditing ? "PUT" : "POST"
-
-      const response = await fetch(endpoint, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || `Failed to ${isEditing ? 'update' : 'create'} creation`)
+      let chosenFunction;
+      if (isEditing && initialData) {
+        chosenFunction = await editCreation(data, Number(initialData.creationID));
+      } else {
+        chosenFunction = await createCreation(data, Number(userData.userID));
       }
 
-      // Show success message
-      toast.success(`Creation ${isEditing ? 'updated' : 'uploaded'} successfully!`)
-
-      // Redirect to the new creation page
-      router.push(`/creations/${result.slug}`)
-    } catch (error) {
-      console.error("Submission error:", error)
-      toast.error(`Failed to ${isEditing ? 'update' : 'upload'} creation. Please try again.`)
-    } finally {
-      setIsSubmitting(false)
+       // Redirect to the new creations page
+       router.push(`/creations/${chosenFunction}`)
+      } catch (error) {
+        console.error("Submission error:", error)
+        toast.error(`Failed to ${isEditing ? 'update' : 'upload'} creation. Please try again.`)
+      } finally {
+        setIsSubmitting(false)
+      }
     }
-  }
 
   return (
     <Card className="w-full max-w-3xl mx-auto">
@@ -195,7 +190,7 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
 
               <FormField
                 control={form.control}
-                name="description"
+                name="fullDescription"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Description</FormLabel>
