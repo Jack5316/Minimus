@@ -304,19 +304,6 @@ const Navbar1 = ({
                   >
                     {menu.map((item) => renderMobileMenuItem(item))}
                   </Accordion>
-                  <div className="border-t py-4">
-                    <div className="grid grid-cols-2 justify-start">
-                      {mobileExtraLinks.map((link, idx) => (
-                        <a
-                          key={idx}
-                          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-accent-foreground"
-                          href={link.url}
-                        >
-                          {link.name}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
                   <div className="flex flex-col gap-3">
                     {user ? (
                       <>
@@ -408,9 +395,14 @@ const renderMobileMenuItem = (item: MenuItem) => {
   }
 
   return (
-    <a key={item.title} href={item.url} className="text-md font-semibold">
-      {item.title}
-    </a>
+    <div key={item.title} className="py-1">
+      <h3 className="text-md font-semibold mb-2">
+        <a href={item.url}>
+          {item.title}
+        </a>
+      </h3>
+      <div className="border-t my-2"></div>
+    </div>
   );
 };
 
