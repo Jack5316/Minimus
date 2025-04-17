@@ -48,15 +48,15 @@ const About4 = () => {
         </div>
         <div className="mx-auto grid max-w-screen-lg gap-28 py-28 md:grid-cols-2">
           <div>
-            <h2 className="mb-5 text-4xl font-semibold">Our Mission</h2>
+            <h2 className="mb-5 text-4xl font-semibold">Why Minimis</h2>
             <p className="text-xl leading-8 font-medium text-muted-foreground">
-              Minimis makes AI education free, local and simple. We host lightweight, pre‑compiled models that run on any standard PC—no costly APIs or high‑end hardware needed. Backed by UCL and partners IBM, Intel and Microsoft, we empower students (7–18) and teachers across the UK to explore, teach and build with AI, regardless of technical background.
+              Across the UK, many schools lack funding or infrastructure for AI. Minimis bridges the computing divide by removing fees and complexity—so that everyone can benefit from AI. Our built‑in community moderation ensures a safe space for sharing, feedback and collaboration.
             </p>
           </div>
           <div>
-            <h2 className="mb-5 text-4xl font-semibold">Why Minimis Matters</h2>
+            <h2 className="mb-5 text-4xl font-semibold">Our Mission</h2>
             <p className="text-xl leading-8 font-medium text-muted-foreground">
-              Across the UK, many schools lack funding or infrastructure for AI. Minimis bridges that digital divide by removing fees and complexity—so every learner can experience AI as creators, not just consumers. Our built‑in community moderation ensures a safe space for sharing, feedback and collaboration.
+              Minimis makes AI education free, local and simple. We host lightweight, pre‑compiled models that run on any standard PC—no costly APIs or high‑end hardware needed. Backed by UCL and partners IBM, Intel and Microsoft, we empower students (7–18) and teachers across the UK to explore, teach and build with AI, regardless of technical background.
             </p>
           </div>
         </div>
