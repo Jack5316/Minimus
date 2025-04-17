@@ -11,7 +11,7 @@ const About4 = () => {
             About Minimis
           </h1>
           <p className="text-xl font-medium text-muted-foreground">
-            An open, free, and easy‑to‑use AI learning platform built for UK schools and students (ages 7–18).
+            An open, free, and easy‑to‑use AI learning platform built for UK schools and students (ages 7–18) by UCL students.
           </p>
         </div>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -56,7 +56,7 @@ const About4 = () => {
           <div>
             <h2 className="mb-5 text-4xl font-semibold">Our Mission</h2>
             <p className="text-xl leading-8 font-medium text-muted-foreground">
-              Minimis makes AI education free, local and simple. We host lightweight, pre‑compiled models that run on any standard PC—no costly APIs or high‑end hardware needed. Backed by UCL and partners IBM, Intel and Microsoft, we empower students (7–18) and teachers across the UK to explore, teach and build with AI, regardless of technical background.
+              Minimis makes AI education free, local and simple. We host lightweight, pre‑compiled models that run on any standard PC—no costly APIs or high‑end hardware needed. Backed by UCL and partners IBM and Intel, we empower students (7–18) and teachers across the UK to explore, teach and build with AI, regardless of technical background.
             </p>
           </div>
         </div>
@@ -74,7 +74,7 @@ const About4 = () => {
           <div>
             <h2 className="mb-5 text-4xl font-semibold">Our Partners</h2>
             <p className="text-xl leading-8 font-medium text-muted-foreground">
-              In partnership with Microsoft, IBM and Intel, we optimise model performance, ensure cross‑platform compatibility, and tap into world‑class research. Their expertise keeps Minimis at the forefront of accessible, classroom‑friendly AI.
+              In partnership with IBM and Intel, we optimise model performance, ensure cross‑platform compatibility, and tap into world‑class research. Their expertise keeps Minimis at the forefront of accessible, classroom‑friendly AI.
             </p>
           </div>
         </div>
