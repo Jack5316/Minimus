@@ -29,7 +29,9 @@ import { useState, useEffect } from "react"
 import { toast } from "sonner"
 import { TiptapEditor } from "@/components/ui/tiptap-editor"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import { InfoIcon } from "lucide-react"
+import { InfoIcon, Upload, X, FileIcon } from "lucide-react"
+import { Progress } from "@/components/ui/progress"
+import { cn } from "@/lib/utils"
 
 import { getAllLicenses } from "@/actions/licenses/getAllLicenses";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
@@ -57,6 +59,15 @@ const modelFormSchema = z.object({
   modelDifficulty: z.string().min(1, "Please select a difficulty level"),
 })
 
+// File type
+interface FileWithProgress {
+  file: File;
+  id: string;
+  progress: number;
+  uploaded: boolean;
+  error?: string;
+}
+
 type ModelFormValues = z.infer<typeof modelFormSchema>
 
 interface ModelUploadFormProps {
@@ -80,6 +91,8 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [licenses, setLicenses] = useState<{ id: number; name: string }[]>([])
+  const [files, setFiles] = useState<FileWithProgress[]>([])
+  const [isDragging, setIsDragging] = useState(false)
 
   // Fetch licenses
   useEffect(() => {
@@ -111,8 +124,85 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
     },
   })
 
-  async function onSubmit(data: ModelFormValues) {
+  // Handle file upload
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = event.target.files;
+    if (selectedFiles) {
+      addFiles(Array.from(selectedFiles));
+    }
+    // Reset the input
+    event.target.value = '';
+  };
 
+  // Handle drag and drop
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+
+    if (e.dataTransfer.files) {
+      addFiles(Array.from(e.dataTransfer.files));
+    }
+  };
+
+  // Add files to state and simulate upload
+  const addFiles = (newFiles: File[]) => {
+    const filesToAdd = newFiles.map(file => ({
+      file,
+      id: crypto.randomUUID(),
+      progress: 0,
+      uploaded: false
+    }));
+
+    setFiles(prev => [...prev, ...filesToAdd]);
+
+    // Simulate file upload progress for each file
+    filesToAdd.forEach(fileWithProgress => {
+      simulateFileUpload(fileWithProgress.id);
+    });
+  };
+
+  // Simulate file upload with progress
+  const simulateFileUpload = (fileId: string) => {
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.floor(Math.random() * 10) + 5;
+
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+
+        setFiles(prev =>
+          prev.map(f =>
+            f.id === fileId ? { ...f, progress: 100, uploaded: true } : f
+          )
+        );
+
+        toast.success("File uploaded successfully");
+      } else {
+        setFiles(prev =>
+          prev.map(f =>
+            f.id === fileId ? { ...f, progress } : f
+          )
+        );
+      }
+    }, 500);
+  };
+
+  // Remove a file
+  const removeFile = (fileId: string) => {
+    setFiles(prev => prev.filter(f => f.id !== fileId));
+  };
+
+  async function onSubmit(data: ModelFormValues) {
     const userData = await getUserCookieData();
     if (!userData) {
       window.location.href = "/login"
@@ -128,7 +218,6 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       } else {
         chosenFunction = await createModel(data, Number(userData.userID));
       }
-      
 
       // Redirect to the new model page
       router.push(`/models/${chosenFunction}`)
@@ -148,6 +237,84 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            {/* File upload section */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Model Files</h3>
+              <div
+                className={cn(
+                  "border-2 border-dashed rounded-lg p-6 transition-colors flex flex-col items-center justify-center gap-4",
+                  isDragging ? "border-primary bg-primary/5" : "border-muted-foreground/25"
+                )}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <div className="flex flex-col items-center justify-center text-center">
+                  <Upload className="h-10 w-10 text-muted-foreground mb-2" />
+                  <h3 className="font-medium text-lg">Drag and drop your files</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    or click to browse from your computer
+                  </p>
+                  <Input
+                    type="file"
+                    className="hidden"
+                    id="file-upload"
+                    multiple
+                    onChange={handleFileChange}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => document.getElementById("file-upload")?.click()}
+                    type="button"
+                  >
+                    Select Files
+                  </Button>
+                </div>
+              </div>
+
+              {/* List of files */}
+              {files.length > 0 && (
+                <div className="space-y-2 mt-4">
+                  <h4 className="text-sm font-medium">Files</h4>
+                  <div className="space-y-2">
+                    {files.map((file) => (
+                      <div key={file.id} className="border rounded-md p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <FileIcon className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm font-medium truncate max-w-[200px]">
+                              {file.file.name}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              ({(file.file.size / 1024 / 1024).toFixed(2)} MB)
+                            </span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6"
+                            onClick={() => removeFile(file.id)}
+                            type="button"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <Progress value={file.progress} className="h-1 w-full" />
+                        <div className="flex justify-end mt-1">
+                          <span className="text-xs text-muted-foreground">
+                            {file.uploaded ? "Completed" : `${file.progress}%`}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Separator className="my-6" />
+
             <div className="space-y-4">
               <FormField
                 control={form.control}
