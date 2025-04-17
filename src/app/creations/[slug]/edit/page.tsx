@@ -1,6 +1,10 @@
+"use server"
+
 import { notFound } from "next/navigation"
 import { CreationUploadForm } from "@/components/CreationUploadForm"
 import { prisma } from "@/lib/prisma"
+
+
 
 interface EditCreationPageProps {
   params: Promise<{
