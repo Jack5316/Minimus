@@ -31,15 +31,16 @@ import { TiptapEditor } from "@/components/ui/tiptap-editor"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { InfoIcon } from "lucide-react"
 
+import { getAllLicenses } from "@/actions/licenses/getAllLicenses";
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { createModel } from "@/actions/models/createModel";
+import { editModel } from "@/actions/models/[modelSlug]/editModel";
+
 // Form schema based on Model
 const modelFormSchema = z.object({
   title: z.string()
     .min(3, "Title must be at least 3 characters")
     .max(50, "Title must be less than 50 characters"),
-  slug: z.string()
-    .min(3, "Slug must be at least 3 characters")
-    .max(50, "Slug must be less than 50 characters")
-    .regex(/^[a-z0-9-]+$/, "Slug must contain only lowercase letters, numbers, and hyphens"),
   repoLink: z.string()
     .url("Please enter a valid URL")
     .min(1, "Repository link is required"),
@@ -58,7 +59,24 @@ const modelFormSchema = z.object({
 
 type ModelFormValues = z.infer<typeof modelFormSchema>
 
-export function ModelUploadForm() {
+interface ModelUploadFormProps {
+  initialData?: {
+    modelID: number;
+    title: string;
+    slug: string;
+    repoLink: string;
+    summary: string;
+    fullDescription: string;
+    ethicalUse: string;
+    licenseId: number;
+    modelType: string;
+    modelSize: string;
+    modelDifficulty: string;
+  };
+  isEditing?: boolean;
+}
+
+export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [licenses, setLicenses] = useState<{ id: number; name: string }[]>([])
@@ -67,9 +85,8 @@ export function ModelUploadForm() {
   useEffect(() => {
     const fetchLicenses = async () => {
       try {
-        const response = await fetch("/api/licenses")
-        const data = await response.json()
-        setLicenses(data)
+        const licenseData = await getAllLicenses();
+        setLicenses(licenseData)
       } catch (error) {
         console.error("Failed to fetch licenses:", error)
         toast.error("Failed to load licenses. Please refresh the page.")
@@ -82,63 +99,42 @@ export function ModelUploadForm() {
   const form = useForm<ModelFormValues>({
     resolver: zodResolver(modelFormSchema),
     defaultValues: {
-      title: "",
-      slug: "",
-      repoLink: "",
-      summary: "",
-      fullDescription: "",
-      ethicalUse: "",
-      licenseId: "",
-      modelType: "",
-      modelSize: "",
-      modelDifficulty: "",
+      title: initialData?.title || "",
+      repoLink: initialData?.repoLink || "",
+      summary: initialData?.summary || "",
+      fullDescription: initialData?.fullDescription || "",
+      ethicalUse: initialData?.ethicalUse || "",
+      licenseId: initialData?.licenseId?.toString() || "",
+      modelType: initialData?.modelType || "",
+      modelSize: initialData?.modelSize || "",
+      modelDifficulty: initialData?.modelDifficulty || "",
     },
   })
 
-  // Generate slug from title
-  const title = form.watch("title")
-  useEffect(() => {
-    if (title) {
-      const generatedSlug = title
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-")
-        .substring(0, 50)
-
-      form.setValue("slug", generatedSlug, {
-        shouldValidate: true,
-        shouldDirty: true
-      })
-    }
-  }, [title, form])
-
   async function onSubmit(data: ModelFormValues) {
+
+    const userData = await getUserCookieData();
+    if (!userData) {
+      window.location.href = "/login"
+      return;
+    }
+
     try {
-      setIsSubmitting(true)
+      setIsSubmitting(true);
 
-      const response = await fetch("/api/models", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || "Failed to create model")
+      let chosenFunction;
+      if (isEditing && initialData) {
+        chosenFunction = await editModel(initialData.modelID, data);
+      } else {
+        chosenFunction = await createModel(data, Number(userData.userID));
       }
-
-      // Show success message
-      toast.success("Model uploaded successfully!")
+      
 
       // Redirect to the new model page
-      router.push(`/models/${result.slug}`)
+      router.push(`/models/${chosenFunction}`)
     } catch (error) {
       console.error("Submission error:", error)
-      toast.error("Failed to upload model. Please try again.")
+      toast.error(`Failed to ${isEditing ? 'update' : 'upload'} model. Please try again.`)
     } finally {
       setIsSubmitting(false)
     }
@@ -147,7 +143,7 @@ export function ModelUploadForm() {
   return (
     <Card className="w-full max-w-3xl mx-auto">
       <CardHeader>
-        <CardTitle>Upload Your Model</CardTitle>
+        <CardTitle>{isEditing ? 'Edit Model' : 'Upload Your Model'}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -164,23 +160,6 @@ export function ModelUploadForm() {
                     </FormControl>
                     <FormDescription>
                       The name of your model (max 50 characters)
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="slug"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Slug</FormLabel>
-                    <FormControl>
-                      <Input placeholder="your-model-slug" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      URL-friendly identifier (auto-generated from title, but you can customize)
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -392,8 +371,8 @@ export function ModelUploadForm() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Uploading..." : "Upload Model"}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (isEditing ? "Updating..." : "Uploading...") : (isEditing ? "Update Model" : "Upload Model")}
             </Button>
           </form>
         </Form>

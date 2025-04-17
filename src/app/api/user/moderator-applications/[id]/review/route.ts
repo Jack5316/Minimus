@@ -1,14 +1,28 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 
+interface JwtPayload {
+  userID: string;
+  email?: string;
+  username?: string;
+  userRole?: string;
+  role?: string;
+  isBanned?: boolean;
+  isModerator?: boolean;
+  isAdmin?: boolean;
+}
+
 export async function POST(
+
   req: NextRequest,
+
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
   // Get the application ID from the URL
+
   const applicationId = parseInt(id);
   if (isNaN(applicationId)) {
     return NextResponse.json({ error: "Invalid application ID" }, { status: 400 });
@@ -29,7 +43,9 @@ export async function POST(
 
   let tokenData;
   try {
+
     tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as TokenData;
+
   } catch (jwtError) {
     console.error("JWT verification error:", jwtError);
     return NextResponse.json({ error: "Invalid token" }, { status: 401 });
@@ -70,7 +86,7 @@ export async function POST(
     }
 
     // Parse the request body
-    const { status } = await req.json();
+    const { status } = await request.json();
 
     // Validate the status
     if (status !== "approved" && status !== "rejected") {

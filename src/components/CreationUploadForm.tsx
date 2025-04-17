@@ -29,6 +29,10 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { TiptapEditor } from "@/components/ui/tiptap-editor"
 
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { createCreation } from "@/actions/creations/createCreations";
+import { editCreation } from "@/actions/creations/[creationSlug]/editCreation";
+
 // Form schema based on ModelCreation
 const creationFormSchema = z.object({
   title: z.string()
@@ -37,65 +41,74 @@ const creationFormSchema = z.object({
   summary: z.string()
     .min(10, "Summary must be at least 10 characters")
     .max(400, "Summary must be less than 400 characters"),
-  description: z.string()
+  fullDescription: z.string()
     .min(10, "Description must be at least 10 characters"),
   modelId: z.string().min(1, "Please select a model"),
   licenseId: z.string().min(1, "Please select a license"),
-  // We'll add file upload and tags later
 })
 
 type CreationFormValues = z.infer<typeof creationFormSchema>
 
-export function CreationUploadForm() {
+interface CreationUploadFormProps {
+  initialData?: {
+    creationID: number;
+    title: string;
+    slug: string;
+    summary: string;
+    fullDescription: string;
+    modelId?: number;
+    licenseId?: number;
+  };
+  isEditing?: boolean;
+}
+
+export function CreationUploadForm({ initialData, isEditing = false }: CreationUploadFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<CreationFormValues>({
     resolver: zodResolver(creationFormSchema),
     defaultValues: {
-      title: "",
-      summary: "",
-      description: "",
-      modelId: "",
-      licenseId: "",
+      title: initialData?.title || "",
+      summary: initialData?.summary || "",
+      fullDescription: initialData?.fullDescription || "",
+      modelId: initialData?.modelId?.toString() || "",
+      licenseId: initialData?.licenseId?.toString() || "",
     },
   })
 
   async function onSubmit(data: CreationFormValues) {
+
+    const userData = await getUserCookieData();
+    if (!userData) {
+      window.location.href = "/login"
+      return;
+    }
+    
     try {
-      setIsSubmitting(true)
+      setIsSubmitting(true);
 
-      const response = await fetch("/api/creations", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || "Failed to create creation")
+      let chosenFunction;
+      if (isEditing && initialData) {
+        chosenFunction = await editCreation(data, Number(initialData.creationID));
+      } else {
+        chosenFunction = await createCreation(data, Number(userData.userID));
       }
 
-      // Show success message
-      toast.success("Creation uploaded successfully!")
-
-      // Redirect to the new creation page
-      router.push(`/creations/${result.slug}`)
-    } catch (error) {
-      console.error("Submission error:", error)
-      toast.error("Failed to upload creation. Please try again.")
-    } finally {
-      setIsSubmitting(false)
+       // Redirect to the new creations page
+       router.push(`/creations/${chosenFunction}`)
+      } catch (error) {
+        console.error("Submission error:", error)
+        toast.error(`Failed to ${isEditing ? 'update' : 'upload'} creation. Please try again.`)
+      } finally {
+        setIsSubmitting(false)
+      }
     }
-  }
 
   return (
     <Card className="w-full max-w-3xl mx-auto">
       <CardHeader>
-        <CardTitle>Upload Your Creation</CardTitle>
+        <CardTitle>{isEditing ? 'Edit Creation' : 'Upload Your Creation'}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -177,7 +190,7 @@ export function CreationUploadForm() {
 
               <FormField
                 control={form.control}
-                name="description"
+                name="fullDescription"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Description</FormLabel>
@@ -232,7 +245,7 @@ export function CreationUploadForm() {
             </div>
 
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Uploading..." : "Upload Creation"}
+              {isSubmitting ? (isEditing ? "Updating..." : "Uploading...") : (isEditing ? "Update Creation" : "Upload Creation")}
             </Button>
           </form>
         </Form>

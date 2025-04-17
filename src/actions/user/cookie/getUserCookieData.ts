@@ -23,6 +23,8 @@ export async function getUserCookieData() {
             email: string;
             isBanned: boolean;
             isModerator: boolean;
+            avatarEmoji?: string | null;
+            avatarColor?: string | null;
         };
 
         return decoded;

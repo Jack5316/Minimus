@@ -2,6 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MinimisUser as PrismaMinimisUser } from "@prisma/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GalleryCard } from "@/components/GalleryCard";
+import { EditProfileForm } from "@/components/edit-profile-form";
+import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
+import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
+import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
+import AvatarGenerator from "@/components/AvatarGenerator";
+
 
 import { RoleType } from "@prisma/client";
 
@@ -18,8 +29,8 @@ interface MinimisUser {
   avatarEmoji: string | null;
   avatarType: string | null;
   avatarValue: string | null;
+
 }
-import { Button } from "@/components/ui/button";
 
 // Define interface for creation data
 interface CreationData {
@@ -40,6 +51,7 @@ interface CommentData {
   creationTitle?: string;
   creationSlug?: string;
 }
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +64,13 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 
+// Fix unescaped entities
+const avatarDescription = "Pick a fun emoji and color to represent you!";
+
+// Replace unescaped entities in the content
+const upgradeText = "You haven&apos;t created any content yet. Get started by exploring models and creating your first project!";
+const likedText = "You haven&apos;t liked any creations yet. Explore the community creations to find inspiring projects!";
+
 export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<MinimisUser | null>(null);
@@ -60,6 +79,7 @@ export default function ProfilePage() {
   const [userComments, setUserComments] = useState<CommentData[]>([]);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [isEditingAvatar, setIsEditingAvatar] = useState(false);
   const [isModeratorDialogOpen, setIsModeratorDialogOpen] = useState(false);
   const [moderatorApplicationStatus, setModeratorApplicationStatus] = useState<string | null>(null);
 
@@ -79,8 +99,10 @@ export default function ProfilePage() {
           setUser(data.user);
           fetchUserCreations();
           fetchLikedCreations();
+
           fetchUserComments();
           checkModeratorApplicationStatus();
+
         }
       } catch (error) {
         console.error("Error fetching user:", error);
@@ -107,19 +129,10 @@ export default function ProfilePage() {
         const data = await response.json();
         if (response.ok && data.creations) {
           // Ensure we have all required fields
-          type SimplifiedCreation = {
-            creationID: number;
-            slug: string;
-            title: string;
-            summary?: string;
-            description?: string;
-            imageUrl?: string;
-          };
-          const formattedCreations = data.creations.map((creation: SimplifiedCreation) => {
+          const formattedCreations = data.creations.map((creation: CreationData) => {
             console.log("Raw creation data:", creation);
             return {
-              creationID: creation.creationID,
-              slug: creation.slug,
+              creationID: typeof creation.creationID === 'string' ? parseInt(creation.creationID) : creation.creationID,
               title: creation.title || "Untitled Creation",
               summary: creation.summary || creation.description?.substring(0, 100) || "No description",
               imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
@@ -149,7 +162,7 @@ export default function ProfilePage() {
           const formattedCreations = data.creations.map((creation: CreationData) => {
             console.log("Raw liked creation data:", creation);
             return {
-              creationID: creation.creationID,
+              creationID: typeof creation.creationID === 'string' ? parseInt(creation.creationID) : creation.creationID,
               title: creation.title || "Untitled Creation",
               summary: creation.summary || creation.description?.substring(0, 100) || "No description",
               imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
@@ -187,6 +200,7 @@ export default function ProfilePage() {
     };
 
     fetchUserData();
+    checkModeratorApplicationStatus();
   }, []);
 
   if (loading) {
@@ -201,7 +215,7 @@ export default function ProfilePage() {
   }
 
   if (!user) {
-    return <div className="container py-8">Please log in to view your profile.</div>;
+    return <div className="container py-8">You&apos;re not logged in. You&apos;ll need to log in to view your profile.</div>;
   }
 
   return (
@@ -218,6 +232,53 @@ export default function ProfilePage() {
             setIsEditing(false);
           }}
         />
+      ) : isEditingAvatar ? (
+        <div className="w-full max-w-md mx-auto">
+          <Card className="overflow-hidden">
+            <CardContent className="p-0">
+              <div className="p-6">
+                <div className="flex flex-col items-center text-center mb-6">
+                  <h1 className="text-2xl font-bold">Choose Your Avatar</h1>
+                  <p className="text-balance text-muted-foreground">
+                    {avatarDescription}
+                  </p>
+                </div>
+                <AvatarGenerator
+                  initialType="notionStyle"
+                  initialValue={user ? {
+                    color: user.avatarColor || "#FFD4DB",
+                    emoji: user.avatarEmoji || "🦊"
+                  } : undefined}
+                  onSave={async (type, value) => {
+                    try {
+                      const response = await fetch("/api/user/update-avatar", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          avatarType: type,
+                          avatarValue: value,
+                        }),
+                      });
+
+                      if (!response.ok) {
+                        throw new Error("Failed to update avatar");
+                      }
+
+                      window.location.reload();
+                    } catch (error) {
+                      console.error("Avatar update error:", error);
+                    }
+                  }}
+                />
+                <div className="flex justify-end mt-6">
+                  <Button variant="outline" onClick={() => setIsEditingAvatar(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       ) : (
         <div className="flex gap-4 flex-col md:flex-row">
           {/* Profile Card */}
@@ -227,13 +288,17 @@ export default function ProfilePage() {
                 <div className="flex items-center gap-3">
                   {user && user.avatarEmoji && user.avatarColor ? (
                     <div
-                      className="rounded-full p-1 flex items-center justify-center"
+                      className="rounded-full p-1 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
                       style={{ backgroundColor: user.avatarColor, width: '2.5rem', height: '2.5rem' }}
+                      onClick={() => setIsEditingAvatar(true)}
                     >
                       <span className="text-xl">{user.avatarEmoji}</span>
                     </div>
                   ) : (
-                    <div className="bg-primary/10 rounded-full p-2">
+                    <div
+                      className="bg-primary/10 rounded-full p-2 cursor-pointer hover:scale-105 transition-transform"
+                      onClick={() => setIsEditingAvatar(true)}
+                    >
                       <User className="text-primary h-6 w-6" />
                     </div>
                   )}
@@ -255,17 +320,22 @@ export default function ProfilePage() {
                 <div className="flex flex-col items-center pb-6 mb-4 border-b">
                   {user.avatarEmoji && user.avatarColor ? (
                     <div
-                      className="rounded-full p-2 flex items-center justify-center mb-3"
+                      className="rounded-full p-2 flex items-center justify-center mb-3 cursor-pointer hover:scale-105 transition-transform"
                       style={{ backgroundColor: user.avatarColor, width: '5rem', height: '5rem' }}
+                      onClick={() => setIsEditingAvatar(true)}
                     >
                       <span className="text-4xl">{user.avatarEmoji}</span>
                     </div>
                   ) : (
-                    <div className="bg-primary/10 rounded-full p-4 mb-3">
+                    <div
+                      className="bg-primary/10 rounded-full p-4 mb-3 cursor-pointer hover:scale-105 transition-transform"
+                      onClick={() => setIsEditingAvatar(true)}
+                    >
                       <User className="text-primary h-12 w-12" />
                     </div>
                   )}
                   <span className="text-lg font-medium">{user.username}</span>
+                  <span className="text-sm text-muted-foreground">Click your avatar to change it!</span>
                 </div>
 
                 <div className="border-b pb-3 group hover:bg-slate-50 p-2 rounded-md transition-colors">
@@ -306,63 +376,14 @@ export default function ProfilePage() {
                   <span className="text-3xl font-bold text-primary">{likedCreations.length}</span>
                   <span className="text-sm text-muted-foreground mt-1">Liked Items</span>
                 </div>
-
-                {(user.isAdmin ?? false) ? (
-                  <div className="col-span-2 p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <Award className="h-5 w-5 text-indigo-600" />
-                        <span className="font-medium text-indigo-800">Administrator</span>
-                      </div>
-                      <Badge className="bg-indigo-500/20 text-indigo-600 hover:bg-indigo-500/30 border border-indigo-500/50">
-                        <Award className="h-3 w-3 mr-1 fill-indigo-500" />
-                        ADMIN
-                      </Badge>
-                    </div>
-                    <div className="mt-2">
-                      <p className="text-sm text-indigo-700 font-medium mb-1">Admin privileges:</p>
-                      <ul className="text-xs text-indigo-700 list-disc list-inside space-y-0.5">
-                        <li>Manage moderator applications</li>
-                        <li>Full platform administration</li>
-                        <li>Content moderation</li>
-                      </ul>
-                    </div>
-                  </div>
-                ) : user.isModerator ? (
-                  <div className="col-span-2 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <Shield className="h-5 w-5 text-amber-600" />
-                        <span className="font-medium text-amber-800">Moderator Status</span>
-                      </div>
-                      <Badge className="bg-amber-500/20 text-amber-600 hover:bg-amber-500/30 border border-amber-500/50">
-                        <Shield className="h-3 w-3 mr-1 fill-amber-500" />
-                        PRO
-                      </Badge>
-                    </div>
-                    <div className="mt-2">
-                      <p className="text-sm text-amber-700 font-medium mb-1">Moderator privileges:</p>
-                      <ul className="text-xs text-amber-700 list-disc list-inside space-y-0.5">
-                        <li>Delete inappropriate comments</li>
-                        <li>Delete inappropriate creations</li>
-                      </ul>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="col-span-2 p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
-                    <div className="flex items-center justify-center mb-2">
-                      <Shield className="h-5 w-5 text-primary mr-2" />
-                      <span className="font-medium">Moderator Status</span>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-lg font-bold text-primary block">{moderatorApplicationStatus === "pending" ? "Pending" : "Not a Moderator"}</span>
-                      {moderatorApplicationStatus === "pending" && (
-                        <span className="text-xs text-muted-foreground mt-1 block">Your application is being reviewed</span>
-                      )}
-                    </div>
-                  </div>
-                )}
-
+                <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
+                  <span className="text-3xl font-bold text-primary">1</span>
+                  <span className="text-sm text-muted-foreground mt-1">User Level</span>
+                </div>
+                <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
+                  <span className="text-3xl font-bold text-primary">{user.isModerator ? "Yes" : "No"}</span>
+                  <span className="text-sm text-muted-foreground mt-1">Moderator</span>
+                </div>
               </div>
               <div className="mt-6">
                 {!user.isModerator && !(user.isAdmin ?? false) && moderatorApplicationStatus !== "pending" && moderatorApplicationStatus !== "rejected" && (
@@ -466,60 +487,85 @@ export default function ProfilePage() {
             </TabsList>
           </div>
 
-          {/* My Creations */}
-          <TabsContent value="my-creations" className="mt-0">
-            {creations.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="bg-primary/10 rounded-full p-5 mb-4">
-                  <Folder className="h-10 w-10 text-primary" strokeWidth={1.5} />
-                </div>
-                <div className="mb-8 flex flex-col items-center justify-center gap-4">
-
+       
+            {/* My Creations */}
+            <TabsContent value="my-creations" className="mt-0">
+              {creations.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="bg-primary/10 rounded-full p-5 mb-4">
+                    <Folder className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                  </div>
                   <h3 className="text-xl font-medium mb-2">No creations found</h3>
                   <p className="text-muted-foreground max-w-md">
+
                     You haven&apos;t created any content yet. Get started by exploring models and creating your first project!
+
                   </p>
+                  <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button>
                 </div>
-                <Button asChild className="shrink-0">
-                    <Link href="/creations/upload">
-                        <Plus className="mr-2 h-4 w-4" />
-                        Share Your Creation
-                    </Link>
-                </Button>
-                {/* <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button> */}
-
-              </div>
-            ) : (
-              <div className="mt-6">
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {creations.map((creation) => (
-                    <GalleryCard
-                      key={creation.creationID}
-                      id={creation.creationID}
-                      title={creation.title || "Untitled Creation"}
-                      summary={creation.summary || "No description"}
-                      url={`/creations/${creation.slug || creation.creationID}`}
-                      image={creation.imageUrl || "/placeholder-creation.png"}
-                    />
-                  ))}
+              ) : (
+                <div className="mt-6">
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {creations.map((creation) => (
+                      <GalleryCard
+                        key={creation.creationID}
+                        id={creation.creationID}
+                        title={creation.title || "Untitled Creation"}
+                        summary={creation.summary || "No description"}
+                        url={`/creations/${creation.creationID}`}
+                        image={creation.imageUrl || "/placeholder-creation.png"}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
-          </TabsContent>
+              )}
+            </TabsContent>
 
-          {/* My Thumbs Up */}
-          <TabsContent value="my-thumbs-up" className="mt-0">
-            {likedCreations.length === 0 ? (
+
+            {/* My Thumbs Up */}
+            <TabsContent value="my-thumbs-up" className="mt-0">
+              {likedCreations.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="bg-primary/10 rounded-full p-5 mb-4">
+                    <ThumbsUp className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-xl font-medium mb-2">No liked creations yet</h3>
+                  <p className="text-muted-foreground max-w-md">
+                    {likedText}
+                  </p>
+                  <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
+
+                </div>
+              ) : (
+                <div className="mt-6">
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {likedCreations.map((creation) => (
+                      <GalleryCard
+                        key={creation.creationID}
+                        id={creation.creationID}
+                        title={creation.title || "Untitled Creation"}
+                        summary={creation.summary || "No description"}
+                        url={`/creations/${creation.creationID}`}
+                        image={creation.imageUrl || "/placeholder-creation.png"}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </TabsContent>
+
+            {/* Custom Tab 1 */}
+            <TabsContent value="custom-tab-1" className="mt-0">
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <div className="bg-primary/10 rounded-full p-5 mb-4">
-                  <ThumbsUp className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                  <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
                 </div>
-                <h3 className="text-xl font-medium mb-2">No liked creations yet</h3>
+                <h3 className="text-xl font-medium mb-2">Custom Tab 1</h3>
                 <p className="text-muted-foreground max-w-md">
-                You haven&#39;t created any content yet. Explore the community creations to find inspiring projects!
+                  This is a placeholder for additional functionality that will be coming soon!
                 </p>
-                <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
               </div>
+
             ) : (
               <div className="mt-6">
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -575,6 +621,7 @@ export default function ProfilePage() {
           </TabsContent>
         </Tabs>
       </div>
+
     </div>
   );
 }

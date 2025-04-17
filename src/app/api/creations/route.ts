@@ -98,10 +98,6 @@ export async function POST(req: Request) {
     console.log('Prompts used length:', body.promptsUsed?.length || 0);
     console.log('Image URL length:', body.imageUrl?.length || 0);
 
-    // Store this for error handling later
-    // let generatedBaseSlug = '';
-    // let validationData = null;
-
     // 4. Validate the request body
     const validationResult = creationSchema.safeParse(body);
 
@@ -187,7 +183,7 @@ export async function POST(req: Request) {
       code?: string;
       message?: string;
     }
-    
+
     // Type guard to check if the error is a Prisma error
     function isPrismaError(err: unknown): err is PrismaError {
       return typeof err === 'object' && err !== null && 'code' in err;
@@ -215,7 +211,7 @@ export async function POST(req: Request) {
 
     const errorMessage = isPrismaError(error) ? error.message : 'Unknown error';
     const errorCode = isPrismaError(error) ? error.code : undefined;
-    
+
     return NextResponse.json(
       {
         error: "Failed to create creation",

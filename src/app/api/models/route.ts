@@ -34,7 +34,6 @@ async function ensureUniqueSlug(baseSlug: string): Promise<string> {
 
 const modelSchema = z.object({
   title: z.string().min(3).max(50),
-  slug: z.string().min(3).max(50).regex(/^[a-z0-9-]+$/),
   repoLink: z.string().url().min(1),
   summary: z.string().min(10).max(400),
   fullDescription: z.string().min(10),
@@ -86,17 +85,25 @@ export async function POST(request: Request) {
     const data = validationResult.data
 
     // 5. Generate and ensure unique slug if needed
-    let slug = data.slug;
-    if (!slug) {
-      const baseSlug = generateSlug(data.title);
-      slug = await ensureUniqueSlug(baseSlug);
+    const baseSlug = generateSlug(data.title);
+    // console log the baseSlug
+    console.log('Generated slug:', baseSlug, 'Length:', baseSlug.length);
+
+    // Truncate slug if too long
+    let slugToUse = baseSlug;
+    if (slugToUse.length > 45) { // Leave room for uniqueness suffix
+      slugToUse = slugToUse.substring(0, 45);
+      console.log('Truncated slug:', slugToUse);
     }
+
+    const uniqueSlug = await ensureUniqueSlug(slugToUse);
+    console.log('Final unique slug:', uniqueSlug, 'Length:', uniqueSlug.length);
 
     // 6. Create the model
     const model = await prisma.model.create({
       data: {
         title: data.title,
-        slug: slug,
+        slug: uniqueSlug,
         userID: userID,
         repoLink: data.repoLink,
         summary: data.summary,
@@ -116,7 +123,7 @@ export async function POST(request: Request) {
         useCases: [],
         downloadFilePath: "",
         videoFilePath: "",
-        imageUrl: "https://placehold.co/600x400",
+        imageUrl: "https://placehold.co/600x400.png",
       },
     })
 

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
+import { GalleryCard } from "@/components/GalleryCard";
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { getModel } from "@/actions/models/getModel";
@@ -121,8 +122,28 @@ export default async function Page({ params }: PageProps) {
           } : undefined}
           tags={model.tags}
           comments={formattedComments}
+
           isLiked={isLikedByCurrentUser}
           isDisliked={isDisikedByCurrentUser}
+          itemSlug={model.slug}
+          creatorId={model.user?.userID || 0}
+          relatedItems={
+            model.modelCreations.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {model.modelCreations.map((creation) => (
+                  <GalleryCard
+                    key={creation.creationID}
+                    id={creation.creationID}
+                    title={creation.title}
+                    summary={creation.summary || ""}
+                    url={`/creations/${creation.slug}`}
+                    image={creation.imageUrl || "/placeholder-creation.png"}
+                  />
+                ))}
+              </div>
+            ) : null
+          }
+
         />
       </div>
     </section>
