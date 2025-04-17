@@ -16,14 +16,24 @@ const About4 = () => {
         </div>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           <img
-            src="https://shadcnblocks.com/images/block/placeholder-1.svg"
+            src="https://shadcnblocks.com/images/block/placeholder-4.svg"
             alt="placeholder"
             className="max-h-80 w-full object-cover"
           />
           <img
-            src="https://shadcnblocks.com/images/block/placeholder-2.svg"
+            src="/University_College_London_logo.svg.png"
+            alt="UCL"
+            className="max-h-80 w-full object-cover"
+          />
+          <img
+            src="https://shadcnblocks.com/images/block/placeholder-6.svg"
             alt="placeholder"
             className="max-h-80 w-full object-cover"
+          />
+          <img
+            src="/IBM_logo.svg.png"
+            alt="IBM"
+            className="center max-h-80 w-full object-cover"
           />
           <img
             src="https://shadcnblocks.com/images/block/placeholder-3.svg"
@@ -31,17 +41,7 @@ const About4 = () => {
             className="max-h-80 w-full object-cover"
           />
           <img
-            src="https://shadcnblocks.com/images/block/placeholder-4.svg"
-            alt="placeholder"
-            className="max-h-80 w-full object-cover"
-          />
-          <img
-            src="https://shadcnblocks.com/images/block/placeholder-5.svg"
-            alt="placeholder"
-            className="max-h-80 w-full object-cover"
-          />
-          <img
-            src="https://shadcnblocks.com/images/block/placeholder-6.svg"
+            src="/Intel_logo_2023.svg.png"
             alt="placeholder"
             className="max-h-80 w-full object-cover"
           />
