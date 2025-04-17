@@ -71,10 +71,6 @@ export async function POST(request: Request) {
     // 3. Parse the request body
     const body = await request.json()
 
-    // Add debug logging
-    console.log('Description length:', body.fullDescription?.length || 0)
-    console.log('Description preview:', body.fullDescription?.substring(0, 100) + '...')
-
     // 4. Validate the request body
     const validationResult = modelSchema.safeParse(body)
 
@@ -102,12 +98,6 @@ export async function POST(request: Request) {
     const uniqueSlug = await ensureUniqueSlug(slugToUse);
     console.log('Final unique slug:', uniqueSlug, 'Length:', uniqueSlug.length);
 
-    // let slug = data.slug;
-    // if (!slug) {
-    //   const baseSlug = generateSlug(data.title);
-    //   slug = await ensureUniqueSlug(baseSlug);
-    // }
-
     // 6. Create the model
     const model = await prisma.model.create({
       data: {
@@ -132,7 +122,7 @@ export async function POST(request: Request) {
         useCases: [],
         downloadFilePath: "",
         videoFilePath: "",
-        imageUrl: "https://placehold.co/600x400",
+        imageUrl: "https://placehold.co/600x400.png",
       },
     })
 
