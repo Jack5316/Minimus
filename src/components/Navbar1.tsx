@@ -396,7 +396,7 @@ const renderMobileMenuItem = (item: MenuItem) => {
 
   return (
     <div key={item.title} className="py-1">
-      <h3 className="text-md font-semibold mb-2">
+      <h3 className="text-md font-semibold mb-10">
         <a href={item.url}>
           {item.title}
         </a>
