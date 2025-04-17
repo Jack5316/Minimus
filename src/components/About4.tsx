@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Plus } from "lucide-react";
 
 const About4 = () => {
   return (
@@ -11,7 +10,7 @@ const About4 = () => {
             About Minimis
           </h1>
           <p className="text-xl font-medium text-muted-foreground">
-            An open, free, and easy‑to‑use AI learning platform built for UK schools and students (ages 7–18) by UCL students.
+            An open, free, and easy‑to‑use AI platform built for UK schools and students (ages 7–18) by UCL students.
           </p>
         </div>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
