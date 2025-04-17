@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 const About4 = () => {
   return (
@@ -81,10 +83,14 @@ const About4 = () => {
             Ready to Contribute?
             <br />
             <span className="text-lg font-normal text-muted-foreground mt-2 block">
-              —invite educators, developers and institutions to share tutorials, models and ideas.
+              invite educators, developers and institutions to share tutorials, models and ideas.
             </span>
           </h3>
-          <Button size="lg">Join the Community</Button>
+          <Button asChild className="shrink-0">
+              <Link href="/signup">
+                  Join the Community
+              </Link>
+          </Button>
         </div>
       </div>
     </section>
