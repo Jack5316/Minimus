@@ -13,8 +13,6 @@ export async function GET() {
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get("session")?.value;
 
-    console.log("Session token in /api/user/comments:", sessionToken ? "Token exists" : "No token");
-
     if (!sessionToken) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -23,9 +21,7 @@ export async function GET() {
     let tokenData;
     try {
       tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
-      console.log("Token verified, userID:", tokenData.userID);
     } catch (jwtError) {
-      console.error("JWT verification error:", jwtError);
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
     
@@ -36,8 +32,6 @@ export async function GET() {
       return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
     }
 
-    console.log("Fetching comments for user ID:", userID);
-    
     // Find all comments from this user
     try {
       const comments = await prisma.modelCreationComments.findMany({
@@ -59,7 +53,6 @@ export async function GET() {
         }
       });
       
-      console.log(`Found ${comments.length} comments`);
       
       // Format the comments for the frontend
       const formattedComments = comments.map(comment => ({
@@ -73,14 +66,10 @@ export async function GET() {
       
       return NextResponse.json({ comments: formattedComments });
     } catch (prismaError) {
-      console.error("Prisma error fetching user comments:", prismaError);
-      
       // As a fallback, return empty array instead of error
-      console.log("Returning empty array as fallback");
       return NextResponse.json({ comments: [] });
     }
   } catch (error) {
-    console.error("Error fetching user comments:", error);
     return NextResponse.json({ error: "Failed to fetch user comments" }, { status: 500 });
   }
 }

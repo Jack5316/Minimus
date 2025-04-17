@@ -72,9 +72,6 @@ export async function POST(request: Request) {
     // 3. Parse the request body
     const body = await request.json()
 
-    // Add debug logging
-    console.log('Description length:', body.fullDescription?.length || 0)
-    console.log('Description preview:', body.fullDescription?.substring(0, 100) + '...')
 
     // 4. Validate the request body
     const validationResult = modelSchema.safeParse(body)
@@ -130,7 +127,6 @@ export async function POST(request: Request) {
     })
 
   } catch (error) {
-    console.error("Error creating model:", error)
     return NextResponse.json(
       { error: "Failed to create model" },
       { status: 500 }
