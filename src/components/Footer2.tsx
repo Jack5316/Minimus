@@ -43,6 +43,12 @@ const Footer2 = ({
       ],
     },
     {
+      title: "Resources",
+      links: [
+        { text: "Help & FAQs", url: "/help" }
+      ],
+    },
+    {
       title: "About",
       links: [
         { text: "About Us", url: "#" },
@@ -67,7 +73,7 @@ const Footer2 = ({
     <section className="py-32">
       <div className="container">
         <footer>
-          <div className="grid grid-cols-2 gap-8 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-8 lg:grid-cols-6">
             <div className="col-span-2 mb-8 lg:mb-0">
               <div className="flex items-center gap-2 lg:justify-start">
                 <a href="#">
