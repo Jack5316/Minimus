@@ -39,20 +39,19 @@ const Footer2 = ({
         { text: "Home", url: "/" },
         { text: "AI Models", url: "/models" },
         { text: "Creations", url: "/creations" },
-        { text: "Contribute", url: "#" },
       ],
     },
     {
-      title: "Resources",
+      title: "Contribute",
       links: [
-        { text: "Help & FAQs", url: "/help" }
+        { text: "Upload Model", url: "/models/upload" },
+        { text: "Upload Creation", url: "/creations/upload" },
       ],
     },
     {
       title: "About",
       links: [
-        { text: "About Us", url: "#" },
-        { text: "Team", url: "#" },
+        { text: "About Us", url: "/about" },
         { text: "Contact", url: "/contact" },
       ],
     },
