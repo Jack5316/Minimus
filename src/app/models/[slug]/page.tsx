@@ -1,6 +1,5 @@
 import { Home } from "lucide-react";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 
 import {
   Breadcrumb,
@@ -14,37 +13,13 @@ import { ContentDisplay } from "@/components/ContentDisplay";
 import { Metadata } from 'next';
 import { GalleryCard } from "@/components/GalleryCard";
 
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { getModel } from "@/actions/models/getModel";
+
 interface PageProps {
   params: Promise<{
     slug: string;
   }>;
-}
-
-async function getModel(slug: string) {
-  const model = await prisma.model.findUnique({
-    where: { slug },
-    include: {
-      user: true,
-      license: true,
-      modelComments: {
-        include: {
-          user: true
-        }
-      },
-      modelCreations: {
-        include: {
-          user: true
-        }
-      },
-      tags: true
-    },
-  });
-
-  if (!model) {
-    return null;
-  }
-  console.log("Model data:", JSON.stringify(model, null, 2));
-  return model;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -69,12 +44,38 @@ export default async function Page({ params }: PageProps) {
     notFound();
   }
 
+  // Calculate total upvotes
+  const upvoteCount = model.upvotes.reduce(
+    (acc, upvote) => acc + (upvote.isLiked ? 1 : 0),
+    0
+  );
+
+  // Calculate total downvotes
+  const downvoteCount = model.downvotes.reduce(
+    (acc, downvote) => acc + (downvote.isDisliked ? 1 : 0),
+    0
+  );
+  
+  //get user ID from cookie data
+  const userIdString = (await getUserCookieData())?.userID || null;
+  const userId = userIdString ? parseInt(userIdString) : null;
+
+  // Check if current user has liked this model
+  const isLikedByCurrentUser = model.upvotes.some(
+    upvote => upvote.userID === userId && upvote.isLiked
+  );
+
+  // Check if current user has disliked this model
+  const isDisikedByCurrentUser = model.downvotes.some(
+    downvote => downvote.userID === userId && downvote.isDisliked
+  );
+
   // Map comments to match the expected structure
   const formattedComments = model.modelComments.map(comment => ({
     id: comment.commentID,
     content: comment.commentContent,
     user: comment.user,
-    createdAt: new Date() // Model comments don't have createdAt in schema
+    createdAt: comment.createdAt || new Date()
   }));
 
   return (
@@ -106,8 +107,8 @@ export default async function Page({ params }: PageProps) {
           timePosted={model.createdAt || new Date()}
           mainContent={model.fullDescription}
           imageUrl={model.imageUrl}
-          upvotes={model.numberOfUpvote || 0}
-          downvotes={model.numberOfDownvote || 0}
+          upvotes={upvoteCount}
+          downvotes={downvoteCount}
           commentsCount={model.modelComments.length}
           contentType="model"
           modelType={model.modelType}
@@ -121,6 +122,9 @@ export default async function Page({ params }: PageProps) {
           } : undefined}
           tags={model.tags}
           comments={formattedComments}
+
+          isLiked={isLikedByCurrentUser}
+          isDisliked={isDisikedByCurrentUser}
           itemSlug={model.slug}
           creatorId={model.user?.userID || 0}
           relatedItems={
@@ -139,6 +143,7 @@ export default async function Page({ params }: PageProps) {
               </div>
             ) : null
           }
+
         />
       </div>
     </section>
