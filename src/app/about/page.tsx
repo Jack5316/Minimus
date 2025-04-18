@@ -1,7 +1,5 @@
+import { About4 } from "@/components/About4";
+
 export default function About() {
-    return (
-        <div>
-        <h1>About</h1>
-        </div>
-    );
+    return <About4 />;
 }
