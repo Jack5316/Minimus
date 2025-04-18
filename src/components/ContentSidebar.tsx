@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Github } from "lucide-react";
+import { Github, Download } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 interface ContentSidebarProps {
@@ -21,6 +21,7 @@ interface ContentSidebarProps {
   modelDifficulty?: string;
   hardwareReqs?: string;
   repoLink?: string;
+  downloadLink?: string;
 
   // Creation-specific props
   modelName?: string;
@@ -39,7 +40,8 @@ export function ContentSidebar({
   modelSize,
   modelDifficulty,
   hardwareReqs,
-  repoLink,
+  repoLink = "#", // Default value for testing
+  downloadLink = "#", // Default value for testing
   modelName,
   modelSlug,
   className,
@@ -142,21 +144,23 @@ export function ContentSidebar({
             </div>
           )}
 
-          {/* Repository link for models */}
-          {repoLink && (
-            <>
-              <Separator className="my-4" />
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Repository</p>
-                <Button asChild variant="default" className="w-full">
-                  <a href={repoLink} target="_blank" rel="noopener noreferrer">
-                    <Github className="mr-2 h-4 w-4" />
-                    View Repository
-                  </a>
-                </Button>
-              </div>
-            </>
-          )}
+          {/* Action buttons - always shown for testing */}
+          <Separator className="my-4" />
+          <div className="space-y-3">
+            <Button asChild variant="default" className="w-full">
+              <a href={downloadLink} download>
+                <Download className="mr-2 h-4 w-4" />
+                Download {isModel ? "Model" : "Creation"}
+              </a>
+            </Button>
+
+            <Button asChild variant="outline" className="w-full">
+              <a href={repoLink} target="_blank" rel="noopener noreferrer">
+                <Github className="mr-2 h-4 w-4" />
+                View Repository
+              </a>
+            </Button>
+          </div>
 
           {/* Tags section */}
           {tags.length > 0 && (
