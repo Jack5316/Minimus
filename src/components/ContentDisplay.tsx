@@ -12,11 +12,13 @@ import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
 import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BookOpen, MessageSquare, Sparkles } from "lucide-react";
 
 import { likeModel } from "@/actions/models/[modelSlug]/likeModel";
 import { dislikeModel } from "@/actions/models/[modelSlug]/dislikeModel";
 
-import { useRouter } from "next/navigation"; 
+import { useRouter } from "next/navigation";
 
 
 interface ContentDisplayProps {
@@ -145,55 +147,55 @@ export function ContentDisplay({
 
     if (isModel) {
 
-      try {      
+      try {
         await likeModel(id, parseInt(userID), !liked);
         const newLikeStatus = !liked;
-  
+
         // Toggle the liked state & update current upvote
         setLiked(newLikeStatus);
         setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1)); // Update the upvote count based on the new liked state
-        
+
         //only allow the user to like or dislike the model once
         if (newLikeStatus && disliked) {
           setCurrentDownvotes((currentDownvotes) => (disliked ? currentDownvotes - 1: currentDownvotes));
-          const newDislikeStatus = false; 
+          const newDislikeStatus = false;
           setDisliked(newDislikeStatus); // If the user liked the model, set disliked to false
           await dislikeModel(id, parseInt(userID), newDislikeStatus);
         }
-        
+
         return;
-  
+
       } catch (error) {
         console.error("Error liking/unliking model:", error);
         return;
-  
+
       } finally {
         setLoading(false);
       }
     } else {
 
-      try {      
+      try {
         await likeCreation(id, parseInt(userID), !liked);
         const newLikeStatus = !liked;
-  
+
         // Toggle the liked state & update current upvote
         setLiked(newLikeStatus);
         setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1)); // Update the upvote count based on the new liked state
-        
+
         //only allow the user to like or dislike the creation once
         if (newLikeStatus && disliked) {
           setCurrentDownvotes((currentDownvotes) => (disliked ? currentDownvotes - 1: currentDownvotes));
-          const newDislikeStatus = false; 
+          const newDislikeStatus = false;
           setDisliked(newDislikeStatus); // If the user liked the creation, set disliked to false
           await dislikeCreation(id, parseInt(userID), newDislikeStatus);
         }
-        
+
         return;
-  
+
       } catch (error) {
         console.error("Error liking/unliking creation:", error);
         return;
-  
+
       } finally {
         setLoading(false);
       }
@@ -219,25 +221,25 @@ export function ContentDisplay({
       try {
         await dislikeModel(id, parseInt(userID), !disliked);
         const newDislikeStatus = !disliked;
-  
+
         // Toggle the disliked state & update current downvote
         setDisliked(newDislikeStatus); // Toggle the disliked state
         setCurrentDownvotes((currentDownvotes) => (newDislikeStatus ? currentDownvotes + 1 : currentDownvotes - 1)); // Update the upvote count based on the new disliked state
-        
+
         //only allow the user to like or dislike the model once
         if (newDislikeStatus && liked) {
           setCurrentUpvotes((currentUpvotes) => (liked ? currentUpvotes - 1 : currentUpvotes));
-          const newLikeStatus = false; 
+          const newLikeStatus = false;
           setLiked(newLikeStatus); // If the user liked the model, set liked to false
           await likeModel(id, parseInt(userID), newLikeStatus);
         }
-        
+
         return;
-  
+
       } catch (error) {
         console.error("Error disliking/undisliking model:", error);
         return;
-  
+
       } finally {
         setLoading(false);
       }
@@ -248,25 +250,25 @@ export function ContentDisplay({
       try {
         await dislikeCreation(id, parseInt(userID), !disliked);
         const newDislikeStatus = !disliked;
-  
+
         // Toggle the disliked state & update current downvote
         setDisliked(newDislikeStatus); // Toggle the disliked state
         setCurrentDownvotes((currentDownvotes) => (newDislikeStatus ? currentDownvotes + 1 : currentDownvotes - 1)); // Update the upvote count based on the new disliked state
-        
+
         //only allow the user to like or dislike the creation once
         if (newDislikeStatus && liked) {
           setCurrentUpvotes((currentUpvotes) => (liked ? currentUpvotes - 1 : currentUpvotes));
-          const newLikeStatus = false; 
+          const newLikeStatus = false;
           setLiked(newLikeStatus); // If the user liked the creation, set liked to false
           await likeCreation(id, parseInt(userID), newLikeStatus);
         }
-        
+
         return;
-  
+
       } catch (error) {
         console.error("Error disliking/undisliking creation:", error);
         return;
-  
+
       } finally {
         setLoading(false);
       }
