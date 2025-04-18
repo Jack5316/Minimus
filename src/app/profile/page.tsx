@@ -21,6 +21,7 @@ interface MinimisUser extends PrismaMinimisUser {
 // Define interface for creation data
 interface CreationData {
   creationID: number;
+  slug?: string;
   title?: string;
   summary?: string;
   description?: string;
@@ -91,6 +92,7 @@ export default function ProfilePage() {
             console.log("Raw creation data:", creation);
             return {
               creationID: typeof creation.creationID === 'string' ? parseInt(creation.creationID) : creation.creationID,
+              slug: creation.slug,
               title: creation.title || "Untitled Creation",
               summary: creation.summary || creation.description?.substring(0, 100) || "No description",
               imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
@@ -452,9 +454,10 @@ export default function ProfilePage() {
                       <GalleryCard
                         key={creation.creationID}
                         id={creation.creationID}
+                        slug={creation.slug}
                         title={creation.title || "Untitled Creation"}
                         summary={creation.summary || "No description"}
-                        url={`/creations/${creation.creationID}`}
+                        url={`/creations/${creation.slug}`}
                         image={creation.imageUrl || "/placeholder-creation.png"}
                       />
                     ))}
@@ -485,7 +488,7 @@ export default function ProfilePage() {
                         id={creation.creationID}
                         title={creation.title || "Untitled Creation"}
                         summary={creation.summary || "No description"}
-                        url={`/creations/${creation.creationID}`}
+                        url={`/creations/${creation.slug}`}
                         image={creation.imageUrl || "/placeholder-creation.png"}
                       />
                     ))}
