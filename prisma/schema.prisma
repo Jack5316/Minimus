@@ -26,10 +26,13 @@ model MinimisUser {
   modelCreationComments ModelCreationComments[]
 
   modelCreationUpvote   ModelCreationUpvote[]
+  modelCreationDownvote ModelCreationDownvote[]
+
+  modelUpvote           ModelUpvote[]
+  modelDownvote         ModelDownvote[]
 
   Model                 Model[]
   moderatorApplications ModeratorApplication[]
-  modelCreationDownvote ModelCreationDownvote[]
   moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
 }
 
@@ -67,6 +70,8 @@ model Model {
   modelComments       ModelComment[]
   modelCreations      ModelCreation[]
   tags                ModelTag[]      @relation("ModelToTag")
+  upvotes             ModelUpvote[]
+  downvotes           ModelDownvote[]
 }
 
 model ModelComment {
@@ -133,11 +138,30 @@ model ModelCreation {
   tags             CreationTag[]           @relation("CreationToTag")
 }
 
+model ModelUpvote {
+  modelID Int
+  userID     Int
+  isLiked    Boolean       @default(false)
+  model      Model         @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user       MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+
+  @@id([userID, modelID])
+}
+
+model ModelDownvote {
+  modelID Int
+  userID     Int
+  isDisliked    Boolean       @default(false)
+  model      Model         @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user       MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+
+  @@id([userID, modelID])
+}
+
 model ModelCreationUpvote {
   creationID Int
   userID     Int
   isLiked    Boolean       @default(false)
-  createdAt  DateTime      @default(now())
   creation   ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user       MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
 

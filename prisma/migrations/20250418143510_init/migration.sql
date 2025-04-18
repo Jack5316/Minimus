@@ -126,11 +126,28 @@ CREATE TABLE "ModelCreation" (
 );
 
 -- CreateTable
+CREATE TABLE "ModelUpvote" (
+    "modelID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "isLiked" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "ModelUpvote_pkey" PRIMARY KEY ("userID","modelID")
+);
+
+-- CreateTable
+CREATE TABLE "ModelDownvote" (
+    "modelID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "isDisliked" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "ModelDownvote_pkey" PRIMARY KEY ("userID","modelID")
+);
+
+-- CreateTable
 CREATE TABLE "ModelCreationUpvote" (
     "creationID" INTEGER NOT NULL,
     "userID" INTEGER NOT NULL,
     "isLiked" BOOLEAN NOT NULL DEFAULT false,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "ModelCreationUpvote_pkey" PRIMARY KEY ("userID","creationID")
 );
@@ -272,6 +289,18 @@ ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_modelID_fkey" FOREIGN 
 
 -- AddForeignKey
 ALTER TABLE "ModelCreation" ADD CONSTRAINT "ModelCreation_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelUpvote" ADD CONSTRAINT "ModelUpvote_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelUpvote" ADD CONSTRAINT "ModelUpvote_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelDownvote" ADD CONSTRAINT "ModelDownvote_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelDownvote" ADD CONSTRAINT "ModelDownvote_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ModelCreationUpvote" ADD CONSTRAINT "ModelCreationUpvote_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
