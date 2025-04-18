@@ -21,6 +21,7 @@ interface MinimisUser extends PrismaMinimisUser {
 // Define interface for creation data
 interface CreationData {
   creationID: number;
+  slug?: string;
   title?: string;
   summary?: string;
   description?: string;
@@ -31,8 +32,8 @@ interface CreationData {
 const avatarDescription = "Pick a fun emoji and color to represent you!";
 
 // Replace unescaped entities in the content
-const upgradeText = "You haven&apos;t created any content yet. Get started by exploring models and creating your first project!";
-const likedText = "You haven&apos;t liked any creations yet. Explore the community creations to find inspiring projects!";
+//const upgradeText = `You haven&apos;t created any content yet. Get started by exploring models and creating your first project!`;
+//const likedText = "You haven&apos;t liked any creations yet. Explore the community creations to find inspiring projects!";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -91,6 +92,7 @@ export default function ProfilePage() {
             console.log("Raw creation data:", creation);
             return {
               creationID: typeof creation.creationID === 'string' ? parseInt(creation.creationID) : creation.creationID,
+              slug: creation.slug,
               title: creation.title || "Untitled Creation",
               summary: creation.summary || creation.description?.substring(0, 100) || "No description",
               imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
@@ -122,6 +124,7 @@ export default function ProfilePage() {
             return {
               creationID: typeof creation.creationID === 'string' ? parseInt(creation.creationID) : creation.creationID,
               title: creation.title || "Untitled Creation",
+              slug: creation.slug,
               summary: creation.summary || creation.description?.substring(0, 100) || "No description",
               imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
             };
@@ -441,7 +444,7 @@ export default function ProfilePage() {
                   </div>
                   <h3 className="text-xl font-medium mb-2">No creations found</h3>
                   <p className="text-muted-foreground max-w-md">
-                    {upgradeText}
+                    `You haven&apos;t created any content yet. Get started by exploring models and creating your first project!`
                   </p>
                   <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations/upload')}>Create New Project</Button>
                 </div>
@@ -452,9 +455,10 @@ export default function ProfilePage() {
                       <GalleryCard
                         key={creation.creationID}
                         id={creation.creationID}
+                        slug={creation.slug}
                         title={creation.title || "Untitled Creation"}
                         summary={creation.summary || "No description"}
-                        url={`/creations/${creation.creationID}`}
+                        url={`/creations/${creation.slug}`}
                         image={creation.imageUrl || "/placeholder-creation.png"}
                       />
                     ))}
@@ -472,7 +476,7 @@ export default function ProfilePage() {
                   </div>
                   <h3 className="text-xl font-medium mb-2">No liked creations yet</h3>
                   <p className="text-muted-foreground max-w-md">
-                    {likedText}
+                  You haven&apos;t liked any creations yet. Explore the community creations to find inspiring projects!
                   </p>
                   <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
                 </div>
@@ -483,9 +487,10 @@ export default function ProfilePage() {
                       <GalleryCard
                         key={creation.creationID}
                         id={creation.creationID}
+                        slug={creation.slug}
                         title={creation.title || "Untitled Creation"}
                         summary={creation.summary || "No description"}
-                        url={`/creations/${creation.creationID}`}
+                        url={`/creations/${creation.slug}`}
                         image={creation.imageUrl || "/placeholder-creation.png"}
                       />
                     ))}

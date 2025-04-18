@@ -47,25 +47,26 @@ export async function GET() {
           isLiked: true  // Only get upvotes where isLiked is true
         },
         include: {
-          creation: {
-            include: {
-              model: {
-                select: {
-                  title: true,
-                  modelType: true
-                }
-              }
-            }
-          }
+          creation: true,
+            // include: {
+            //   model: {
+            //     select: {
+            //       title: true,
+            //       modelType: true
+            //     }
+            //   }
+            // }
+          },
         }
-      });
+      );
       
       console.log(`Found ${likes.length} liked creations`);
+      console.log("Likes data:", likes);
       
       // Extract the creations from the likes
       const creations = likes.map(like => like.creation);
       
-      console.log("Returning creations with IDs:", creations.map(c => c.creationID));
+      console.log("Returning creations with id:", creations.map(c => c.creationID));
       
       return NextResponse.json({ creations });
     } catch (prismaError) {
