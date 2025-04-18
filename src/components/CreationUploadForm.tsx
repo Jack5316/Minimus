@@ -28,6 +28,9 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import { TiptapEditor } from "@/components/ui/tiptap-editor"
+import { Progress } from "@/components/ui/progress"
+import { cn } from "@/lib/utils"
+import { Upload, X, FileIcon, ImageIcon } from "lucide-react"
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { createCreation } from "@/actions/creations/createCreations";
@@ -47,6 +50,16 @@ const creationFormSchema = z.object({
   licenseId: z.string().min(1, "Please select a license"),
 })
 
+// File type
+interface FileWithProgress {
+  file: File;
+  id: string;
+  progress: number;
+  uploaded: boolean;
+  error?: string;
+  url?: string;
+}
+
 type CreationFormValues = z.infer<typeof creationFormSchema>
 
 interface CreationUploadFormProps {
@@ -65,6 +78,10 @@ interface CreationUploadFormProps {
 export function CreationUploadForm({ initialData, isEditing = false }: CreationUploadFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [files, setFiles] = useState<FileWithProgress[]>([])
+  const [photos, setPhotos] = useState<FileWithProgress[]>([])
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false)
+  const [isDraggingPhotos, setIsDraggingPhotos] = useState(false)
 
   const form = useForm<CreationFormValues>({
     resolver: zodResolver(creationFormSchema),
@@ -77,6 +94,152 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
     },
   })
 
+  // Handle file upload
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, type: 'files' | 'photos') => {
+    const selectedFiles = event.target.files;
+    if (selectedFiles) {
+      if (type === 'files') {
+        addFiles(Array.from(selectedFiles), type);
+      } else {
+        // Filter for image files
+        const imageFiles = Array.from(selectedFiles).filter(file =>
+          file.type.startsWith('image/')
+        );
+
+        if (imageFiles.length !== selectedFiles.length) {
+          toast.error("Some files were skipped because they are not images");
+        }
+
+        addFiles(imageFiles, type);
+      }
+    }
+    // Reset the input
+    event.target.value = '';
+  };
+
+  // Handle drag and drop
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>, type: 'files' | 'photos') => {
+    e.preventDefault();
+    if (type === 'files') {
+      setIsDraggingFiles(true);
+    } else {
+      setIsDraggingPhotos(true);
+    }
+  };
+
+  const handleDragLeave = (type: 'files' | 'photos') => {
+    if (type === 'files') {
+      setIsDraggingFiles(false);
+    } else {
+      setIsDraggingPhotos(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, type: 'files' | 'photos') => {
+    e.preventDefault();
+
+    if (type === 'files') {
+      setIsDraggingFiles(false);
+    } else {
+      setIsDraggingPhotos(false);
+    }
+
+    if (e.dataTransfer.files) {
+      if (type === 'files') {
+        addFiles(Array.from(e.dataTransfer.files), type);
+      } else {
+        // Filter for image files
+        const imageFiles = Array.from(e.dataTransfer.files).filter(file =>
+          file.type.startsWith('image/')
+        );
+
+        if (imageFiles.length !== e.dataTransfer.files.length) {
+          toast.error("Some files were skipped because they are not images");
+        }
+
+        addFiles(imageFiles, type);
+      }
+    }
+  };
+
+  // Add files to state and simulate upload
+  const addFiles = (newFiles: File[], type: 'files' | 'photos') => {
+    const filesToAdd = newFiles.map(file => ({
+      file,
+      id: crypto.randomUUID(),
+      progress: 0,
+      uploaded: false,
+      url: type === 'photos' ? URL.createObjectURL(file) : undefined
+    }));
+
+    if (type === 'files') {
+      setFiles(prev => [...prev, ...filesToAdd]);
+    } else {
+      setPhotos(prev => [...prev, ...filesToAdd]);
+    }
+
+    // Simulate file upload progress for each file
+    filesToAdd.forEach(fileWithProgress => {
+      simulateFileUpload(fileWithProgress.id, type);
+    });
+  };
+
+  // Simulate file upload with progress
+  const simulateFileUpload = (fileId: string, type: 'files' | 'photos') => {
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.floor(Math.random() * 10) + 5;
+
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+
+        if (type === 'files') {
+          setFiles(prev =>
+            prev.map(f =>
+              f.id === fileId ? { ...f, progress: 100, uploaded: true } : f
+            )
+          );
+        } else {
+          setPhotos(prev =>
+            prev.map(f =>
+              f.id === fileId ? { ...f, progress: 100, uploaded: true } : f
+            )
+          );
+        }
+
+        toast.success(`${type === 'files' ? 'File' : 'Photo'} uploaded successfully`);
+      } else {
+        if (type === 'files') {
+          setFiles(prev =>
+            prev.map(f =>
+              f.id === fileId ? { ...f, progress } : f
+            )
+          );
+        } else {
+          setPhotos(prev =>
+            prev.map(f =>
+              f.id === fileId ? { ...f, progress } : f
+            )
+          );
+        }
+      }
+    }, 500);
+  };
+
+  // Remove a file
+  const removeFile = (fileId: string, type: 'files' | 'photos') => {
+    if (type === 'files') {
+      setFiles(prev => prev.filter(f => f.id !== fileId));
+    } else {
+      const fileToRemove = photos.find(f => f.id === fileId);
+      if (fileToRemove?.url) {
+        URL.revokeObjectURL(fileToRemove.url);
+      }
+      setPhotos(prev => prev.filter(f => f.id !== fileId));
+    }
+  };
+
   async function onSubmit(data: CreationFormValues) {
 
     const userData = await getUserCookieData();
@@ -84,7 +247,7 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
       window.location.href = "/login"
       return;
     }
-    
+
     try {
       setIsSubmitting(true);
 
@@ -113,6 +276,163 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+
+            {/* File Upload Section */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Files</h3>
+              <div
+                className={cn(
+                  "border-2 border-dashed rounded-lg p-6 transition-colors flex flex-col items-center justify-center gap-4",
+                  isDraggingFiles ? "border-primary bg-primary/5" : "border-muted-foreground/25"
+                )}
+                onDragOver={(e) => handleDragOver(e, 'files')}
+                onDragLeave={() => handleDragLeave('files')}
+                onDrop={(e) => handleDrop(e, 'files')}
+              >
+                <div className="flex flex-col items-center justify-center text-center">
+                  <Upload className="h-10 w-10 text-muted-foreground mb-2" />
+                  <h3 className="font-medium text-lg">Drag and drop your files</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Upload any related files for your creation
+                  </p>
+                  <Input
+                    type="file"
+                    className="hidden"
+                    id="creation-file-upload"
+                    multiple
+                    onChange={(e) => handleFileChange(e, 'files')}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => document.getElementById("creation-file-upload")?.click()}
+                    type="button"
+                  >
+                    Select Files
+                  </Button>
+                </div>
+              </div>
+
+              {/* List of uploaded files */}
+              {files.length > 0 && (
+                <div className="space-y-2 mt-4">
+                  <h4 className="text-sm font-medium">Files</h4>
+                  <div className="space-y-2">
+                    {files.map((file) => (
+                      <div key={file.id} className="border rounded-md p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <FileIcon className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm font-medium truncate max-w-[200px]">
+                              {file.file.name}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              ({(file.file.size / 1024 / 1024).toFixed(2)} MB)
+                            </span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6"
+                            onClick={() => removeFile(file.id, 'files')}
+                            type="button"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <Progress value={file.progress} className="h-1 w-full" />
+                        <div className="flex justify-end mt-1">
+                          <span className="text-xs text-muted-foreground">
+                            {file.uploaded ? "Completed" : `${file.progress}%`}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Separator />
+
+            {/* Photo Upload Section */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Photos</h3>
+              <div
+                className={cn(
+                  "border-2 border-dashed rounded-lg p-6 transition-colors flex flex-col items-center justify-center gap-4",
+                  isDraggingPhotos ? "border-primary bg-primary/5" : "border-muted-foreground/25"
+                )}
+                onDragOver={(e) => handleDragOver(e, 'photos')}
+                onDragLeave={() => handleDragLeave('photos')}
+                onDrop={(e) => handleDrop(e, 'photos')}
+              >
+                <div className="flex flex-col items-center justify-center text-center">
+                  <ImageIcon className="h-10 w-10 text-muted-foreground mb-2" />
+                  <h3 className="font-medium text-lg">Drag and drop your photos</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Upload images showcasing your creation
+                  </p>
+                  <Input
+                    type="file"
+                    className="hidden"
+                    id="creation-photo-upload"
+                    multiple
+                    accept="image/*"
+                    onChange={(e) => handleFileChange(e, 'photos')}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => document.getElementById("creation-photo-upload")?.click()}
+                    type="button"
+                  >
+                    Select Photos
+                  </Button>
+                </div>
+              </div>
+
+              {/* Photo preview grid */}
+              {photos.length > 0 && (
+                <div className="space-y-2 mt-4">
+                  <h4 className="text-sm font-medium">Photos</h4>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {photos.map((photo) => (
+                      <div key={photo.id} className="relative group">
+                        <div className="aspect-square rounded-md overflow-hidden border">
+                          {photo.url && (
+                            <img
+                              src={photo.url}
+                              alt={photo.file.name}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                          {/* Progress overlay */}
+                          {photo.progress < 100 && (
+                            <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center">
+                              <Progress value={photo.progress} className="h-1 w-3/4 mb-2" />
+                              <span className="text-xs font-medium">{photo.progress}%</span>
+                            </div>
+                          )}
+                        </div>
+                        {/* Delete button */}
+                        <Button
+                          variant="destructive"
+                          size="icon"
+                          className="h-6 w-6 absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => removeFile(photo.id, 'photos')}
+                          type="button"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Separator />
 
              {/* Model Selection Section */}
              <div className="space-y-4">
@@ -211,8 +531,6 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
             </div>
 
             <Separator />
-
-
 
             {/* License Selection Section */}
             <div className="space-y-4">
