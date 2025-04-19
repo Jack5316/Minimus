@@ -52,21 +52,17 @@ export function ContentSidebar({
   const isModel = modelType !== undefined;
 
 
-  const [sasUrl, setSasUrl] = useState<string>("#");
+  const [blobUrl, setBlobUrl] = useState<string>("#");
 
   // UseEffect to generate SAS URL once on mount or when generateSASToken changes
   useEffect(() => {
     const fetchSasUrl = async () => {
       const url = await generateSASToken();
-      setSasUrl(url);  // Update the state with the SAS URL
+      setBlobUrl(url);  // Update the state with the SAS URL
     };
     
     fetchSasUrl();  // This will trigger once when the component mounts
   }, [generateSASToken]); 
-
-  const storage_name = "minimisblobstorage"
-  const blobName = "COVID.jpg"; // Default value for testing
-  const blobUrl = `https://${storage_name}.blob.core.windows.net/test/${blobName}`;
 
 
   return (
@@ -169,7 +165,7 @@ export function ContentSidebar({
           <Separator className="my-4" />
           <div className="space-y-3">
             <Button asChild variant="default" className="w-full">
-              <a href={sasUrl} download>
+              <a href={blobUrl} download>
                 <Download className="mr-2 h-4 w-4" />
                 Download {isModel ? "Model" : "Creation"}
               </a>
