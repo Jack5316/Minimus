@@ -32,6 +32,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { InfoIcon, Upload, X, FileIcon, ImageIcon } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
+import Image from "next/image"
 
 import { getAllLicenses } from "@/actions/licenses/getAllLicenses";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
@@ -432,11 +433,16 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                       <div key={photo.id} className="relative group">
                         <div className="aspect-square rounded-md overflow-hidden border">
                           {photo.url && (
-                            <img
+                            <Image
                               src={photo.url}
                               alt={photo.file.name}
                               className="w-full h-full object-cover"
-                            />
+                              />
+                            // <img
+                            //   src={photo.url}
+                            //   alt={photo.file.name}
+                            //   className="w-full h-full object-cover"
+                            // />
                           )}
                           {/* Progress overlay */}
                           {photo.progress < 100 && (
