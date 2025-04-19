@@ -30,8 +30,8 @@ const About4 = () => {
             <Image
               src="/University_College_London_logo.svg.png"
               alt="UCL"
-              // width={800} // Set a specific width
-              // height={200} // Set a specific height
+              width={800} // Set a specific width
+              height={200} // Set a specific height
               className="max-h-80 w-full object-cover"
             />
             {/* <img
@@ -55,8 +55,8 @@ const About4 = () => {
             <Image
                 src="/IBM_logo.svg.png"
                 alt="IBM"
-                // width={800} // Set a specific width
-                // height={200} // Set a specific height
+                width={800} // Set a specific width
+                height={200} // Set a specific height
                 className="max-h-80 w-full object-cover"
               />
             {/* <img
@@ -80,8 +80,8 @@ const About4 = () => {
             <Image
               src="/Intel_logo_2023.svg.png"
               alt="Intel"
-              // width={800} // Set a specific width
-              // height={200} // Set a specific height
+              width={800} // Set a specific width
+              height={200} // Set a specific height
               className="max-h-80 w-full object-cover"
               />
             {/* <img
