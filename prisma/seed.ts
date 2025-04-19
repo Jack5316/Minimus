@@ -242,7 +242,8 @@ async function main() {
       timePosted: new Date('2025-02-20T19:45:00Z'),
       promptsUsed: "A futuristic cityscape at night",
       imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
-      licenseId: ccLicense.id
+      licenseId: ccLicense.id,
+      downloadFilePath: '/creations/art.exe'
     }
   });
 
@@ -261,7 +262,8 @@ async function main() {
       timePosted: new Date('2025-02-21T19:45:00Z'),
       promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
       imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
-      licenseId: mitLicense.id
+      licenseId: mitLicense.id,
+      downloadFilePath: '/creations/text.exe'
     }
   });
 
@@ -280,7 +282,8 @@ async function main() {
       timePosted: new Date('2025-02-22T19:45:00Z'),
       promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
       imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
-      licenseId: apacheLicense.id
+      licenseId: apacheLicense.id,
+      downloadFilePath: '/creations/transformers.exe'
     }
   });
 
@@ -308,7 +311,8 @@ print(multiply(2, 3))
       timePosted: new Date('2025-03-01T10:30:00Z'),
       promptsUsed: "Customized instructions for educational debugging",
       imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
-      licenseId: mitLicense.id
+      licenseId: mitLicense.id,
+      downloadFilePath: '/creations/python.exe'
     }
   });
 
