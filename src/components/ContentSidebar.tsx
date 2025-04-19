@@ -4,6 +4,9 @@ import { Separator } from "@/components/ui/separator";
 import { Github, Download } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
+import { generateSASToken } from "@/actions/blob/generateSASToken";
+
+import { useState, useEffect } from "react";
 interface ContentSidebarProps {
   // Common props
   summary?: string;
@@ -21,7 +24,7 @@ interface ContentSidebarProps {
   modelDifficulty?: string;
   hardwareReqs?: string;
   repoLink?: string;
-  downloadLink?: string;
+  downloadFilePath?: string;
 
   // Creation-specific props
   modelName?: string;
@@ -40,13 +43,31 @@ export function ContentSidebar({
   modelSize,
   modelDifficulty,
   hardwareReqs,
-  repoLink = "#", // Default value for testing
-  downloadLink = "#", // Default value for testing
+  repoLink, // Default value for testing
+  downloadFilePath, // Default value for testing
   modelName,
   modelSlug,
   className,
 }: ContentSidebarProps) {
   const isModel = modelType !== undefined;
+
+
+  const [sasUrl, setSasUrl] = useState<string>("#");
+
+  // UseEffect to generate SAS URL once on mount or when generateSASToken changes
+  useEffect(() => {
+    const fetchSasUrl = async () => {
+      const url = await generateSASToken();
+      setSasUrl(url);  // Update the state with the SAS URL
+    };
+    
+    fetchSasUrl();  // This will trigger once when the component mounts
+  }, [generateSASToken]); 
+
+  const storage_name = "minimisblobstorage"
+  const blobName = "COVID.jpg"; // Default value for testing
+  const blobUrl = `https://${storage_name}.blob.core.windows.net/test/${blobName}`;
+
 
   return (
     <div className={`sticky top-24 space-y-6 ${className || ""}`}>
@@ -148,7 +169,7 @@ export function ContentSidebar({
           <Separator className="my-4" />
           <div className="space-y-3">
             <Button asChild variant="default" className="w-full">
-              <a href={downloadLink} download>
+              <a href={sasUrl} download>
                 <Download className="mr-2 h-4 w-4" />
                 Download {isModel ? "Model" : "Creation"}
               </a>
