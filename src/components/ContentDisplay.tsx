@@ -35,9 +35,10 @@ interface ContentDisplayProps {
   mainContent?: string;
   secondaryContent?: string;
 
-  // Images
+  // Files
   imageUrl?: string;
   images?: { id: number; url: string; alt?: string }[];
+  downloadFilePath?: string;
 
   // Engagement
   upvotes: number;
@@ -88,6 +89,7 @@ export function ContentDisplay({
   secondaryContent,
   imageUrl,
   images,
+  downloadFilePath,
   upvotes,
   downvotes,
   commentsCount,
@@ -459,6 +461,7 @@ export function ContentDisplay({
           modelSize={isModel ? modelSize : undefined}
           modelDifficulty={isModel ? modelDifficulty : undefined}
           hardwareReqs={isModel ? hardwareReqs : undefined}
+          downloadFilePath={isModel ? downloadFilePath : undefined}
           repoLink={isModel ? repoLink : undefined}
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}

@@ -107,6 +107,7 @@ export default async function Page({ params }: PageProps) {
           timePosted={model.createdAt || new Date()}
           mainContent={model.fullDescription}
           imageUrl={model.imageUrl}
+          downloadFilePath={model.downloadFilePath}
           upvotes={upvoteCount}
           downvotes={downvoteCount}
           commentsCount={model.modelComments.length}
