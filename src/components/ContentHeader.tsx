@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback} from "@/components/ui/avatar";
-import { formatDistanceToNow } from "date-fns";
+import { ClientTime } from "@/components/ui/client-time";
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import {
@@ -72,7 +72,7 @@ export function ContentHeader({
           setIsCreator(parseInt(userData.userID) === creatorId);
           setIsModerator(userData.isModerator);
         }
-        
+
       } catch (error) {
         console.error("Failed to fetch user:", error);
       } finally {
@@ -131,7 +131,7 @@ export function ContentHeader({
   return (
     <div className={`mb-8 ${className || ""}`}>
       <div className="gap-4 mb-4">
-        <h1 className="text-4xl font-bold">{title}</h1>
+        <h1 className="text-4xl font-bold break-words overflow-hidden" style={{ wordWrap: 'break-word', overflowWrap: 'break-word', hyphens: 'auto' }}>{title}</h1>
       </div>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-4">
@@ -142,9 +142,10 @@ export function ContentHeader({
             <div className="flex items-center gap-2">
               <span className="font-medium">by {creatorName}</span>
               <span className="text-muted-foreground">·</span>
-              <span className="text-muted-foreground">
-                {formatDistanceToNow(timePosted, { addSuffix: true })}
-              </span>
+              <ClientTime
+                date={timePosted}
+                className="text-muted-foreground"
+              />
             </div>
             {modelName && modelSlug && (
               <p className="text-sm text-muted-foreground">
@@ -180,7 +181,7 @@ export function ContentHeader({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        
+
         {!isLoading && (isCreator || isModerator) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -195,7 +196,7 @@ export function ContentHeader({
                   Edit my {contentType}
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem 
+              <DropdownMenuItem
               onClick={() => openDeleteDialog()}
               className="text-destructive">
                 Delete my {contentType}

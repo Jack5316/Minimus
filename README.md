@@ -45,6 +45,7 @@ MINIMIS is a Next.js application designed for sharing and exploring AI models an
 - **External Services**:
   - Google reCAPTCHA v3
   - Mailtrap (email delivery)
+  - Azure Blob Storage (file storage)
   - Vercel (deployment)
 
 ## Getting Started
@@ -54,6 +55,7 @@ MINIMIS is a Next.js application designed for sharing and exploring AI models an
 - PostgreSQL database
 - Mailtrap account (or alternative email service)
 - Google reCAPTCHA v3 keys
+- Azure Blob Storage account
 
 ### Environment Setup
 
@@ -67,12 +69,22 @@ DATABASE_URL="postgresql://<username>:<password>@<host>:<port>/<database>?schema
 JWT_SECRET="your-jwt-secret-key"
 
 # Email (Mailtrap)
-MAILTRAP_USER="your-mailtrap-user"
-MAILTRAP_PASSWORD="your-mailtrap-password"
+SMTP_HOST="your-smtp-host"
+SMTP_PORT=your-smtp-port
+SMTP_USER="your-smtp-user"
+SMTP_PASS="your-smtp-password"
 
 # reCAPTCHA
 NEXT_PUBLIC_RECAPTCHA_SITE_KEY="your-recaptcha-site-key"
 RECAPTCHA_SECRET_KEY="your-recaptcha-secret-key"
+
+# Azure Storage
+AZURE_STORAGE_ACCOUNT_NAME="your-storage-account-name"
+AZURE_STORAGE_ACCOUNT_KEY="your-storage-account-key"
+AZURE_STORAGE_CONNECTION_STRING="your-storage-connection-string"
+AZURE_STORAGE_CONTAINER_NAME="your-container-name"
+AZURE_STORAGE_SAS_TOKEN="your-sas-token"
+AZURE_STORAGE_SAS_URL="your-sas-url"
 ```
 
 ### Installation

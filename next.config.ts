@@ -10,8 +10,15 @@ const nextConfig: NextConfig = {
   },
   images: {
     domains: ["blog.marvik.ai", "artificialpaintings.com", "nordicapis.com", "steemitimages.com",
-              "www.cos.net.au", "images3.alphacoders.com", "placehold.co", "www.perkins.org"
+              "www.cos.net.au", "images3.alphacoders.com", "placehold.co", "www.perkins.org",
+              "minimisblobstorage.blob.core.windows.net" // Add Azure blob storage domain
     ],
+  },
+  experimental: {
+    serverActions: {
+      // Increase the body size limit for server actions to 50MB
+      bodySizeLimit: '50mb',
+    },
   }
 };
 

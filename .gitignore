@@ -46,3 +46,8 @@ node_modules/
 
 # backup files
 src/backup
+
+# test pages and components
+src/app/admin/blob-test/
+src/app/api/blob/
+src/actions/blob/serverBlobActions.ts

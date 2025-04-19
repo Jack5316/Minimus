@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
+import { BlobImage } from "./BlobImage";
 
 interface GalleryCardProps {
   id: number;
@@ -13,7 +13,7 @@ interface GalleryCardProps {
 const GalleryCard = ({ id, title, summary, slug, url, image }: GalleryCardProps) => {
   // Use url prop if provided, otherwise fall back to slug
   const href = url || slug || `/creations/${id}`;
-  
+
   return (
     <a
       href={href}
@@ -23,12 +23,13 @@ const GalleryCard = ({ id, title, summary, slug, url, image }: GalleryCardProps)
         <div className="flex aspect-[3/2] overflow-clip rounded-xl">
           <div className="flex-1">
             <div className="relative h-full w-full origin-bottom transition duration-300 group-hover:scale-105">
-              <Image
+              <BlobImage
                 src={image}
                 alt={title}
                 fill
                 className="object-cover object-center"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                fallbackSrc="/placeholder-creation.png"
               />
             </div>
           </div>

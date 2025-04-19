@@ -1,21 +1,59 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
+import { useState } from "react";
 
-export default function DownloadButton() {
-  const handleDownload = () => {
-    // Replace with your file download logic
-    const fileId = "1umbElZrrfAOBAQDn7iehVzjGjVXjVk2y"; // Replace with your actual file ID from Google Drive
-    const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    link.download = "stable-diffusion-gui.zip"; // Default filename
-    link.click(); // Programmatically click the link to download
+interface DownloadButtonProps {
+  downloadUrl?: string;
+  onClick?: () => void;
+  filename?: string;
+  variant?: "default" | "outline" | "secondary" | "destructive" | "ghost" | "link";
+  size?: "default" | "sm" | "lg" | "icon";
+  className?: string;
+  disabled?: boolean;
+}
+
+export default function DownloadButton({
+  downloadUrl,
+  onClick,
+  filename,
+  variant = "default",
+  size = "lg",
+  className = "w-full mt-4 flex gap-2",
+  disabled = false
+}: DownloadButtonProps) {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleDownload = async () => {
+    if (disabled || isLoading) return;
+
+    setIsLoading(true);
+
+    try {
+      if (onClick) {
+        // Use the provided onClick handler
+        await onClick();
+      } else if (downloadUrl) {
+        // Use the provided download URL
+        window.open(downloadUrl, "_blank");
+      }
+    } catch (error) {
+      console.error("Error downloading file:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <Button variant="default" size="lg" className="w-full mt-4 flex gap-2" onClick={handleDownload}>
-      <Download className="h-4 w-4" /> Download
+    <Button
+      variant={variant}
+      size={size}
+      className={className}
+      onClick={handleDownload}
+      disabled={disabled || isLoading}
+    >
+      <Download className="h-4 w-4" />
+      {isLoading ? "Downloading..." : "Download"}
     </Button>
   );
 }

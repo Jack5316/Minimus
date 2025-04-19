@@ -36,6 +36,8 @@ import Image from "next/image"
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { createCreation } from "@/actions/creations/createCreations";
 import { editCreation } from "@/actions/creations/[creationSlug]/editCreation";
+import { getCreationBySlug } from "@/actions/creations/getCreationBySlug";
+import { optimizedUploadFiles } from "@/actions/blob/optimizedUploadFile";
 
 // Form schema based on ModelCreation
 const creationFormSchema = z.object({
@@ -163,69 +165,23 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
     }
   };
 
-  // Add files to state and simulate upload
+  // Add files to state without simulating upload
   const addFiles = (newFiles: File[], type: 'files' | 'photos') => {
     const filesToAdd = newFiles.map(file => ({
       file,
       id: crypto.randomUUID(),
-      progress: 0,
-      uploaded: false,
+      progress: 100, // Set to 100% immediately since we're not tracking real-time progress
+      uploaded: true, // Mark as uploaded since we'll handle actual upload on form submission
       url: type === 'photos' ? URL.createObjectURL(file) : undefined
     }));
 
     if (type === 'files') {
       setFiles(prev => [...prev, ...filesToAdd]);
+      toast.success(`${filesToAdd.length} file${filesToAdd.length === 1 ? '' : 's'} added`);
     } else {
       setPhotos(prev => [...prev, ...filesToAdd]);
+      toast.success(`${filesToAdd.length} photo${filesToAdd.length === 1 ? '' : 's'} added`);
     }
-
-    // Simulate file upload progress for each file
-    filesToAdd.forEach(fileWithProgress => {
-      simulateFileUpload(fileWithProgress.id, type);
-    });
-  };
-
-  // Simulate file upload with progress
-  const simulateFileUpload = (fileId: string, type: 'files' | 'photos') => {
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress += Math.floor(Math.random() * 10) + 5;
-
-      if (progress >= 100) {
-        progress = 100;
-        clearInterval(interval);
-
-        if (type === 'files') {
-          setFiles(prev =>
-            prev.map(f =>
-              f.id === fileId ? { ...f, progress: 100, uploaded: true } : f
-            )
-          );
-        } else {
-          setPhotos(prev =>
-            prev.map(f =>
-              f.id === fileId ? { ...f, progress: 100, uploaded: true } : f
-            )
-          );
-        }
-
-        toast.success(`${type === 'files' ? 'File' : 'Photo'} uploaded successfully`);
-      } else {
-        if (type === 'files') {
-          setFiles(prev =>
-            prev.map(f =>
-              f.id === fileId ? { ...f, progress } : f
-            )
-          );
-        } else {
-          setPhotos(prev =>
-            prev.map(f =>
-              f.id === fileId ? { ...f, progress } : f
-            )
-          );
-        }
-      }
-    }, 500);
   };
 
   // Remove a file
@@ -242,7 +198,6 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
   };
 
   async function onSubmit(data: CreationFormValues) {
-
     const userData = await getUserCookieData();
     if (!userData) {
       window.location.href = "/login"
@@ -252,22 +207,67 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
     try {
       setIsSubmitting(true);
 
-      let chosenFunction;
+      // Step 1: Create/update the creation record
+      toast.loading("Saving creation information...", { id: "creation-toast" });
+
+      let creationSlug;
       if (isEditing && initialData) {
-        chosenFunction = await editCreation(data, Number(initialData.creationID));
+        creationSlug = await editCreation(data, Number(initialData.creationID));
       } else {
-        chosenFunction = await createCreation(data, Number(userData.userID));
+        creationSlug = await createCreation(data, Number(userData.userID));
       }
 
-       // Redirect to the new creations page
-       router.push(`/creations/${chosenFunction}`)
-      } catch (error) {
-        console.error("Submission error:", error)
-        toast.error(`Failed to ${isEditing ? 'update' : 'upload'} creation. Please try again.`)
-      } finally {
-        setIsSubmitting(false)
+      if (!creationSlug) {
+        throw new Error("Failed to create or update creation");
       }
+
+      toast.success("Creation saved successfully", { id: "creation-toast" });
+
+      // Step 2: Get the creation ID from the database using the slug
+      const creation = await getCreationBySlug(creationSlug);
+
+      if (!creation) {
+        throw new Error("Failed to find created creation");
+      }
+
+      // Step 3: Upload files if any are present
+      const hasFiles = photos.length > 0 || files.length > 0;
+
+      if (hasFiles) {
+        // Use optimized upload function to handle both thumbnail and files in one operation
+        const thumbnailFile = photos.length > 0 ? photos[0].file : null;
+        const fileObjects = files.map(f => f.file);
+
+        toast.loading(`Uploading ${photos.length + files.length} file(s)...`, { id: "upload-toast" });
+
+        try {
+          const { thumbnailUrl, fileUrls } = await optimizedUploadFiles(
+            thumbnailFile,
+            fileObjects,
+            creation.creationID
+          );
+
+          toast.success(`Successfully uploaded ${fileUrls.length + (thumbnailUrl ? 1 : 0)} file(s)`, { id: "upload-toast" });
+          console.log("Upload complete:", { thumbnailUrl, fileCount: fileUrls.length });
+        } catch (error) {
+          console.error("Upload error:", error);
+          toast.error("Some files failed to upload. You can try again later.", { id: "upload-toast" });
+          // Continue with redirect even if upload fails
+        }
+      }
+
+      // Step 4: Redirect to the new creations page
+      toast.success("Redirecting to your creation...");
+      setTimeout(() => {
+        router.push(`/creations/${creationSlug}`);
+      }, 1000); // Short delay to allow toast to be seen
+    } catch (error) {
+      console.error("Submission error:", error);
+      toast.error(`Failed to ${isEditing ? 'update' : 'upload'} creation. Please try again.`);
+    } finally {
+      setIsSubmitting(false);
     }
+  }
 
   return (
     <Card className="w-full max-w-3xl mx-auto">
@@ -341,10 +341,9 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                             <X className="h-4 w-4" />
                           </Button>
                         </div>
-                        <Progress value={file.progress} className="h-1 w-full" />
                         <div className="flex justify-end mt-1">
                           <span className="text-xs text-muted-foreground">
-                            {file.uploaded ? "Completed" : `${file.progress}%`}
+                            Ready to upload
                           </span>
                         </div>
                       </div>
@@ -400,12 +399,14 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {photos.map((photo) => (
                       <div key={photo.id} className="relative group">
-                        <div className="aspect-square rounded-md overflow-hidden border">
+                        <div className="aspect-square rounded-md overflow-hidden border relative">
                           {photo.url && (
                             <Image
                               src={photo.url}
                               alt={photo.file.name}
                               className="w-full h-full object-cover"
+                              fill
+                              sizes="(max-width: 768px) 50vw, 33vw"
                             />
                             // <img
                             //   src={photo.url}
@@ -413,13 +414,7 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                             //   className="w-full h-full object-cover"
                             // />
                           )}
-                          {/* Progress overlay */}
-                          {photo.progress < 100 && (
-                            <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center">
-                              <Progress value={photo.progress} className="h-1 w-3/4 mb-2" />
-                              <span className="text-xs font-medium">{photo.progress}%</span>
-                            </div>
-                          )}
+                          {/* No progress overlay needed anymore */}
                         </div>
                         {/* Delete button */}
                         <Button

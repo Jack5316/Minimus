@@ -11,6 +11,10 @@ import { ContentComments } from "@/components/ContentComments";
 import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
 import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { fetchCreationFiles as getCreationFiles } from "@/actions/creations/downloadCreationFile";
+import { downloadAllCreationFiles, getCreationFileDownloadUrl } from "@/actions/creations/downloadCreationFile";
+import { getModelFileDownloadUrl } from "@/actions/models/downloadModelFile";
+import { getModelFiles } from "@/actions/models/getModelFiles";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, MessageSquare, Sparkles } from "lucide-react";
@@ -19,6 +23,7 @@ import { likeModel } from "@/actions/models/[modelSlug]/likeModel";
 import { dislikeModel } from "@/actions/models/[modelSlug]/dislikeModel";
 
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 
 interface ContentDisplayProps {
@@ -111,9 +116,10 @@ export function ContentDisplay({
 
   const [userID, setUserID] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [files, setFiles] = useState<any[]>([]);
   const router = useRouter(); // Initialize the router
 
-  // Fetch user ID from cookie or session
+  // Fetch user ID from cookie or session and files for creations or models
   useEffect(() => {
     const fetchUserID = async () => {
       const userData = await getUserCookieData(); // Using getUserCookieData from server actions
@@ -122,8 +128,27 @@ export function ContentDisplay({
       }
     };
 
+    const fetchFiles = async () => {
+      if (id) {
+        try {
+          if (isModel) {
+            // Fetch model files
+            const modelFileList = await getModelFiles(Number(id));
+            setFiles(modelFileList);
+          } else {
+            // Fetch creation files
+            const creationFileList = await getCreationFiles(Number(id));
+            setFiles(creationFileList);
+          }
+        } catch (error) {
+          console.error("Error fetching files:", error);
+        }
+      }
+    };
+
     fetchUserID();
-  })
+    fetchFiles();
+  }, [id, isModel])
 
   //initialise variables pertaining to like
   const [liked, setLiked] = useState(isLiked);
@@ -280,8 +305,43 @@ export function ContentDisplay({
     console.log(`Share ${contentType} with ID: ${id}`);
   };
 
-  const handleDownload = () => {
-    console.log(`Download ${contentType} with ID: ${id}`);
+  const [downloadLoading, setDownloadLoading] = useState(false);
+
+  const handleDownload = async () => {
+    try {
+      setDownloadLoading(true);
+
+      if (isModel) {
+        // Download model file
+        const downloadUrl = await getModelFileDownloadUrl(Number(id));
+        window.open(downloadUrl, "_blank");
+        return;
+      }
+
+      // Get all files for this creation
+      const files = await getCreationFiles(Number(id));
+
+      if (files.length === 0) {
+        toast.error("No files available for download");
+        return;
+      }
+
+      // If there's only one file, download it directly
+      if (files.length === 1) {
+        const downloadUrl = await getCreationFileDownloadUrl(files[0].id);
+        window.open(downloadUrl, "_blank");
+        return;
+      }
+
+      // If there are multiple files, download all as a zip
+      const downloadUrl = await downloadAllCreationFiles(Number(id));
+      window.open(downloadUrl, "_blank");
+    } catch (error) {
+      console.error("Error downloading file:", error);
+      toast.error("Failed to download file");
+    } finally {
+      setDownloadLoading(false);
+    }
   };
 
   const handleRepository = () => {
@@ -320,7 +380,8 @@ export function ContentDisplay({
           onDislike={handleDislike}
           onShare={handleShare}
           downloadsCount={!isModel ? downloadsCount : undefined}
-          onDownload={!isModel ? handleDownload : undefined}
+          onDownload={handleDownload}
+          downloadLoading={downloadLoading}
           repoLink={isModel ? repoLink : undefined}
           onRepository={isModel ? handleRepository : undefined}
         />
@@ -462,6 +523,9 @@ export function ContentDisplay({
           repoLink={isModel ? repoLink : undefined}
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}
+          onDownload={!isModel ? handleDownload : undefined}
+          onModelDownload={isModel ? handleDownload : undefined}
+          files={files}
         />
       </div>
     </div>

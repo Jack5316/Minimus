@@ -18,7 +18,7 @@ async function ensureUniqueSlug(baseSlug: string): Promise<string> {
   let counter = 1;
 
   while (true) {
-    const existing = await prisma.model.findUnique({
+    const existing = await prisma.modelCreation.findUnique({
       where: { slug },
     });
 
@@ -49,7 +49,7 @@ interface CreationUploadFormProps {
 }
 
 export async function createCreation(data: CreationUploadFormProps, userID: number) {
-    
+
     try {
 
         // Validate the incoming data against the schema
@@ -72,7 +72,7 @@ export async function createCreation(data: CreationUploadFormProps, userID: numb
 
 
                 promptsUsed: "", // Provide an empty array or appropriate value
-                imageUrl: "https://placehold.co/600x400.png", // Provide a default or appropriate image URL                
+                imageUrl: "https://placehold.co/600x400.png", // Provide a default or appropriate image URL
             },
         });
 

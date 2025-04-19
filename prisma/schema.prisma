@@ -72,6 +72,7 @@ model Model {
   tags                ModelTag[]      @relation("ModelToTag")
   upvotes             ModelUpvote[]
   downvotes           ModelDownvote[]
+  files               ModelFile[]
 }
 
 model ModelComment {
@@ -226,6 +227,18 @@ model ContactForm {
   contactNumber  String   @db.VarChar(20)
   message        String   @db.Text
   createdAt      DateTime @default(now())
+}
+
+model ModelFile {
+  id         Int      @id @default(autoincrement())
+  modelId    Int
+  fileName   String
+  fileUrl    String
+  fileSize   Int
+  fileType   String
+  isImage    Boolean  @default(false)
+  uploadedAt DateTime @default(now())
+  model      Model    @relation(fields: [modelId], references: [modelID], onDelete: Cascade)
 }
 
 enum RoleType {

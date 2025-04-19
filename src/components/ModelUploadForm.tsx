@@ -38,6 +38,7 @@ import { getAllLicenses } from "@/actions/licenses/getAllLicenses";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { createModel } from "@/actions/models/createModel";
 import { editModel } from "@/actions/models/[modelSlug]/editModel";
+import { uploadModelFiles } from "@/actions/models/uploadModelFiles";
 
 // Form schema based on Model
 const modelFormSchema = z.object({
@@ -218,7 +219,7 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
     });
   };
 
-  // Simulate file upload with progress
+  // Simulate file upload with progress - this will be replaced with actual upload later
   const simulateFileUpload = (fileId: string, type: 'files' | 'photos') => {
     let progress = 0;
     const interval = setInterval(() => {
@@ -242,7 +243,8 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
           );
         }
 
-        toast.success(`${type === 'files' ? 'File' : 'Photo'} uploaded successfully`);
+        // Note: This is just a simulation. The actual upload happens after form submission
+        toast.success(`${type === 'files' ? 'File' : 'Photo'} ready for upload`);
       } else {
         if (type === 'files') {
           setFiles(prev =>
@@ -284,15 +286,51 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
     try {
       setIsSubmitting(true);
 
-      let chosenFunction;
+      // Step 1: Create or update the model in the database
+      let modelSlug;
+      let modelId;
+
       if (isEditing && initialData) {
-        chosenFunction = await editModel(initialData.modelID, data);
+        modelSlug = await editModel(initialData.modelID, data);
+        modelId = initialData.modelID;
       } else {
-        chosenFunction = await createModel(data, Number(userData.userID));
+        modelSlug = await createModel(data, Number(userData.userID));
+
+        // Get the model ID from the slug
+        const response = await fetch(`/api/models/slug-to-id?slug=${modelSlug}`);
+        const { modelID } = await response.json();
+        modelId = modelID;
+      }
+
+      if (!modelId) {
+        throw new Error("Failed to get model ID");
+      }
+
+      // Step 2: Upload files to Azure Blob Storage if any are selected
+      const coverImage = photos.length > 0 ? photos[0].file : null;
+      const downloadFile = files.length > 0 ? files[0].file : null;
+
+      if (coverImage || downloadFile) {
+        toast.info("Uploading files to storage...");
+
+        try {
+          const uploadResult = await uploadModelFiles(coverImage, downloadFile, modelId);
+
+          if (uploadResult.coverImageUrl) {
+            toast.success("Cover image uploaded successfully");
+          }
+
+          if (uploadResult.downloadFileUrl) {
+            toast.success("Model file uploaded successfully");
+          }
+        } catch (uploadError) {
+          console.error("File upload error:", uploadError);
+          toast.error("Model created but file upload failed. You can try uploading files again later.");
+        }
       }
 
       // Redirect to the new model page
-      router.push(`/models/${chosenFunction}`)
+      router.push(`/models/${modelSlug}`)
     } catch (error) {
       console.error("Submission error:", error)
       toast.error(`Failed to ${isEditing ? 'update' : 'upload'} model. Please try again.`)
@@ -433,16 +471,13 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                       <div key={photo.id} className="relative group">
                         <div className="aspect-square rounded-md overflow-hidden border">
                           {photo.url && (
-                            <Image
+                            // Using regular img tag for blob URLs instead of Next.js Image
+                            // Next.js Image requires width and height, which we don't have for blob URLs
+                            <img
                               src={photo.url}
                               alt={photo.file.name}
                               className="w-full h-full object-cover"
-                              />
-                            // <img
-                            //   src={photo.url}
-                            //   alt={photo.file.name}
-                            //   className="w-full h-full object-cover"
-                            // />
+                            />
                           )}
                           {/* Progress overlay */}
                           {photo.progress < 100 && (

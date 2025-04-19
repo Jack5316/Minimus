@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import DownloadButton from "@/components/ui/download-button";
 import {
   Download,
   MessageSquare,
@@ -22,6 +23,7 @@ interface ContentEngagementProps {
   // Optional props for different content types
   downloadsCount?: number;
   onDownload?: () => void;
+  downloadLoading?: boolean;
   repoLink?: string;
   onRepository?: () => void;
   userVote?: "up" | "down" | null;
@@ -37,6 +39,7 @@ export function ContentEngagement({
   onShare,
   downloadsCount,
   onDownload,
+  downloadLoading = false,
   userVote = null,
   className,
 }: ContentEngagementProps) {
@@ -87,12 +90,27 @@ export function ContentEngagement({
         <span>{commentsCount}</span>
       </Button>
 
+      {/* Download button for creations */}
       {downloadsCount !== undefined && onDownload && (
-          <Button variant="ghost" size="sm" onClick={onDownload}>
-            <Download className="h-4 w-4" />
-            <span>{downloadsCount}</span>
-          </Button>
-        )}
+        <DownloadButton
+          variant="default"
+          size="sm"
+          onClick={onDownload}
+          disabled={downloadLoading}
+          className="gap-1.5 bg-blue-600 hover:bg-blue-700"
+        />
+      )}
+
+      {/* Download button for models */}
+      {onDownload && downloadsCount === undefined && (
+        <DownloadButton
+          variant="default"
+          size="sm"
+          onClick={onDownload}
+          disabled={downloadLoading}
+          className="gap-1.5 bg-blue-600 hover:bg-blue-700"
+        />
+      )}
 
       <div className="ml-auto flex gap-2">
         <Button
