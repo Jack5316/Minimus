@@ -34,6 +34,11 @@ model MinimisUser {
   Model                 Model[]
   moderatorApplications ModeratorApplication[]
   moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
+  
+  modelReports           ModelReport[]
+  creationReports        CreationReport[]
+  modelCommentReports    ModelCommentReport[]
+  creationCommentReports CreationCommentReport[]
 }
 
 
@@ -72,6 +77,7 @@ model Model {
   tags                ModelTag[]      @relation("ModelToTag")
   upvotes             ModelUpvote[]
   downvotes           ModelDownvote[]
+  reports             ModelReport[]
 }
 
 model ModelComment {
@@ -82,6 +88,7 @@ model ModelComment {
   createdAt      DateTime    @default(now())
   model          Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
   user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  reports        ModelCommentReport[]
 }
 
 model CreationFile {
@@ -136,6 +143,7 @@ model ModelCreation {
   upvotes          ModelCreationUpvote[]
   downvotes        ModelCreationDownvote[]
   tags             CreationTag[]           @relation("CreationToTag")
+  reports          CreationReport[]
 }
 
 model ModelUpvote {
@@ -186,6 +194,7 @@ model ModelCreationComments {
   createdAt              DateTime      @default(now())
   creation               ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user                   MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  reports                CreationCommentReport[]
 }
 
 model MagicLink {
@@ -226,6 +235,50 @@ model ContactForm {
   contactNumber  String   @db.VarChar(20)
   message        String   @db.Text
   createdAt      DateTime @default(now())
+}
+
+model ModelReport {
+  modelReportID Int      @id @default(autoincrement())
+  modelID       Int
+  userID        Int
+  reason        String   @db.Text
+  status        String   @default("pending") // pending, resolved, dismissed
+  createdAt     DateTime @default(now())
+  model         Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user          MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model CreationReport {
+  creationReportID Int      @id @default(autoincrement())
+  creationID       Int
+  userID           Int
+  reason           String   @db.Text
+  status           String   @default("pending") // pending, resolved, dismissed
+  createdAt        DateTime @default(now())
+  creation         ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
+  user             MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model ModelCommentReport {
+  modelCommentReportID Int      @id @default(autoincrement())
+  modelCommentID       Int
+  userID               Int
+  reason               String   @db.Text
+  status               String   @default("pending") // pending, resolved, dismissed
+  createdAt            DateTime @default(now())
+  modelComment         ModelComment @relation(fields: [modelCommentID], references: [commentID], onDelete: Cascade)
+  user                 MinimisUser  @relation(fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model CreationCommentReport {
+  creationCommentReportID Int      @id @default(autoincrement())
+  creationCommentID       Int
+  userID                  Int
+  reason                  String   @db.Text
+  status                  String   @default("pending") // pending, resolved, dismissed
+  createdAt               DateTime @default(now())
+  creationComment         ModelCreationComments @relation(fields: [creationCommentID], references: [creationCommentID], onDelete: Cascade)
+  user                    MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
 }
 
 enum RoleType {

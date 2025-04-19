@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -401,9 +402,11 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                       <div key={photo.id} className="relative group">
                         <div className="aspect-square rounded-md overflow-hidden border">
                           {photo.url && (
-                            <img
+                            <Image
                               src={photo.url}
                               alt={photo.file.name}
+                              width={200}
+                              height={200}
                               className="w-full h-full object-cover"
                             />
                           )}

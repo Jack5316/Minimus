@@ -7,6 +7,15 @@ import { ContentEngagement } from "@/components/ContentEngagement";
 import { ContentSidebar } from "@/components/ContentSidebar";
 import { RichTextContent } from "@/components/RichTextContent";
 import { ContentComments } from "@/components/ContentComments";
+import { ReportButton } from "@/components/ReportButton";
+
+// Interface for liked content items
+interface LikedContentItem {
+  id?: number;
+  creationID?: number;
+  modelID?: number;
+  type?: string;
+}
 
 import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
 import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
@@ -135,7 +144,6 @@ export function ContentDisplay({
 
   // Handle engagement actions
   const handleLike = async () => {
-
     if (loading) return;
     setLoading(true);
 
@@ -144,37 +152,128 @@ export function ContentDisplay({
       return;
     }
 
-
-    if (isModel) {
-
-      try {
+    try {
+      if (isModel) {
+        
+        // Multiple steps to ensure database consistency for model likes
+        // 1. First call likeModel
         await likeModel(id, parseInt(userID), !liked);
         const newLikeStatus = !liked;
 
-        // Toggle the liked state & update current upvote
+        // 2. Toggle UI state optimistically
         setLiked(newLikeStatus);
-        setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1)); // Update the upvote count based on the new liked state
+        setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1));
 
-        //only allow the user to like or dislike the model once
+        // 3. Make a verification call to check if the like was properly recorded
+        try {
+          
+          // Wait 300ms to ensure DB has time to process
+          await new Promise(resolve => setTimeout(resolve, 300));
+          
+          // Direct database verification via dedicated call
+          const directVerify = await fetch(`/api/user/liked?t=${Date.now()}`, {
+            method: 'GET',
+            headers: {
+              'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache'
+            }
+          });
+          
+          if (directVerify.ok) {
+            const data = await directVerify.json();
+            
+            // Check if model exists in liked items
+            const modelLiked = data.creations?.some((item: LikedContentItem) => 
+              (item.type === 'model' || item.modelID) && 
+              (item.creationID === id || item.id === id || item.modelID === id)
+            );
+            
+            
+            // If it's supposed to be liked but isn't, retry the like operation
+            if (newLikeStatus && !modelLiked) {
+              await likeModel(id, parseInt(userID), true);
+              
+              // Store in localStorage that we had to do a retry 
+              window.localStorage.setItem('modelLikeRetried', JSON.stringify({
+                modelId: id,
+                timestamp: Date.now(),
+                liked: true
+              }));
+            }
+          }
+        } catch (verifyError) {
+          console.error('[handleLike] Verification error:', verifyError);
+        }
+
+        // Handle dislike logic if needed
         if (newLikeStatus && disliked) {
           setCurrentDownvotes((currentDownvotes) => (disliked ? currentDownvotes - 1: currentDownvotes));
           const newDislikeStatus = false;
-          setDisliked(newDislikeStatus); // If the user liked the model, set disliked to false
+          setDisliked(newDislikeStatus);
           await dislikeModel(id, parseInt(userID), newDislikeStatus);
         }
-
-        return;
-
-      } catch (error) {
-        console.error("Error liking/unliking model:", error);
-        return;
-
-      } finally {
-        setLoading(false);
-      }
-    } else {
-
-      try {
+        
+        // Extra logging and force storage update with more detailed info
+        
+        if (typeof window !== 'undefined') {
+          const timestamp = Date.now().toString();
+          window.localStorage.setItem('modelLikeUpdate', timestamp);
+          
+          // Store more detailed information for debugging
+          window.localStorage.setItem('lastModelLikeDetails', JSON.stringify({
+            modelId: id,
+            timestamp: timestamp,
+            action: newLikeStatus ? 'like' : 'unlike',
+            userId: userID
+          }));
+          
+          // CRITICAL ADDITION: Directly store model data for the profile page to use
+          // This bypasses the database lookup entirely
+          if (newLikeStatus) {  // If liking (not unliking)
+            const directModelData = {
+              id: id,
+              creationID: id,
+              modelID: id,
+              title: title || "Model",
+              summary: summary || "No description available",
+              slug: itemSlug,
+              imageUrl: imageUrl || "/gallery-placeholder.svg",
+              type: 'model',
+              url: `/models/${itemSlug}`,
+              timestamp: timestamp
+            };
+            
+            // Store in both localStorage and sessionStorage for redundancy
+            window.localStorage.setItem('directModelLikeData', JSON.stringify(directModelData));
+            sessionStorage.setItem('directModelLikeData', JSON.stringify(directModelData));
+            
+            // Also maintain an array of recently liked models
+            try {
+              let likedModels = JSON.parse(localStorage.getItem('likedModelsCache') || '[]');
+              likedModels = Array.isArray(likedModels) ? likedModels : [];
+              
+              // Remove any existing entries for this model
+              likedModels = likedModels.filter((m: LikedContentItem) => m.id !== id);
+              
+              // Add to beginning
+              likedModels.unshift(directModelData);
+              
+              // Keep only last 10
+              likedModels = likedModels.slice(0, 10);
+              
+              localStorage.setItem('likedModelsCache', JSON.stringify(likedModels));
+            } catch (e) {
+              console.error('Error updating likedModelsCache:', e);
+            }
+          } else {
+            // If unliking, mark this model for removal from the cache
+            localStorage.setItem('modelToRemove', JSON.stringify({
+              id: id,
+              timestamp: timestamp
+            }));
+          }
+        }
+      } else {
         await likeCreation(id, parseInt(userID), !liked);
         const newLikeStatus = !liked;
 
@@ -189,20 +288,69 @@ export function ContentDisplay({
           setDisliked(newDislikeStatus); // If the user liked the creation, set disliked to false
           await dislikeCreation(id, parseInt(userID), newDislikeStatus);
         }
-
-        return;
-
-      } catch (error) {
-        console.error("Error liking/unliking creation:", error);
-        return;
-
-      } finally {
-        setLoading(false);
       }
 
+      // Trigger refresh of liked content on profile page
+      // This helps ensure the profile page shows updated likes
+      try {
+        // Use cache-busting to ensure we get fresh data
+        await fetch('/api/user/liked', {
+          method: 'GET',
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache'
+          }
+        });
+        
+        // Create and dispatch a custom event that the profile page can listen for
+        if (typeof window !== 'undefined') {
+          // Create and dispatch a custom event
+          const likeUpdateEvent = new CustomEvent('likeUpdate', { 
+            detail: { 
+              contentId: id, 
+              contentType: isModel ? 'model' : 'creation',
+              liked: !liked
+            } 
+          });
+          console.log(`[handleLike] Dispatching likeUpdate event for ${isModel ? 'model' : 'creation'} ${id}, liked=${!liked}`);
+          window.dispatchEvent(likeUpdateEvent);
+          
+          // Force a global state change to trigger updates everywhere
+          // This is a reliable way to ensure the profile page sees the update
+          const timestamp = Date.now().toString();
+          window.localStorage.setItem('lastLikeUpdate', timestamp);
+          
+          // For model likes specifically, add extra safeguard to ensure profile updates
+          if (isModel) {
+            console.log(`[handleLike] Model like detected, setting modelLikeUpdate=${timestamp}`);
+            window.localStorage.setItem('modelLikeUpdate', timestamp);
+            // Store specific model info for debugging and recovery
+            window.localStorage.setItem('lastModelLiked', JSON.stringify({
+              id: id,
+              timestamp: timestamp,
+              action: !liked ? 'like' : 'unlike'
+            }));
+          }
+          
+          // Only refresh content if on profile page, but don't reload the page
+          if (window.location.pathname.includes('/profile')) {
+            console.log("[handleLike] On profile page, will refresh liked content");
+            // Send a custom message to force content refresh without page reload
+            const refreshEvent = new CustomEvent('forceContentRefresh', { 
+              detail: { source: 'like', timestamp }
+            });
+            window.dispatchEvent(refreshEvent);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to refresh liked content cache:", err);
+      }
+    } catch (error) {
+      console.error(`Error ${isModel ? 'liking/unliking model' : 'liking/unliking creation'}:`, error);
+    } finally {
+      setLoading(false);
     }
-
-  };
+  }
 
 
   const handleDislike = async () => {
@@ -294,17 +442,24 @@ export function ContentDisplay({
     <div className="relative mt-12 grid max-w-screen-xl gap-14 lg:mt-14 lg:grid lg:grid-cols-12 lg:gap-6">
       {/* Main Content Column */}
       <div className="order-2 lg:order-none lg:col-span-8">
-        <ContentHeader
-          title={title}
-          creatorName={creatorName}
-          timePosted={timePosted}
-          contentId={Number(id)}
-          modelName={!isModel ? modelName : undefined}
-          modelSlug={!isModel ? modelSlug : undefined}
-          contentType={contentType}
-          itemSlug={itemSlug}
-          creatorId={creatorId}
-        />
+        <div className="flex justify-between items-start">
+          <ContentHeader
+            title={title}
+            creatorName={creatorName}
+            timePosted={timePosted}
+            contentId={Number(id)}
+            modelName={!isModel ? modelName : undefined}
+            modelSlug={!isModel ? modelSlug : undefined}
+            contentType={contentType}
+            itemSlug={itemSlug}
+            creatorId={creatorId}
+          />
+          <ReportButton 
+            contentType={contentType}
+            contentId={Number(id)}
+            variant="outline"
+          />
+        </div>
 
         <ContentGallery
           images={images}

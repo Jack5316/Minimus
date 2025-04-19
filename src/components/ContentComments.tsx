@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { MoreHorizontal } from "lucide-react";
+import { ReportButton } from "@/components/ReportButton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -395,27 +396,35 @@ export function ContentComments({
                       </div>
                     </div>
                   </div>
-                  {isCommentOwner(comment) && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEditComment(comment.id, comment.content)}>
-                          Edit comment
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="text-destructive"
-                          onClick={() => openDeleteDialog(comment.id)}
-                        >
-                          Delete comment
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
+                  <div className="flex items-center">
+                    <ReportButton 
+                      contentType={contentType === "model" ? "modelComment" : "creationComment"}
+                      contentId={comment.id}
+                      variant="ghost"
+                      size="icon"
+                    />
+                    {isCommentOwner(comment) && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEditComment(comment.id, comment.content)}>
+                            Edit comment
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => openDeleteDialog(comment.id)}
+                          >
+                            Delete comment
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
                 </div>
                 {editingCommentId === comment.id ? (
                   <div className="space-y-2 mt-2">

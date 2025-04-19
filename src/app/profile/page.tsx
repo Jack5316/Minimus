@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { MinimisUser as PrismaMinimisUser } from "@prisma/client";
 import { Button } from "@/components/ui/button";
@@ -10,22 +10,27 @@ import { GalleryCard } from "@/components/GalleryCard";
 import { EditProfileForm } from "@/components/edit-profile-form";
 import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
 import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
-import { ThumbsUp, Folder, Square, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown } from "lucide-react";
+import { ThumbsUp, Folder, MessageSquare, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown, Flag } from "lucide-react";
 import AvatarGenerator from "@/components/AvatarGenerator";
+import { UserCommentsList } from "@/components/UserCommentsList";
+import ModeratorReportList from "@/components/ModeratorReportList";
 
 // Extended MinimisUser type to include isAdmin
 interface MinimisUser extends PrismaMinimisUser {
   isAdmin: boolean;
 }
 
-// Define interface for creation data
-interface CreationData {
+// Define interface for content data (both creations and models)
+interface ContentData {
   creationID: number;
+  id?: number; // Adding id property for compatibility with model data
   slug?: string;
   title?: string;
   summary?: string;
   description?: string;
   imageUrl?: string;
+  type?: 'creation' | 'model'; // To distinguish between models and creations
+  url?: string; // URL property for linking
 }
 
 // Fix unescaped entities
@@ -38,13 +43,187 @@ const avatarDescription = "Pick a fun emoji and color to represent you!";
 export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<MinimisUser | null>(null);
-  const [creations, setCreations] = useState<CreationData[]>([]);
-  const [likedCreations, setLikedCreations] = useState<CreationData[]>([]);
+  const [creations, setCreations] = useState<ContentData[]>([]);
+  const [likedContent, setLikedContent] = useState<ContentData[]>([]);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isEditingAvatar, setIsEditingAvatar] = useState(false);
   const [isModeratorDialogOpen, setIsModeratorDialogOpen] = useState(false);
   const [moderatorApplicationStatus, setModeratorApplicationStatus] = useState<string | null>(null);
+  const [refreshLikedContent, setRefreshLikedContent] = useState(0); // Counter to trigger refresh
+
+  // Function to fetch liked content (both models and creations) - wrapped in useCallback to prevent dependency changes
+  const fetchLikedContent = useCallback(async () => {
+    try {
+      // CRITICAL FIX: First check for direct model data in localStorage
+      let directModelData = null;
+      let likedModelsCache: ContentData[] = [];
+      
+      try {
+        // Check for direct model data in localStorage
+        const directModelString = localStorage.getItem('directModelLikeData');
+        if (directModelString) {
+          directModelData = JSON.parse(directModelString);
+        }
+        
+        // Check for cached liked models array
+        const cacheString = localStorage.getItem('likedModelsCache');
+        if (cacheString) {
+          const parsed = JSON.parse(cacheString);
+          if (Array.isArray(parsed)) {
+            likedModelsCache = parsed;
+          }
+        }
+        
+        // Check if we need to remove any models (for unlikes)
+        const removeString = localStorage.getItem('modelToRemove');
+        if (removeString) {
+          const removeData = JSON.parse(removeString);
+          
+          // Remove from cache if it exists
+          if (likedModelsCache.length > 0) {
+            likedModelsCache = likedModelsCache.filter(m => m.id !== removeData.id && m.creationID !== removeData.id);
+            localStorage.setItem('likedModelsCache', JSON.stringify(likedModelsCache));
+          }
+          
+          // Clear the remove marker
+          localStorage.removeItem('modelToRemove');
+        }
+      } catch (e) {
+        console.error('Error reading from localStorage:', e);
+      }
+      
+      // Generate a timestamp for cache busting
+      const timestamp = Date.now();
+      
+      // Use the new API endpoint that uses user ID from the cookie
+      const response = await fetch(`/api/user/liked?_=${timestamp}`, {
+        // Add cache-busting headers to avoid browser caching
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        }
+      });
+      const data = await response.json();
+      if (response.ok && data.creations) {
+        // Ensure we have all required fields
+        const formattedContent = data.creations.map((content: ContentData) => {
+          
+          const formatted = {
+            creationID: typeof content.creationID === 'string' ? parseInt(content.creationID) : content.creationID,
+            title: content.title || "Untitled Content",
+            slug: content.slug,
+            summary: content.summary || content.description?.substring(0, 100) || "No description",
+            imageUrl: content.imageUrl || "/gallery-placeholder.svg",
+            type: content.type || 'creation', // Default to creation if type not specified
+            url: content.url || (content.type === 'model' ? `/models/${content.slug}` : `/creations/${content.slug}`)
+          };
+          
+          
+          return formatted;
+        });
+        // CRITICAL FIX: Merge API results with localStorage data
+        let finalContent = [...formattedContent];
+        
+        // Add direct model if we have one and it's not already in the list
+        if (directModelData) {
+          const exists = finalContent.some(item => 
+            (item.creationID === directModelData.id || 
+             item.creationID === directModelData.creationID)
+          );
+          
+          if (!exists) {
+            finalContent.unshift(directModelData); // Add to beginning
+          } else {
+          }
+        }
+        
+        // Also check the likedModelsCache for any additional models
+        if (likedModelsCache.length > 0) {
+          for (const cachedModel of likedModelsCache) {
+            const exists = finalContent.some(item => 
+              (item.creationID === cachedModel.id || 
+               item.creationID === cachedModel.creationID)
+            );
+            
+            if (!exists) {
+              finalContent.push(cachedModel);
+            }
+          }
+        }
+        
+        // Remove duplicates
+        finalContent = finalContent.filter((item, index, self) => 
+          index === self.findIndex(t => t.creationID === item.creationID)
+        );
+        
+        setLikedContent(finalContent);
+      } else {
+        console.error("Failed to fetch liked content:", data.error);
+        
+        // If API fails but we have localStorage data, use that
+        if (directModelData || likedModelsCache.length > 0) {
+          const contentFromCache: ContentData[] = [];
+          
+          if (directModelData) {
+            contentFromCache.push(directModelData);
+          }
+          
+          if (likedModelsCache.length > 0) {
+            // Add all cached models that aren't already included
+            for (const model of likedModelsCache) {
+              if (!contentFromCache.some(item => item.creationID === model.creationID)) {
+                contentFromCache.push(model);
+              }
+            }
+          }
+          
+          setLikedContent(contentFromCache);
+        } else {
+          setLikedContent([]);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching liked content:", error);
+      setLikedContent([]);
+    }
+  }, []);  // Empty dependency array since this function doesn't depend on props or state
+
+  // Function to fetch user creations - wrapped in useCallback to prevent dependency changes
+  const fetchUserCreations = useCallback(async () => {
+    try {
+      // Use the new API endpoint that uses user ID from the cookie
+      const response = await fetch("/api/user/creations");
+      const data = await response.json();
+      if (response.ok && data.creations) {
+        // Ensure we have all required fields
+        const formattedCreations = data.creations.map((creation: ContentData) => {
+          console.log("Raw creation data:", creation);
+          return {
+            creationID: typeof creation.creationID === 'string' ? parseInt(creation.creationID) : creation.creationID,
+            id: creation.creationID, // Add id property for compatibility
+            slug: creation.slug,
+            title: creation.title || "Untitled Creation",
+            summary: creation.summary || creation.description?.substring(0, 100) || "No description",
+            imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
+            type: 'creation', // Mark as creation type
+            url: `/creations/${creation.slug}` // Add URL property for consistent access
+          };
+        });
+        setCreations(formattedCreations);
+        console.log("User creations loaded:", formattedCreations);
+      } else {
+        console.error("Failed to fetch user creations:", data.error);
+        setCreations([]);
+      }
+    } catch (error) {
+      console.error("Error fetching user creations:", error);
+      setCreations([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []); // Empty dependency array since this function doesn't depend on props or state
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -61,7 +240,7 @@ export default function ProfilePage() {
           });
           setUser(data.user);
           fetchUserCreations();
-          fetchLikedCreations();
+          fetchLikedContent();
         }
       } catch (error) {
         console.error("Error fetching user:", error);
@@ -81,69 +260,175 @@ export default function ProfilePage() {
       }
     };
 
-    const fetchUserCreations = async () => {
-      try {
-        // Use the new API endpoint that uses user ID from the cookie
-        const response = await fetch("/api/user/creations");
-        const data = await response.json();
-        if (response.ok && data.creations) {
-          // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: CreationData) => {
-            console.log("Raw creation data:", creation);
-            return {
-              creationID: typeof creation.creationID === 'string' ? parseInt(creation.creationID) : creation.creationID,
-              slug: creation.slug,
-              title: creation.title || "Untitled Creation",
-              summary: creation.summary || creation.description?.substring(0, 100) || "No description",
-              imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
-            };
-          });
-          setCreations(formattedCreations);
-          console.log("User creations loaded:", formattedCreations);
-        } else {
-          console.error("Failed to fetch user creations:", data.error);
-          setCreations([]);
-        }
-      } catch (error) {
-        console.error("Error fetching user creations:", error);
-        setCreations([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    const fetchLikedCreations = async () => {
-      try {
-        // Use the new API endpoint that uses user ID from the cookie
-        const response = await fetch("/api/user/liked");
-        const data = await response.json();
-        if (response.ok && data.creations) {
-          // Ensure we have all required fields
-          const formattedCreations = data.creations.map((creation: CreationData) => {
-            console.log("Raw liked creation data:", creation);
-            return {
-              creationID: typeof creation.creationID === 'string' ? parseInt(creation.creationID) : creation.creationID,
-              title: creation.title || "Untitled Creation",
-              slug: creation.slug,
-              summary: creation.summary || creation.description?.substring(0, 100) || "No description",
-              imageUrl: creation.imageUrl || "/gallery-placeholder.svg",
-            };
-          });
-          setLikedCreations(formattedCreations);
-          console.log("Liked creations loaded:", formattedCreations);
-        } else {
-          console.error("Failed to fetch liked creations:", data.error);
-          setLikedCreations([]);
-        }
-      } catch (error) {
-        console.error("Error fetching liked creations:", error);
-        setLikedCreations([]);
-      }
-    };
-
     fetchUserData();
     checkModeratorApplicationStatus();
-  }, []);
+  }, [fetchUserCreations, fetchLikedContent]);
+
+  // This effect is used to refresh liked content when we increment refreshLikedContent
+  useEffect(() => {
+    if (user) {
+      fetchLikedContent();
+    }
+  }, [refreshLikedContent, user, fetchLikedContent]);
+  
+  // Add a special effect just for model likes
+  useEffect(() => {
+    if (!user) return;
+    
+    // Function to check localStorage for model like updates
+    const checkModelLikes = () => {
+      const modelLikeUpdate = window.localStorage.getItem('modelLikeUpdate');
+      const modelLikeDetails = window.localStorage.getItem('lastModelLikeDetails');
+      const modelLikeRetried = window.localStorage.getItem('modelLikeRetried');
+      
+      if (modelLikeUpdate || modelLikeDetails || modelLikeRetried) {
+        
+        if (modelLikeDetails) {
+          try {
+            // Parse but don't need to use the details directly
+            JSON.parse(modelLikeDetails);
+          } catch (e) {
+            console.error(`Error parsing model like details:`, e);
+          }
+        }
+        
+        // Use a longer timeout for model likes to ensure DB consistency
+        setTimeout(() => {
+          fetchLikedContent();
+          // Force counter increment to ensure UI updates
+          setRefreshLikedContent(prev => prev + 1);
+        }, 1000);
+      }
+    };
+    
+    // Check on mount
+    checkModelLikes();
+    
+    // Check every 2 seconds (polling approach as backup)
+    const interval = setInterval(checkModelLikes, 2000);
+    
+    return () => clearInterval(interval);
+  }, [user, fetchLikedContent, setRefreshLikedContent]);
+  
+  // Set up event listener for like updates
+  useEffect(() => {
+    // Handler for direct like update events
+    const handleLikeUpdate = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      console.log("Like update event detected:", customEvent.detail);
+      console.log("Refreshing liked content via likeUpdate event...");
+      
+      // For model likes specifically, increase delay to ensure DB consistency
+      if (customEvent.detail?.contentType === 'model') {
+        console.log('Model like update detected in event, using longer delay');
+        setTimeout(() => {
+          console.log('Executing delayed fetch for model like');
+          fetchLikedContent();
+          // Force increment counter to trigger re-render
+          setRefreshLikedContent(prev => prev + 1);
+        }, 800);
+      } else {
+        fetchLikedContent();
+      }
+    };
+
+    // Handler for force refresh events (new event type)
+    const handleForceRefresh = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      console.log("Force content refresh event detected:", customEvent.detail);
+      console.log("Refreshing liked content via forceContentRefresh event...");
+      fetchLikedContent();
+      // Force increment counter to trigger re-render
+      setRefreshLikedContent(prev => prev + 1);
+    };
+
+    // Listen for localStorage changes as a backup mechanism
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'lastLikeUpdate' || event.key === 'modelLikeUpdate') {
+        console.log(`Like update detected via localStorage (${event.key}), refreshing content...`);
+        
+        // For model likes specifically, add a larger delay to ensure 
+        // the database has been updated before fetching
+        if (event.key === 'modelLikeUpdate') {
+          console.log('Model like update detected, using longer delayed refresh');
+          setTimeout(() => {
+            console.log('Executing delayed fetch for model like');
+            fetchLikedContent();
+            // Force increment counter to trigger re-render
+            setRefreshLikedContent(prev => prev + 1);
+          }, 800);
+        } else {
+          fetchLikedContent();
+        }
+      }
+    };
+
+    // Check localStorage for recent updates when component mounts
+    const checkLocalStorageUpdates = () => {
+      const lastUpdate = window.localStorage.getItem('lastLikeUpdate');
+      const lastModelUpdate = window.localStorage.getItem('modelLikeUpdate');
+      const lastModelLikedData = window.localStorage.getItem('lastModelLiked');
+      
+      if (lastUpdate || lastModelUpdate) {
+        console.log("Found recent like updates in localStorage, refreshing content...");
+        
+        // Log model-specific data if available
+        if (lastModelLikedData) {
+          try {
+            const modelLikeInfo = JSON.parse(lastModelLikedData);
+            console.log("Most recent model like info:", modelLikeInfo);
+          } catch (e) {
+            console.error("Error parsing model like data:", e);
+          }
+        }
+        
+        fetchLikedContent();
+        // Force increment counter to trigger re-render if model update found
+        if (lastModelUpdate) {
+          setRefreshLikedContent(prev => prev + 1);
+        }
+      }
+    };
+
+    // Add event listeners
+    window.addEventListener('likeUpdate', handleLikeUpdate);
+    window.addEventListener('forceContentRefresh', handleForceRefresh);
+    window.addEventListener('storage', handleStorageChange);
+    
+    // Check for updates and force an immediate refresh when component mounts
+    checkLocalStorageUpdates();
+    fetchLikedContent();
+    
+    // Clean up event listeners
+    return () => {
+      window.removeEventListener('likeUpdate', handleLikeUpdate);
+      window.removeEventListener('forceContentRefresh', handleForceRefresh);
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [fetchLikedContent, setRefreshLikedContent]);
+  
+  // Force refresh liked content on mount and when tab is visible
+  useEffect(() => {
+    // Refresh immediately on mount
+    if (user) {
+      console.log("Profile mounted, fetching liked content");
+      fetchLikedContent();
+    }
+    
+    // Set up visibility change handler to refresh when tab becomes visible
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && user) {
+        console.log("Tab became visible, refreshing liked content");
+        fetchLikedContent();
+      }
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [user, fetchLikedContent]);
 
   if (loading) {
     return (
@@ -315,7 +600,7 @@ export default function ProfilePage() {
                   <span className="text-sm text-muted-foreground mt-1">Total Creations</span>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
-                  <span className="text-3xl font-bold text-primary">{likedCreations.length}</span>
+                  <span className="text-3xl font-bold text-primary">{likedContent.length}</span>
                   <span className="text-sm text-muted-foreground mt-1">Liked Items</span>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-default">
@@ -422,16 +707,24 @@ export default function ProfilePage() {
                   <span className="hidden md:inline">Likes</span>
                   <span className="md:hidden">Likes</span>
                 </TabsTrigger>
-                <TabsTrigger value="custom-tab-1" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <Square className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline">Custom 1</span>
-                  <span className="md:hidden">Custom 1</span>
+                <TabsTrigger value="my-comments" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                  <MessageSquare className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                  <span className="hidden md:inline">My Comments</span>
+                  <span className="md:hidden">Comments</span>
                 </TabsTrigger>
-                <TabsTrigger value="custom-tab-2" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                  <SquareDashed className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline">Custom 2</span>
-                  <span className="md:hidden">Custom 2</span>
-                </TabsTrigger>
+                {(user.isModerator || (user.isAdmin ?? false)) ? (
+                  <TabsTrigger value="moderate" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                    <Flag className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                    <span className="hidden md:inline">Moderate</span>
+                    <span className="md:hidden">Moderate</span>
+                  </TabsTrigger>
+                ) : (
+                  <TabsTrigger value="custom-tab-2" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                    <SquareDashed className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
+                    <span className="hidden md:inline">Custom 2</span>
+                    <span className="md:hidden">Custom 2</span>
+                  </TabsTrigger>
+                )}
               </TabsList>
             </div>
 
@@ -469,29 +762,33 @@ export default function ProfilePage() {
 
             {/* My Thumbs Up */}
             <TabsContent value="my-thumbs-up" className="mt-0">
-              {likedCreations.length === 0 ? (
+              {likedContent.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
                   <div className="bg-primary/10 rounded-full p-5 mb-4">
                     <ThumbsUp className="h-10 w-10 text-primary" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-xl font-medium mb-2">No liked creations yet</h3>
+                  <h3 className="text-xl font-medium mb-2">No liked content yet</h3>
                   <p className="text-muted-foreground max-w-md">
-                  You haven&apos;t liked any creations yet. Explore the community creations to find inspiring projects!
+                  You haven&apos;t liked any content yet. Explore models and creations to find inspiring projects!
                   </p>
-                  <Button className="mt-6 hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
+                  <div className="flex gap-3 mt-6">
+                    <Button variant="outline" className="hover:scale-105 transition-transform" onClick={() => router.push('/models')}>Explore Models</Button>
+                    <Button className="hover:scale-105 transition-transform" onClick={() => router.push('/creations')}>Explore Creations</Button>
+                  </div>
                 </div>
               ) : (
                 <div className="mt-6">
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {likedCreations.map((creation) => (
+                    {likedContent.map((content) => (
                       <GalleryCard
-                        key={creation.creationID}
-                        id={creation.creationID}
-                        slug={creation.slug}
-                        title={creation.title || "Untitled Creation"}
-                        summary={creation.summary || "No description"}
-                        url={`/creations/${creation.slug}`}
-                        image={creation.imageUrl || "/placeholder-creation.png"}
+                        key={`${content.type}-${content.creationID}`}
+                        id={content.creationID}
+                        slug={content.slug}
+                        title={content.title || "Untitled Content"}
+                        summary={content.summary || "No description"}
+                        type={content.type}
+                        url={content.url || (content.type === 'model' ? `/models/${content.slug}` : `/creations/${content.slug}`)}
+                        image={content.imageUrl || "/placeholder-creation.png"}
                       />
                     ))}
                   </div>
@@ -499,17 +796,26 @@ export default function ProfilePage() {
               )}
             </TabsContent>
 
-            {/* Custom Tab 1 */}
-            <TabsContent value="custom-tab-1" className="mt-0">
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="bg-primary/10 rounded-full p-5 mb-4">
-                  <Square className="h-10 w-10 text-primary" strokeWidth={1.5} />
+            {/* My Comments Tab */}
+            <TabsContent value="my-comments" className="mt-0">
+              <UserCommentsList />
+            </TabsContent>
+
+            {/* Moderate Tab (for admins and moderators) */}
+            <TabsContent value="moderate" className="mt-0">
+              {(user.isModerator || (user.isAdmin ?? false)) ? (
+                <ModeratorReportList />
+              ) : (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="bg-primary/10 rounded-full p-5 mb-4">
+                    <Flag className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-xl font-medium mb-2">Moderator Access Required</h3>
+                  <p className="text-muted-foreground max-w-md">
+                    You need to be a moderator or admin to access this section.
+                  </p>
                 </div>
-                <h3 className="text-xl font-medium mb-2">Custom Tab 1</h3>
-                <p className="text-muted-foreground max-w-md">
-                  This is a placeholder for additional functionality that will be coming soon!
-                </p>
-              </div>
+              )}
             </TabsContent>
 
             {/* Custom Tab 2 */}

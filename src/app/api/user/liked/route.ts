@@ -1,79 +1,88 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
+import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData"; 
 
-interface JwtPayload {
-  userID: string;
-}
+export const dynamic = 'force-dynamic'; // Disable caching for this route
 
 export async function GET() {
   try {
-    // Get user from session token
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get("session")?.value;
-
-    console.log("Session token in /api/user/liked:", sessionToken ? "Token exists" : "No token");
-
-    if (!sessionToken) {
+    // Get user from session using getUserCookieData for consistency
+    const userData = await getUserCookieData();
+    
+    if (!userData || !userData.userID) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Verify the JWT token
-    let tokenData;
-    try {
-      tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
-      console.log("Token verified, userID:", tokenData.userID);
-    } catch (jwtError) {
-      console.error("JWT verification error:", jwtError);
-      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
     
     // Make sure we have a userID and it's parsed as an integer
-    const userID = tokenData.userID ? parseInt(tokenData.userID) : null;
+    const userID = parseInt(userData.userID);
     
-    if (!userID) {
-      return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
-    }
-
-    console.log("Fetching liked creations for user ID:", userID);
     
-    // Find all creations that this user has liked
     try {
-      // Using the ModelCreationUpvote table to get the liked creations
-      const likes = await prisma.modelCreationUpvote.findMany({
+      // Get both liked creations and models
+      // 1. Get liked creations
+      const creationLikes = await prisma.modelCreationUpvote.findMany({
         where: { 
           userID: userID,
           isLiked: true  // Only get upvotes where isLiked is true
         },
         include: {
           creation: true,
-            // include: {
-            //   model: {
-            //     select: {
-            //       title: true,
-            //       modelType: true
-            //     }
-            //   }
-            // }
-          },
-        }
-      );
+        },
+      });
       
-      console.log(`Found ${likes.length} liked creations`);
-      console.log("Likes data:", likes);
+      // 2. Get liked models
+      const modelLikes = await prisma.modelUpvote.findMany({
+        where: {
+          userID: userID,
+          isLiked: true
+        },
+        include: {
+          model: true,
+        },
+      });
+      
+      
+      
       
       // Extract the creations from the likes
-      const creations = likes.map(like => like.creation);
+      const creations = creationLikes.map(like => ({
+        ...like.creation,
+        type: 'creation' // Add type to distinguish between creation and model
+      }));
       
-      console.log("Returning creations with id:", creations.map(c => c.creationID));
+      // Extract the models and format them to match the expected structure
+      const models = modelLikes.map(like => {
+        
+        if (!like.model) {
+          console.error(`Error: Model data missing for model like ${like.modelID}`);
+          return null; // Skip this item if model data is missing
+        }
+        
+        
+        const formattedModel = {
+          creationID: like.model.modelID, // Map modelID to creationID for compatibility
+          title: like.model.title || "Untitled Model",
+          slug: like.model.slug || `model-${like.model.modelID}`,
+          summary: like.model.summary || "No description available",
+          imageUrl: like.model.imageUrl || "/gallery-placeholder.svg",
+          type: 'model', // Add type to distinguish between creation and model
+          url: `/models/${like.model.slug}`, // Add direct URL to ensure proper navigation
+          id: like.model.modelID // Add ID directly to support different rendering paths
+        };
+        
+        console.log(`Formatted model data for profile page:`, formattedModel);
+        return formattedModel;
+      }).filter(item => item !== null); // Filter out any null items
       
-      return NextResponse.json({ creations });
+      // Combine both types
+      const allLikedContent = [...creations, ...models];
+      
+      
+      return NextResponse.json({ creations: allLikedContent });
     } catch (prismaError) {
-      console.error("Prisma error fetching liked creations:", prismaError);
+      console.error("Prisma error fetching liked content:", prismaError);
       
       // As a fallback, return empty array instead of error
-      console.log("Returning empty array as fallback");
       return NextResponse.json({ creations: [] });
     }
   } catch (error) {
