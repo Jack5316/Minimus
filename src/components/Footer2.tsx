@@ -39,14 +39,19 @@ const Footer2 = ({
         { text: "Home", url: "/" },
         { text: "AI Models", url: "/models" },
         { text: "Creations", url: "/creations" },
-        { text: "Contribute", url: "#" },
+      ],
+    },
+    {
+      title: "Contribute",
+      links: [
+        { text: "Upload Model", url: "/models/upload" },
+        { text: "Upload Creation", url: "/creations/upload" },
       ],
     },
     {
       title: "About",
       links: [
-        { text: "About Us", url: "#" },
-        { text: "Team", url: "#" },
+        { text: "About Us", url: "/about" },
         { text: "Contact", url: "/contact" },
       ],
     },
@@ -67,7 +72,7 @@ const Footer2 = ({
     <section className="py-32">
       <div className="container">
         <footer>
-          <div className="grid grid-cols-2 gap-8 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-8 lg:grid-cols-6">
             <div className="col-span-2 mb-8 lg:mb-0">
               <div className="flex items-center gap-2 lg:justify-start">
                 <a href="#">
