@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ReportButton } from "@/components/ReportButton";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 
@@ -130,8 +131,37 @@ export function ContentHeader({
 
   return (
     <div className={`mb-8 ${className || ""}`}>
-      <div className="gap-4 mb-4">
+      <div className="flex justify-between items-start gap-4 mb-4">
         <h1 className="text-4xl font-bold">{title}</h1>
+        <div className="flex items-center gap-2">
+          <ReportButton 
+            contentType={contentType}
+            contentId={Number(contentId)}
+            variant="outline"
+          />
+          {!isLoading && (isCreator || isModerator) && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                  <span className="sr-only">Open menu</span>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link href={`/${contentType}s/${itemSlug}/edit`}>
+                    Edit my {contentType}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                onClick={() => openDeleteDialog()}
+                className="text-destructive">
+                  Delete my {contentType}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </div>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-4">
@@ -156,54 +186,31 @@ export function ContentHeader({
             )}
           </div>
         </div>
-
-        {/* Delete confirmation dialog - using a simplified approach */}
-        <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This action cannot be undone. The comment will be permanently deleted.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={isSubmitting}>
-                Cancel
-              </AlertDialogCancel>
-              <AlertDialogAction
-                onClick={confirmDeletePost}
-                disabled={isSubmitting}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              >
-                {isSubmitting ? "Deleting..." : "Delete"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-        
-        {!isLoading && (isCreator || isModerator) && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link href={`/${contentType}s/${itemSlug}/edit`}>
-                  Edit my {contentType}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-              onClick={() => openDeleteDialog()}
-              className="text-destructive">
-                Delete my {contentType}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
       </div>
+      
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. The {contentType} will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeletePost}
+              disabled={isSubmitting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isSubmitting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

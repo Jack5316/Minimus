@@ -396,7 +396,7 @@ export function ContentComments({
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center">
+                  <div className="flex items-center gap-2">
                     <ReportButton 
                       contentType={contentType === "model" ? "modelComment" : "creationComment"}
                       contentId={comment.id}
@@ -406,7 +406,7 @@ export function ContentComments({
                     {isCommentOwner(comment) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
+                          <Button variant="ghost" className="h-8 w-8 p-0 ml-2">
                             <span className="sr-only">Open menu</span>
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>

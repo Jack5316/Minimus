@@ -4,19 +4,34 @@ import { getUserCookieData } from '@/actions/user/cookie/getUserCookieData';
 
 const prisma = new PrismaClient();
 
+// Helper function to create consistent JSON responses
+function createJsonResponse(data: Record<string, unknown>, status: number = 200) {
+  return new NextResponse(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  });
+}
+
 export async function POST(req: NextRequest) {
   try {
+    console.log("Report resolve API called");
+    
     // Get user data from session
     const userData = await getUserCookieData();
+    console.log("User data:", userData);
     
     if (!userData || !userData.userID) {
-      return NextResponse.json(
+      console.log("Authentication failed: No user ID");
+      return createJsonResponse(
         { error: 'You must be logged in to resolve reports' },
-        { status: 401 }
+        401
       );
     }
 
     const userId = parseInt(userData.userID);
+    console.log("User ID:", userId);
 
     // Check if user is admin or moderator
     const user = await prisma.minimisUser.findUnique({
@@ -29,44 +44,82 @@ export async function POST(req: NextRequest) {
         isAdmin: true,
       },
     });
+    console.log("User roles:", user);
 
     if (!user || (!user.isAdmin && !user.isModerator)) {
-      return NextResponse.json(
+      console.log("Authorization failed: Not admin or moderator");
+      return createJsonResponse(
         { error: 'You do not have permission to resolve reports' },
-        { status: 403 }
+        403
       );
     }
 
-    const { reportType, reportId, action } = await req.json();
+    // Get request body - with error handling
+    let body;
+    try {
+      const bodyText = await req.text();
+      console.log("Raw request body:", bodyText);
+      
+      if (!bodyText) {
+        console.log("Empty request body");
+        return createJsonResponse(
+          { error: 'Empty request body' },
+          400
+        );
+      }
+      
+      body = JSON.parse(bodyText);
+      console.log("Parsed request body:", body);
+    } catch (parseError) {
+      console.error("Failed to parse request body:", parseError);
+      return createJsonResponse(
+        { error: 'Invalid JSON in request body' },
+        400
+      );
+    }
+    
+    const reportType = body.reportType;
+    const reportId = body.reportId;
+    const action = body.action;
+    
+    console.log("Extracted parameters:", { reportType, reportId, action });
 
     // Validate required fields
     if (!reportType || !reportId || !action) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
+      console.log("Missing required fields");
+      return createJsonResponse(
+        { error: 'Missing required fields', received: { reportType, reportId, action } },
+        400
       );
     }
 
-    if (action === 'resolve') {
-      // Just mark the report as resolved using raw SQL (since Prisma client doesn't have the models yet)
+    if (action === 'resolve' || action === 'dismiss') {
+      // Mark the report as resolved or dismissed based on action
+      const status = action === 'resolve' ? 'resolved' : 'dismissed';
+      const resolvedAt = new Date();
+      
       if (reportType === 'model') {
         await prisma.$executeRaw`
-          UPDATE "ModelReport" SET "status" = 'resolved' 
+          UPDATE "ModelReport" 
+          SET "status" = ${status}, "resolvedAt" = ${resolvedAt}, "resolvedByUserID" = ${userId}
           WHERE "modelReportID" = ${reportId}
         `;
       } else if (reportType === 'creation') {
         await prisma.$executeRaw`
-          UPDATE "CreationReport" SET "status" = 'resolved' 
+          UPDATE "CreationReport" 
+          SET "status" = ${status}, "resolvedAt" = ${resolvedAt}, "resolvedByUserID" = ${userId}
           WHERE "creationReportID" = ${reportId}
         `;
       } else if (reportType === 'modelComment') {
         await prisma.$executeRaw`
-          UPDATE "ModelCommentReport" SET "status" = 'resolved' 
+          UPDATE "ModelCommentReport" 
+          SET "status" = ${status}, "resolvedAt" = ${resolvedAt}, "resolvedByUserID" = ${userId}
           WHERE "modelCommentReportID" = ${reportId}
         `;
       } else if (reportType === 'creationComment') {
         await prisma.$executeRaw`
-          UPDATE "CreationCommentReport" SET "status" = 'resolved' 
+          UPDATE "CreationCommentReport" 
+          SET "status" = ${status}, "resolvedAt" = ${resolvedAt}, "resolvedByUserID" = ${userId}
           WHERE "creationCommentReportID" = ${reportId}
         `;
       }
@@ -155,12 +208,29 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true });
+    // Simplify the response to avoid any potential issues
+    const responseMessage = `Report ${
+      action === 'resolve' ? 'resolved' : 
+      action === 'dismiss' ? 'dismissed' : 
+      action === 'delete' ? 'processed and content deleted' : 
+      'processed'
+    } successfully`;
+    
+    console.log("Sending success response:", responseMessage);
+    
+    return createJsonResponse({
+      success: true,
+      message: responseMessage
+    });
   } catch (error) {
     console.error('Error resolving report:', error);
-    return NextResponse.json(
-      { error: 'Failed to resolve report' },
-      { status: 500 }
-    );
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Error details:', errorMessage);
+    
+    // Use helper function for consistent response
+    return createJsonResponse({
+      error: 'Failed to resolve report', 
+      details: errorMessage
+    }, 500);
   }
 }

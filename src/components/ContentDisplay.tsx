@@ -7,7 +7,6 @@ import { ContentEngagement } from "@/components/ContentEngagement";
 import { ContentSidebar } from "@/components/ContentSidebar";
 import { RichTextContent } from "@/components/RichTextContent";
 import { ContentComments } from "@/components/ContentComments";
-import { ReportButton } from "@/components/ReportButton";
 
 // Interface for liked content items
 interface LikedContentItem {
@@ -453,11 +452,6 @@ export function ContentDisplay({
             contentType={contentType}
             itemSlug={itemSlug}
             creatorId={creatorId}
-          />
-          <ReportButton 
-            contentType={contentType}
-            contentId={Number(id)}
-            variant="outline"
           />
         </div>
 
