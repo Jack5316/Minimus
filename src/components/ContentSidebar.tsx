@@ -57,7 +57,7 @@ export function ContentSidebar({
   // UseEffect to generate SAS URL once on mount or when generateSASToken changes
   useEffect(() => {
     // For testing purposes, using a static SAS URL
-    setBlobUrl("https://minimisblobstorage.blob.core.windows.net/model-download-files/1745236471271-dirt_bike.jpg?sp=r&st=2025-04-21T14:31:29Z&se=2025-04-21T22:31:29Z&spr=https&sv=2024-11-04&sr=b&sig=FsH%2BNm2NnTCgA7oYFgJ0kmkhfddHYmGX5qv1uQZyCvE%3D");
+    setBlobUrl("https://minimisblobstorage.blob.core.windows.net/model-download-files/03_code.zip.zip?sp=r&st=2025-04-21T14:36:50Z&se=2025-04-21T22:36:50Z&spr=https&sv=2024-11-04&sr=b&sig=9l6Cyd3%2FnmicG9BQZcFEEOfmO%2FQvBm0kxBBZD2qgbLg%3D");
 
     // Comment out the dynamic SAS token generation for now
     /*
@@ -171,7 +171,7 @@ export function ContentSidebar({
           <Separator className="my-4" />
           <div className="space-y-3">
             <Button asChild variant="default" className="w-full">
-              <a href={blobUrl} download>
+              <a href={blobUrl} download="content-download.jpg">
                 <Download className="mr-2 h-4 w-4" />
                 Download {isModel ? "Model" : "Creation"}
               </a>
