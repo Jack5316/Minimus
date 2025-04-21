@@ -111,6 +111,20 @@ export function ContentDisplay({
 }: ContentDisplayProps) {
   const isModel = contentType === "model";
 
+  // Debug log for downloadFilePath
+  useEffect(() => {
+    console.log("ContentDisplay debug:", {
+      contentType,
+      isModel,
+      downloadFilePath,
+      downloadPathType: typeof downloadFilePath,
+      isEmptyString: downloadFilePath === "",
+      isUndefined: downloadFilePath === undefined,
+      modelName,
+      modelSlug
+    });
+  }, [contentType, isModel, downloadFilePath, modelName, modelSlug]);
+
   const [userID, setUserID] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter(); // Initialize the router
@@ -461,7 +475,7 @@ export function ContentDisplay({
           modelSize={isModel ? modelSize : undefined}
           modelDifficulty={isModel ? modelDifficulty : undefined}
           hardwareReqs={isModel ? hardwareReqs : undefined}
-          downloadFilePath={isModel ? downloadFilePath : undefined}
+          downloadFilePath={downloadFilePath}
           repoLink={isModel ? repoLink : undefined}
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}

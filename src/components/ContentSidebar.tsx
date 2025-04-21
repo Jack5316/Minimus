@@ -52,6 +52,18 @@ export function ContentSidebar({
 }: ContentSidebarProps) {
   const isModel = modelType !== undefined;
 
+  // Enhanced debug log
+  console.log("ContentSidebar received:", {
+    isModel,
+    downloadFilePath,
+    downloadPathType: typeof downloadFilePath,
+    isEmptyString: downloadFilePath === "",
+    isUndefined: downloadFilePath === undefined,
+    modelType,
+    modelName,
+    modelSlug,
+    hasDownloadPath: !!downloadFilePath && downloadFilePath.trim() !== ''
+  });
 
   const [blobUrl, setBlobUrl] = useState<string>("#");
   const [isLoading, setIsLoading] = useState<boolean>(false);
