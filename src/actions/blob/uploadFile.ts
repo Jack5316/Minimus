@@ -34,12 +34,12 @@ export async function uploadFile(file: File, creationId: number, isThumbail: boo
         fileUrl,
         fileSize: file.size,
         fileType: file.type,
-        isThumbail
+        isThumbnail
       }
     });
     
     // If this is a thumbnail, update the creation's imageUrl
-    if (isThumbail) {
+    if (isThumbnail) {
       await prisma.modelCreation.update({
         where: { creationID: creationId },
         data: { imageUrl: fileUrl }
