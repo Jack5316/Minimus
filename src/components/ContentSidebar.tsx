@@ -68,20 +68,20 @@ export function ContentSidebar({
     }
   }, [downloadFilePath]);
 
-  // UseEffect to generate SAS URL based on the downloadFilePath
+  // UseEffect to generate download URL based on the downloadFilePath
   useEffect(() => {
     // Reset error state on new attempt
     setError(null);
 
     // Only fetch if we have a downloadFilePath
     if (downloadFilePath) {
-      console.log("Attempting to generate SAS URL for:", downloadFilePath); // Debug log
+      console.log("Attempting to generate download URL for:", downloadFilePath); // Debug log
 
-      const fetchSasUrl = async () => {
+      const fetchDownloadUrl = async () => {
         try {
           setIsLoading(true);
-          const url = await generateSASToken(downloadFilePath);
-          console.log("Successfully generated SAS URL:", url); // Debug log
+          const url = await getDownloadLink(downloadFilePath);
+          console.log("Successfully generated download URL:", url); // Debug log
           setBlobUrl(url);
         } catch (error) {
           console.error("Error generating download URL:", error);
@@ -92,7 +92,7 @@ export function ContentSidebar({
         }
       };
 
-      fetchSasUrl();
+      fetchDownloadUrl();
     } else {
       setError("No download file specified");
       setBlobUrl("#");
