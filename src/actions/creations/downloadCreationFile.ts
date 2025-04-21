@@ -13,8 +13,7 @@ export async function fetchCreationFiles(creationId: number) {
     const files = await prisma.creationFile.findMany({
       where: {
         creationId,
-        isThumbail: false // Exclude thumbnails
-      }
+        isThumbnail: false // Exclude thumbnails
     });
 
     return files;
