@@ -53,22 +53,42 @@ export function ContentSidebar({
 
 
   const [blobUrl, setBlobUrl] = useState<string>("#");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [fileName, setFileName] = useState<string>("content-download");
 
-  // UseEffect to generate SAS URL once on mount or when generateSASToken changes
+  // Extract the filename and extension for download
   useEffect(() => {
-    // For testing purposes, using a static SAS URL
-    setBlobUrl("https://minimisblobstorage.blob.core.windows.net/model-download-files/03_code.zip.zip?sp=r&st=2025-04-21T14:36:50Z&se=2025-04-21T22:36:50Z&spr=https&sv=2024-11-04&sr=b&sig=9l6Cyd3%2FnmicG9BQZcFEEOfmO%2FQvBm0kxBBZD2qgbLg%3D");
+    if (downloadFilePath) {
+      // Extract just the filename from the path
+      const pathParts = downloadFilePath.split('/');
+      const fullFileName = pathParts[pathParts.length - 1];
+      setFileName(fullFileName);
+    }
+  }, [downloadFilePath]);
 
-    // Comment out the dynamic SAS token generation for now
-    /*
-    const fetchSasUrl = async () => {
-      const url = await generateSASToken();
-      setBlobUrl(url);  // Update the state with the SAS URL
-    };
+  // UseEffect to generate SAS URL based on the downloadFilePath
+  useEffect(() => {
+    // Only fetch if we have a downloadFilePath
+    if (downloadFilePath) {
+      const fetchSasUrl = async () => {
+        try {
+          setIsLoading(true);
+          const url = await generateSASToken(downloadFilePath);
+          setBlobUrl(url);
+        } catch (error) {
+          console.error("Error generating download URL:", error);
+          // Could add error handling UI here
+        } finally {
+          setIsLoading(false);
+        }
+      };
 
-    fetchSasUrl();  // This will trigger once when the component mounts
-    */
-  }, []); // Removed the generateSASToken dependency since we're using static URL
+      fetchSasUrl();
+    } else {
+      // If testing without a real path, use the static URL
+      setBlobUrl("https://minimisblobstorage.blob.core.windows.net/model-download-files/1745237226276-dirt_bike.jpg?sp=r&st=2025-04-21T15:08:30Z&se=2025-04-21T23:08:30Z&spr=https&sv=2024-11-04&sr=b&sig=Yy1%2FBj7c3xxNWuFgh9EdFFaGiq3ITnWRBSo4O9BhtnU%3D");
+    }
+  }, [downloadFilePath]);
 
 
   return (
@@ -170,10 +190,16 @@ export function ContentSidebar({
           {/* Action buttons - always shown for testing */}
           <Separator className="my-4" />
           <div className="space-y-3">
-            <Button asChild variant="default" className="w-full">
-              <a href={blobUrl} download="content-download.jpg">
-                <Download className="mr-2 h-4 w-4" />
-                Download {isModel ? "Model" : "Creation"}
+            <Button asChild variant="default" className="w-full" disabled={isLoading}>
+              <a href={blobUrl} download={fileName}>
+                {isLoading ? (
+                  <>Loading...</>
+                ) : (
+                  <>
+                    <Download className="mr-2 h-4 w-4" />
+                    Download {isModel ? "Model" : "Creation"}
+                  </>
+                )}
               </a>
             </Button>
 

@@ -214,7 +214,7 @@ async function main() {
       useCases: [
         'Various applications'
       ],
-      downloadFilePath: '/models/example.zip',
+      downloadFilePath: 'model-download-files/03_code.zip.zip',
       videoFilePath: '/models/placeholder.mp4',
       modelType: 'text',
       modelSize: 'medium',
@@ -243,7 +243,7 @@ async function main() {
       promptsUsed: "A futuristic cityscape at night",
       imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
       licenseId: ccLicense.id,
-      downloadFilePath: '/creations/art.exe'
+      downloadFilePath: 'model-download-files/03_code.zip.zip'
     }
   });
 
