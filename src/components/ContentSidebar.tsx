@@ -4,9 +4,10 @@ import { Separator } from "@/components/ui/separator";
 import { Github, Download } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
-import { generateSASToken } from "@/actions/blob/generateSASToken";
-
 import { useState, useEffect } from "react";
+
+import { getDownloadLink } from "@/actions/blob/downloads/getDownloadLink";
+
 interface ContentSidebarProps {
   // Common props
   summary?: string;
@@ -54,20 +55,16 @@ export function ContentSidebar({
 
   const [blobUrl, setBlobUrl] = useState<string>("#");
 
+  const blobName = "03_code.zip.zip"; // Default value for testing
+  const url = async () => getDownloadLink(blobName, isModel);
+
   // UseEffect to generate SAS URL once on mount or when generateSASToken changes
   useEffect(() => {
-    // For testing purposes, using a static SAS URL
-    setBlobUrl("https://minimisblobstorage.blob.core.windows.net/model-download-files/03_code.zip.zip?sp=r&st=2025-04-21T14:36:50Z&se=2025-04-21T22:36:50Z&spr=https&sv=2024-11-04&sr=b&sig=9l6Cyd3%2FnmicG9BQZcFEEOfmO%2FQvBm0kxBBZD2qgbLg%3D");
+    
+    (async () => {
+      setBlobUrl(await url()); // Set the blob URL using the async function
+    })();
 
-    // Comment out the dynamic SAS token generation for now
-    /*
-    const fetchSasUrl = async () => {
-      const url = await generateSASToken();
-      setBlobUrl(url);  // Update the state with the SAS URL
-    };
-
-    fetchSasUrl();  // This will trigger once when the component mounts
-    */
   }, []); // Removed the generateSASToken dependency since we're using static URL
 
 
