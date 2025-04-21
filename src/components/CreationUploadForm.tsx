@@ -31,6 +31,7 @@ import { TiptapEditor } from "@/components/ui/tiptap-editor"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 import { Upload, X, FileIcon, ImageIcon } from "lucide-react"
+import Image from "next/image"
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { createCreation } from "@/actions/creations/createCreations";
@@ -401,11 +402,16 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                       <div key={photo.id} className="relative group">
                         <div className="aspect-square rounded-md overflow-hidden border">
                           {photo.url && (
-                            <img
+                            <Image
                               src={photo.url}
                               alt={photo.file.name}
                               className="w-full h-full object-cover"
                             />
+                            // <img
+                            //   src={photo.url}
+                            //   alt={photo.file.name}
+                            //   className="w-full h-full object-cover"
+                            // />
                           )}
                           {/* Progress overlay */}
                           {photo.progress < 100 && (
