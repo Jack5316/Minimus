@@ -57,16 +57,18 @@ export function ContentSidebar({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [fileName, setFileName] = useState<string>("content-download");
   const [error, setError] = useState<string | null>(null);
+  // Track whether a download is available
+  const hasDownloadPath = !!downloadFilePath && downloadFilePath.trim() !== '';
 
   // Extract the filename and extension for download
   useEffect(() => {
-    if (downloadFilePath) {
+    if (hasDownloadPath) {
       // Extract just the filename from the path
-      const pathParts = downloadFilePath.split('/');
+      const pathParts = downloadFilePath!.split('/');
       const fullFileName = pathParts[pathParts.length - 1];
       setFileName(fullFileName);
     }
-  }, [downloadFilePath]);
+  }, [downloadFilePath, hasDownloadPath]);
 
   // UseEffect to generate download URL based on the downloadFilePath
   useEffect(() => {
@@ -74,13 +76,13 @@ export function ContentSidebar({
     setError(null);
 
     // Only fetch if we have a downloadFilePath
-    if (downloadFilePath) {
+    if (hasDownloadPath) {
       console.log("Attempting to generate download URL for:", downloadFilePath); // Debug log
 
       const fetchDownloadUrl = async () => {
         try {
           setIsLoading(true);
-          const url = await getDownloadLink(downloadFilePath);
+          const url = await getDownloadLink(downloadFilePath!);
           console.log("Successfully generated download URL:", url); // Debug log
           setBlobUrl(url);
         } catch (error) {
@@ -94,10 +96,10 @@ export function ContentSidebar({
 
       fetchDownloadUrl();
     } else {
-      setError("No download file specified");
+      // No download path, so don't attempt to generate a URL
       setBlobUrl("#");
     }
-  }, [downloadFilePath]);
+  }, [downloadFilePath, hasDownloadPath]);
 
 
   return (
@@ -196,34 +198,42 @@ export function ContentSidebar({
             </div>
           )}
 
-          {/* Action buttons - always shown for testing */}
+          {/* Action buttons */}
           <Separator className="my-4" />
           <div className="space-y-3">
-            <Button asChild variant="default" className="w-full" disabled={isLoading || !!error}>
-              <a href={blobUrl} download={fileName}>
-                {isLoading ? (
-                  <>Loading...</>
-                ) : error ? (
-                  <>Download Unavailable</>
-                ) : (
-                  <>
-                    <Download className="mr-2 h-4 w-4" />
-                    Download {isModel ? "Model" : "Creation"}
-                  </>
-                )}
-              </a>
-            </Button>
+            {/* Only show download button if there's a path */}
+            {hasDownloadPath && (
+              <>
+                <Button asChild variant="default" className="w-full" disabled={isLoading || !!error}>
+                  <a href={blobUrl} download={fileName}>
+                    {isLoading ? (
+                      <>Loading...</>
+                    ) : error ? (
+                      <>Download Unavailable</>
+                    ) : (
+                      <>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download {isModel ? "Model" : "Creation"}
+                      </>
+                    )}
+                  </a>
+                </Button>
 
-            {error && (
-              <p className="text-sm text-red-500">{error}</p>
+                {error && (
+                  <p className="text-sm text-red-500">{error}</p>
+                )}
+              </>
             )}
 
-            <Button asChild variant="outline" className="w-full">
-              <a href={repoLink} target="_blank" rel="noopener noreferrer">
-                <Github className="mr-2 h-4 w-4" />
-                View Repository
-              </a>
-            </Button>
+            {/* Always show repository button if repoLink exists */}
+            {repoLink && (
+              <Button asChild variant="outline" className="w-full">
+                <a href={repoLink} target="_blank" rel="noopener noreferrer">
+                  <Github className="mr-2 h-4 w-4" />
+                  View Repository
+                </a>
+              </Button>
+            )}
           </div>
 
           {/* Tags section */}
