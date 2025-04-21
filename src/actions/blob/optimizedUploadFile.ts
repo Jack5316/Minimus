@@ -127,8 +127,7 @@ async function uploadSingleFile(file: File, creationId: number, isThumbnail: boo
         fileUrl,
         fileSize: file.size,
         fileType: file.type,
-        isThumbail: isThumbnail
-      }
+        isThumbnail: isThumbnail
     });
 
     // If this is a thumbnail, update the creation's imageUrl
