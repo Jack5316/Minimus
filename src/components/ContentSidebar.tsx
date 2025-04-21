@@ -56,13 +56,19 @@ export function ContentSidebar({
 
   // UseEffect to generate SAS URL once on mount or when generateSASToken changes
   useEffect(() => {
+    // For testing purposes, using a static SAS URL
+    setBlobUrl("https://minimisblobstorage.blob.core.windows.net/model-download-files/1745236471271-dirt_bike.jpg?sp=r&st=2025-04-21T14:31:29Z&se=2025-04-21T22:31:29Z&spr=https&sv=2024-11-04&sr=b&sig=FsH%2BNm2NnTCgA7oYFgJ0kmkhfddHYmGX5qv1uQZyCvE%3D");
+
+    // Comment out the dynamic SAS token generation for now
+    /*
     const fetchSasUrl = async () => {
       const url = await generateSASToken();
       setBlobUrl(url);  // Update the state with the SAS URL
     };
-    
+
     fetchSasUrl();  // This will trigger once when the component mounts
-  }, [generateSASToken]); 
+    */
+  }, []); // Removed the generateSASToken dependency since we're using static URL
 
 
   return (
