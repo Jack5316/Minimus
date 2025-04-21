@@ -17,7 +17,7 @@ async function ensureUniqueSlug(baseSlug: string): Promise<string> {
   let counter = 1;
 
   while (true) {
-    const existing = await prisma.model.findUnique({
+    const existing = await prisma.modelCreation.findUnique({
       where: { slug },
     });
 

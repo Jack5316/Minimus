@@ -4,9 +4,10 @@ import { Separator } from "@/components/ui/separator";
 import { Github, Download } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
-import { generateSASToken } from "@/actions/blob/generateSASToken";
-
 import { useState, useEffect } from "react";
+
+import { getDownloadLink } from "@/actions/blob/downloads/getDownloadLink";
+
 interface ContentSidebarProps {
   // Common props
   summary?: string;
