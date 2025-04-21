@@ -55,6 +55,7 @@ export function ContentSidebar({
   const [blobUrl, setBlobUrl] = useState<string>("#");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [fileName, setFileName] = useState<string>("content-download");
+  const [error, setError] = useState<string | null>(null);
 
   // Extract the filename and extension for download
   useEffect(() => {
@@ -68,16 +69,23 @@ export function ContentSidebar({
 
   // UseEffect to generate SAS URL based on the downloadFilePath
   useEffect(() => {
+    // Reset error state on new attempt
+    setError(null);
+
     // Only fetch if we have a downloadFilePath
     if (downloadFilePath) {
+      console.log("Attempting to generate SAS URL for:", downloadFilePath); // Debug log
+
       const fetchSasUrl = async () => {
         try {
           setIsLoading(true);
           const url = await generateSASToken(downloadFilePath);
+          console.log("Successfully generated SAS URL:", url); // Debug log
           setBlobUrl(url);
         } catch (error) {
           console.error("Error generating download URL:", error);
-          // Could add error handling UI here
+          setError(`Unable to generate download link. Path: ${downloadFilePath}`);
+          setBlobUrl("#"); // Reset to non-functional URL
         } finally {
           setIsLoading(false);
         }
@@ -85,8 +93,8 @@ export function ContentSidebar({
 
       fetchSasUrl();
     } else {
-      // If testing without a real path, use the static URL
-      setBlobUrl("https://minimisblobstorage.blob.core.windows.net/model-download-files/1745237226276-dirt_bike.jpg?sp=r&st=2025-04-21T15:08:30Z&se=2025-04-21T23:08:30Z&spr=https&sv=2024-11-04&sr=b&sig=Yy1%2FBj7c3xxNWuFgh9EdFFaGiq3ITnWRBSo4O9BhtnU%3D");
+      setError("No download file specified");
+      setBlobUrl("#");
     }
   }, [downloadFilePath]);
 
@@ -190,10 +198,12 @@ export function ContentSidebar({
           {/* Action buttons - always shown for testing */}
           <Separator className="my-4" />
           <div className="space-y-3">
-            <Button asChild variant="default" className="w-full" disabled={isLoading}>
+            <Button asChild variant="default" className="w-full" disabled={isLoading || !!error}>
               <a href={blobUrl} download={fileName}>
                 {isLoading ? (
                   <>Loading...</>
+                ) : error ? (
+                  <>Download Unavailable</>
                 ) : (
                   <>
                     <Download className="mr-2 h-4 w-4" />
@@ -202,6 +212,10 @@ export function ContentSidebar({
                 )}
               </a>
             </Button>
+
+            {error && (
+              <p className="text-sm text-red-500">{error}</p>
+            )}
 
             <Button asChild variant="outline" className="w-full">
               <a href={repoLink} target="_blank" rel="noopener noreferrer">

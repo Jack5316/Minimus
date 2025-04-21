@@ -10,11 +10,39 @@ import {
 
 
 
-export async function generateSASToken(blobName: string = "COVID.jpg") {
+export async function generateSASToken(blobPath: string = "COVID.jpg") {
+    console.log("generateSASToken called with path:", blobPath);
+
+    // Extract container name and blob name
+    let containerName = process.env.AZURE_STORAGE_CONTAINER_NAME!;
+    let blobName = blobPath;
+
+    // Handle paths that might include the container name
+    if (blobPath.includes('/')) {
+      // If the path has a slash, assume format is "container/blob"
+      const parts = blobPath.split('/');
+      // Use the first part as container only if it doesn't start with '/'
+      if (blobPath[0] !== '/' && parts.length > 1) {
+        containerName = parts[0];
+        // Join the rest as the blob name
+        blobName = parts.slice(1).join('/');
+      } else if (blobPath[0] === '/') {
+        // If path starts with '/', remove the leading slash
+        blobName = blobPath.substring(1);
+      }
+    }
+
+    // Remove any leading slashes from blobName
+    blobName = blobName.replace(/^\/+/, '');
+
+    console.log("Using container:", containerName, "and blob:", blobName);
 
     const accountName = process.env.AZURE_STORAGE_ACCOUNT_NAME!;
     const accountKey = process.env.AZURE_STORAGE_ACCOUNT_KEY!;
-    const containerName = process.env.AZURE_STORAGE_CONTAINER_NAME!;
+
+    if (!accountName || !accountKey) {
+      throw new Error("Azure storage credentials are not configured");
+    }
 
     const sharedKeyCredential = new StorageSharedKeyCredential(accountName, accountKey);
 
