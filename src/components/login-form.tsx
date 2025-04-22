@@ -132,6 +132,9 @@ export function LoginForm({
         throw new Error("Failed to obtain reCAPTCHA token.");
       }
 
+      // Log token length for debugging (don't log the full token for security)
+      console.log(`Token length: ${recaptchaToken.length}, first 10 chars: ${recaptchaToken.substring(0, 10)}...`);
+
     } catch (error) {
       console.error('reCAPTCHA execution error:', error);
       setError("Failed to perform security check. Please try again.");
@@ -228,8 +231,6 @@ export function LoginForm({
               setRecaptchaReady(false); // Ensure form stays disabled
               setRecaptchaLoaded(false); // Mark as not loaded
             }}
-            async // Standard attributes for scripts
-            defer
           />
       ) : (
         // Render placeholder or nothing if siteKey is missing, error state is handled in useEffect
