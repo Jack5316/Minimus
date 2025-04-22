@@ -48,14 +48,18 @@ export async function GET() {
         mr."reason", 
         mr."status", 
         mr."createdAt",
+        mr."resolvedAt",
         m."title" as "modelTitle", 
         m."slug" as "modelSlug",
-        u."username" as "reporterUsername"
+        u."username" as "reporterUsername",
+        ru."username" as "resolverUsername"
       FROM "ModelReport" mr
       JOIN "Model" m ON mr."modelID" = m."modelID"
       JOIN "MinimisUser" u ON mr."userID" = u."userID"
-      WHERE mr."status" = 'pending'
-      ORDER BY mr."createdAt" DESC
+      LEFT JOIN "MinimisUser" ru ON mr."resolvedByUserID" = ru."userID"
+      ORDER BY 
+        CASE WHEN mr."status" = 'pending' THEN 0 ELSE 1 END,
+        mr."createdAt" DESC
     `;
 
     // Fetch creation reports
@@ -66,14 +70,18 @@ export async function GET() {
         cr."reason", 
         cr."status", 
         cr."createdAt",
+        cr."resolvedAt",
         mc."title" as "creationTitle", 
         mc."slug" as "creationSlug",
-        u."username" as "reporterUsername"
+        u."username" as "reporterUsername",
+        ru."username" as "resolverUsername"
       FROM "CreationReport" cr
       JOIN "ModelCreation" mc ON cr."creationID" = mc."creationID"
       JOIN "MinimisUser" u ON cr."userID" = u."userID"
-      WHERE cr."status" = 'pending'
-      ORDER BY cr."createdAt" DESC
+      LEFT JOIN "MinimisUser" ru ON cr."resolvedByUserID" = ru."userID"
+      ORDER BY 
+        CASE WHEN cr."status" = 'pending' THEN 0 ELSE 1 END,
+        cr."createdAt" DESC
     `;
 
     // Fetch model comment reports
@@ -84,16 +92,20 @@ export async function GET() {
         mcr."reason", 
         mcr."status", 
         mcr."createdAt",
+        mcr."resolvedAt",
         mcom."commentContent" as "commentContent",
         m."title" as "modelTitle", 
         m."slug" as "modelSlug",
-        u."username" as "reporterUsername"
+        u."username" as "reporterUsername",
+        ru."username" as "resolverUsername"
       FROM "ModelCommentReport" mcr
       JOIN "ModelComment" mcom ON mcr."modelCommentID" = mcom."commentID"
       JOIN "Model" m ON mcom."modelID" = m."modelID"
       JOIN "MinimisUser" u ON mcr."userID" = u."userID"
-      WHERE mcr."status" = 'pending'
-      ORDER BY mcr."createdAt" DESC
+      LEFT JOIN "MinimisUser" ru ON mcr."resolvedByUserID" = ru."userID"
+      ORDER BY 
+        CASE WHEN mcr."status" = 'pending' THEN 0 ELSE 1 END,
+        mcr."createdAt" DESC
     `;
 
     // Fetch creation comment reports
@@ -104,16 +116,20 @@ export async function GET() {
         ccr."reason", 
         ccr."status", 
         ccr."createdAt",
+        ccr."resolvedAt",
         ccom."creationCommentContent" as "commentContent",
         mc."title" as "creationTitle", 
         mc."slug" as "creationSlug",
-        u."username" as "reporterUsername"
+        u."username" as "reporterUsername",
+        ru."username" as "resolverUsername"
       FROM "CreationCommentReport" ccr
       JOIN "ModelCreationComments" ccom ON ccr."creationCommentID" = ccom."creationCommentID"
       JOIN "ModelCreation" mc ON ccom."creationID" = mc."creationID"
       JOIN "MinimisUser" u ON ccr."userID" = u."userID"
-      WHERE ccr."status" = 'pending'
-      ORDER BY ccr."createdAt" DESC
+      LEFT JOIN "MinimisUser" ru ON ccr."resolvedByUserID" = ru."userID"
+      ORDER BY 
+        CASE WHEN ccr."status" = 'pending' THEN 0 ELSE 1 END,
+        ccr."createdAt" DESC
     `;
 
     // Format reports with explicit types
@@ -126,7 +142,9 @@ export async function GET() {
       reason: report.reason,
       status: report.status,
       createdAt: report.createdAt,
+      resolvedAt: report.resolvedAt,
       reportedBy: report.reporterUsername,
+      resolvedBy: report.resolverUsername,
     }));
 
     const formattedCreationReports = (creationReportsData as Array<Record<string, unknown>>).map((report) => ({
@@ -138,7 +156,9 @@ export async function GET() {
       reason: report.reason,
       status: report.status,
       createdAt: report.createdAt,
+      resolvedAt: report.resolvedAt,
       reportedBy: report.reporterUsername,
+      resolvedBy: report.resolverUsername,
     }));
 
     const formattedModelCommentReports = (modelCommentReportsData as Array<Record<string, unknown>>).map((report) => ({
@@ -151,7 +171,9 @@ export async function GET() {
       reason: report.reason,
       status: report.status,
       createdAt: report.createdAt,
+      resolvedAt: report.resolvedAt,
       reportedBy: report.reporterUsername,
+      resolvedBy: report.resolverUsername,
     }));
 
     const formattedCreationCommentReports = (creationCommentReportsData as Array<Record<string, unknown>>).map((report) => ({
@@ -164,7 +186,9 @@ export async function GET() {
       reason: report.reason,
       status: report.status,
       createdAt: report.createdAt,
+      resolvedAt: report.resolvedAt,
       reportedBy: report.reporterUsername,
+      resolvedBy: report.resolverUsername,
     }));
 
     // Combine all reports

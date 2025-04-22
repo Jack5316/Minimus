@@ -131,37 +131,8 @@ export function ContentHeader({
 
   return (
     <div className={`mb-8 ${className || ""}`}>
-      <div className="flex justify-between items-start gap-4 mb-4">
+      <div className="gap-4 mb-4">
         <h1 className="text-4xl font-bold">{title}</h1>
-        <div className="flex items-center gap-2">
-          <ReportButton 
-            contentType={contentType}
-            contentId={Number(contentId)}
-            variant="outline"
-          />
-          {!isLoading && (isCreator || isModerator) && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                  <span className="sr-only">Open menu</span>
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild>
-                  <Link href={`/${contentType}s/${itemSlug}/edit`}>
-                    Edit my {contentType}
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                onClick={() => openDeleteDialog()}
-                className="text-destructive">
-                  Delete my {contentType}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
       </div>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-4">
@@ -186,8 +157,43 @@ export function ContentHeader({
             )}
           </div>
         </div>
+        
+        <div className="flex items-center pr-1">
+          {/* Adjusted spacer width to 405px for perfect alignment */}
+          <div className="invisible w-[405px] h-[1px]"></div>
+          <div className="flex items-center gap-2">
+            <ReportButton 
+              contentType={contentType}
+              contentId={Number(contentId)}
+              variant="ghost"
+              size="icon"
+            />
+            {!isLoading && (isCreator || isModerator) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0 ml-2">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem asChild>
+                    <Link href={`/${contentType}s/${itemSlug}/edit`}>
+                      Edit my {contentType}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                  onClick={() => openDeleteDialog()}
+                  className="text-destructive">
+                    Delete my {contentType}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        </div>
       </div>
-      
+
       {/* Delete confirmation dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>

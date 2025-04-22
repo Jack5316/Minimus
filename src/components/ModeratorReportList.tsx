@@ -28,7 +28,9 @@ interface ReportItem {
   reason: string;
   status: 'pending' | 'resolved' | 'dismissed';
   createdAt: string | Date;
+  resolvedAt?: string | Date;
   reportedBy: string;
+  resolvedBy?: string;
 }
 
 export default function ModeratorReportList() {
@@ -97,7 +99,7 @@ export default function ModeratorReportList() {
     fetchReports();
   }, []);
   
-  // Simplified approach - just remove the report from UI without API call
+  // Connect to the API to resolve or delete reports
   const handleResolveReport = async (reportId: number, reportType: string, action: 'resolve' | 'dismiss' | 'delete') => {
     try {
       // Show loading toast
@@ -107,19 +109,53 @@ export default function ModeratorReportList() {
         'Processing report...'
       );
       
-      // Wait a moment to simulate processing
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Call the resolve API
+      const response = await fetch('/api/reports/resolve', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          reportId: reportId,
+          reportType: reportType,
+          action: action
+        }),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to process report');
+      }
+      
+      await response.json();
       
       // Show success toast with detailed message
       toast.success(getReportActionMessage(reportType, action));
       
-      // Update UI by removing this report from the list
-      setReports(prev => prev.filter(report => !(report.id === reportId && report.type === reportType)));
+      // Update UI by removing this report from the list or changing its status
+      if (action === 'delete' || activeTab === 'pending') {
+        // Remove from list if deleted or if we're on the pending tab
+        setReports(prev => prev.filter(report => !(report.id === reportId && report.type === reportType)));
+      } else {
+        // Update status if we're resolving/dismissing and not on pending tab
+        setReports(prev => prev.map(report => 
+          (report.id === reportId && report.type === reportType)
+            ? { ...report, status: action === 'resolve' ? 'resolved' : 'dismissed' }
+            : report
+        ));
+      }
       
       // Dismiss loading toast
       toast.dismiss(toastId);
-    } catch {
-      toast.error('An error occurred. Please try again.');
+      
+      // Refresh reports after a short delay
+      setTimeout(() => {
+        fetchReports();
+      }, 1000);
+      
+    } catch (error) {
+      console.error('Error processing report:', error);
+      toast.error(error instanceof Error ? error.message : 'An error occurred. Please try again.');
     }
   };
   
@@ -283,6 +319,14 @@ export default function ModeratorReportList() {
                   </div>
                   <div className="text-sm text-muted-foreground">
                     Reported {formatDistanceToNow(new Date(report.createdAt), { addSuffix: true })} by {report.reportedBy}
+                    {report.resolvedBy && report.resolvedAt && (
+                      <>
+                        <span className="mx-1">•</span>
+                        <span>
+                          {report.status === 'resolved' ? 'Resolved' : 'Dismissed'} {formatDistanceToNow(new Date(report.resolvedAt), { addSuffix: true })} by {report.resolvedBy}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
                 

@@ -35,10 +35,17 @@ model MinimisUser {
   moderatorApplications ModeratorApplication[]
   moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
   
+  // Reports created by this user
   modelReports           ModelReport[]
   creationReports        CreationReport[]
   modelCommentReports    ModelCommentReport[]
   creationCommentReports CreationCommentReport[]
+  
+  // Reports resolved by this user
+  resolvedModelReports           ModelReport[] @relation("ResolvedModelReports")
+  resolvedCreationReports        CreationReport[] @relation("ResolvedCreationReports")
+  resolvedModelCommentReports    ModelCommentReport[] @relation("ResolvedModelCommentReports")
+  resolvedCreationCommentReports CreationCommentReport[] @relation("ResolvedCreationCommentReports")
 }
 
 
@@ -238,47 +245,59 @@ model ContactForm {
 }
 
 model ModelReport {
-  modelReportID Int      @id @default(autoincrement())
-  modelID       Int
-  userID        Int
-  reason        String   @db.Text
-  status        String   @default("pending") // pending, resolved, dismissed
-  createdAt     DateTime @default(now())
-  model         Model    @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
-  user          MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  modelReportID    Int         @id @default(autoincrement())
+  modelID          Int
+  userID           Int
+  reason           String      @db.Text
+  status           String      @default("pending") // pending, resolved, dismissed
+  createdAt        DateTime    @default(now())
+  resolvedAt       DateTime?
+  resolvedByUserID Int?
+  model            Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user             MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  resolvedBy       MinimisUser? @relation("ResolvedModelReports", fields: [resolvedByUserID], references: [userID], onDelete: SetNull)
 }
 
 model CreationReport {
-  creationReportID Int      @id @default(autoincrement())
+  creationReportID Int           @id @default(autoincrement())
   creationID       Int
   userID           Int
-  reason           String   @db.Text
-  status           String   @default("pending") // pending, resolved, dismissed
-  createdAt        DateTime @default(now())
+  reason           String        @db.Text
+  status           String        @default("pending") // pending, resolved, dismissed
+  createdAt        DateTime      @default(now())
+  resolvedAt       DateTime?
+  resolvedByUserID Int?
   creation         ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user             MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  resolvedBy       MinimisUser?  @relation("ResolvedCreationReports", fields: [resolvedByUserID], references: [userID], onDelete: SetNull)
 }
 
 model ModelCommentReport {
-  modelCommentReportID Int      @id @default(autoincrement())
+  modelCommentReportID Int          @id @default(autoincrement())
   modelCommentID       Int
   userID               Int
-  reason               String   @db.Text
-  status               String   @default("pending") // pending, resolved, dismissed
-  createdAt            DateTime @default(now())
+  reason               String       @db.Text
+  status               String       @default("pending") // pending, resolved, dismissed
+  createdAt            DateTime     @default(now())
+  resolvedAt           DateTime?
+  resolvedByUserID     Int?
   modelComment         ModelComment @relation(fields: [modelCommentID], references: [commentID], onDelete: Cascade)
   user                 MinimisUser  @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  resolvedBy           MinimisUser? @relation("ResolvedModelCommentReports", fields: [resolvedByUserID], references: [userID], onDelete: SetNull)
 }
 
 model CreationCommentReport {
-  creationCommentReportID Int      @id @default(autoincrement())
+  creationCommentReportID Int                   @id @default(autoincrement())
   creationCommentID       Int
   userID                  Int
-  reason                  String   @db.Text
-  status                  String   @default("pending") // pending, resolved, dismissed
-  createdAt               DateTime @default(now())
+  reason                  String                @db.Text
+  status                  String                @default("pending") // pending, resolved, dismissed
+  createdAt               DateTime              @default(now())
+  resolvedAt              DateTime?
+  resolvedByUserID        Int?
   creationComment         ModelCreationComments @relation(fields: [creationCommentID], references: [creationCommentID], onDelete: Cascade)
-  user                    MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  user                    MinimisUser           @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  resolvedBy              MinimisUser?          @relation("ResolvedCreationCommentReports", fields: [resolvedByUserID], references: [userID], onDelete: SetNull)
 }
 
 enum RoleType {
