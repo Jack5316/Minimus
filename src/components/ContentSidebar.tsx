@@ -111,7 +111,7 @@ export function ContentSidebar({
       // No download path, so don't attempt to generate a URL
       setBlobUrl("#");
     }
-  }, [downloadFilePath, hasDownloadPath]);
+  }, [downloadFilePath, hasDownloadPath, isModel]);
 
 
   return (
