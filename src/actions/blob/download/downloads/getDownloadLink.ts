@@ -14,7 +14,6 @@ import {
  * @returns A full URL with SAS token for direct download
  */
 export async function getDownloadLink(blobPath: string, isModel: boolean) {
-  console.log("getDownloadLink called with path:", blobPath);
 
   // Extract container name and blob name
   let containerName = isModel ? "model-download-files" : "creation-download-files";
@@ -37,8 +36,6 @@ export async function getDownloadLink(blobPath: string, isModel: boolean) {
 
   // Remove any leading slashes from blobName
   blobName = blobName.replace(/^\/+/, '');
-
-  console.log("Using container:", containerName, "and blob:", blobName);
 
   const accountName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
   const accountKey = process.env.AZURE_STORAGE_ACCOUNT_KEY;
