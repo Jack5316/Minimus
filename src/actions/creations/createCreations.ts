@@ -1,7 +1,8 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import * as z from "zod"
+import * as z from "zod";
+import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
 
 
 // Helper function to generate a URL-friendly slug
@@ -39,6 +40,14 @@ const creationSchema = z.object({
   licenseId: z.string().min(1),
 });
 
+interface FileWithProgress {
+  file: File;
+  id: string;
+  progress: number;
+  uploaded: boolean;
+  error?: string;
+  url?: string;
+}
 
 interface CreationUploadFormProps {
     title: string;
@@ -48,7 +57,7 @@ interface CreationUploadFormProps {
     licenseId: string;
 }
 
-export async function createCreation(data: CreationUploadFormProps, userID: number) {
+export async function createCreation(data: CreationUploadFormProps, userID: number, file: FileWithProgress, photo: FileWithProgress[]) {
     
     try {
 
@@ -58,6 +67,11 @@ export async function createCreation(data: CreationUploadFormProps, userID: numb
         // Generate a unique slug for the creation
         const baseSlug = generateSlug(parsedData.title);
         const uniqueSlug = await ensureUniqueSlug(baseSlug);
+
+        //generate a URL for the file
+        const downloadFilePath = await uploadFile(file.file, false, uniqueSlug); // Provide a default or appropriate file path
+
+        //to-do: generate multiple URLs for the images
 
         // Create the new creation in the database
         const creation = await prisma.modelCreation.create({
@@ -71,7 +85,7 @@ export async function createCreation(data: CreationUploadFormProps, userID: numb
                 userID: userID,
                 promptsUsed: "", // Provide an empty array or appropriate value
                 imageUrl: "https://placehold.co/600x400.png", // Provide a default or appropriate image URL
-                downloadFilePath: "", // Provide a default or appropriate file path
+                downloadFilePath: downloadFilePath, // Provide a default or appropriate file path
             },
         });
 
