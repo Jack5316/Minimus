@@ -6,7 +6,7 @@ import { formatDistanceToNow } from "date-fns";
 
 import { useState, useEffect } from "react";
 
-import { getDownloadLink } from "@/actions/blob/downloads/getDownloadLink";
+import { getDownloadLink } from "@/actions/blob/download/downloads/getDownloadLink";
 
 interface ContentSidebarProps {
   // Common props
@@ -94,7 +94,7 @@ export function ContentSidebar({
       const fetchDownloadUrl = async () => {
         try {
           setIsLoading(true);
-          const url = await getDownloadLink(downloadFilePath!);
+          const url = await getDownloadLink(downloadFilePath!, isModel);
           console.log("Successfully generated download URL:", url); // Debug log
           setBlobUrl(url);
         } catch (error) {
