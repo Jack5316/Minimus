@@ -3,6 +3,8 @@
 import { prisma } from "@/lib/prisma"
 import * as z from "zod"
 import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
+import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
+import { uploadImage } from "@/actions/blob/upload/images/uploadImage";
 
 // Helper function to generate a URL-friendly slug
 function generateSlug(title: string): string {
@@ -43,6 +45,15 @@ interface ModelUploadFormProps {
   modelDifficulty: string;
 }
 
+interface FileWithProgress {
+  file: File;
+  id: string;
+  progress: number;
+  uploaded: boolean;
+  error?: string;
+  url?: string;
+}
+
 const modelSchema = z.object({
   title: z.string().min(3).max(50),
   repoLink: z.string().url().min(1),
@@ -55,7 +66,7 @@ const modelSchema = z.object({
   modelDifficulty: z.string().min(1),
 })
 
-export async function createModel(data: ModelUploadFormProps, userID: number) {
+export async function createModel(data: ModelUploadFormProps, userID: number, file: FileWithProgress, photo: FileWithProgress) {
 
     try {
         // Validate the incoming data against the schema
@@ -64,6 +75,12 @@ export async function createModel(data: ModelUploadFormProps, userID: number) {
         // Generate a unique slug for the model
         const baseSlug = generateSlug(parsedData.title);
         const uniqueSlug = await ensureUniqueSlug(baseSlug);
+
+        //generate the download file path
+        const downloadFilePath = await uploadFile(file.file, true, uniqueSlug);
+
+        //generate the image file path
+        const imageFilePath = await uploadImage(photo.file, true, uniqueSlug);
 
         // Create the model in the database
         const newModel = await prisma.model.create({
@@ -89,9 +106,9 @@ export async function createModel(data: ModelUploadFormProps, userID: number) {
                 additionalResources: [],
                 demoMediaUrl: "",
                 useCases: [],
-                downloadFilePath: "",
+                downloadFilePath: downloadFilePath,
                 videoFilePath: "",
-                imageUrl: "https://placehold.co/600x400.png",
+                imageUrl: imageFilePath,
             },
         });
 
