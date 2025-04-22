@@ -35,9 +35,10 @@ interface ContentDisplayProps {
   mainContent?: string;
   secondaryContent?: string;
 
-  // Images
+  // Files
   imageUrl?: string;
   images?: { id: number; url: string; alt?: string }[];
+  downloadFilePath?: string;
 
   // Engagement
   upvotes: number;
@@ -88,6 +89,7 @@ export function ContentDisplay({
   secondaryContent,
   imageUrl,
   images,
+  downloadFilePath,
   upvotes,
   downvotes,
   commentsCount,
@@ -108,6 +110,20 @@ export function ContentDisplay({
   tags,
 }: ContentDisplayProps) {
   const isModel = contentType === "model";
+
+  // Debug log for downloadFilePath
+  useEffect(() => {
+    console.log("ContentDisplay debug:", {
+      contentType,
+      isModel,
+      downloadFilePath,
+      downloadPathType: typeof downloadFilePath,
+      isEmptyString: downloadFilePath === "",
+      isUndefined: downloadFilePath === undefined,
+      modelName,
+      modelSlug
+    });
+  }, [contentType, isModel, downloadFilePath, modelName, modelSlug]);
 
   const [userID, setUserID] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -459,6 +475,7 @@ export function ContentDisplay({
           modelSize={isModel ? modelSize : undefined}
           modelDifficulty={isModel ? modelDifficulty : undefined}
           hardwareReqs={isModel ? hardwareReqs : undefined}
+          downloadFilePath={downloadFilePath}
           repoLink={isModel ? repoLink : undefined}
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}
