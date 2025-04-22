@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '1gb',
+    }
   }
 };
 
