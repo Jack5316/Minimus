@@ -217,7 +217,7 @@ export function ContentSidebar({
             {hasDownloadPath && (
               <>
                 <Button asChild variant="default" className="w-full" disabled={isLoading || !!error}>
-                  <a href={blobUrl} download={fileName}>
+                  <a href={downloadFilePath} download={fileName}>
                     {isLoading ? (
                       <>Loading...</>
                     ) : error ? (
