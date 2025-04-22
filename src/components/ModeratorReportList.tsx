@@ -68,24 +68,7 @@ export default function ModeratorReportList() {
       }
       
       const data = await response.json();
-      
-      // For testing purposes - create a mock report if none exist
-      if (!data.reports || data.reports.length === 0) {
-        // Mock data for testing
-        setReports([{
-          id: 1,
-          type: 'model',
-          contentId: 1,
-          contentTitle: 'Test Model',
-          contentSlug: 'test-model',
-          reason: 'Test report reason',
-          status: 'pending',
-          createdAt: new Date().toISOString(),
-          reportedBy: 'testuser'
-        }]);
-      } else {
-        setReports(data.reports || []);
-      }
+      setReports(data.reports || []);
     } catch {
       setError('Failed to load reports. Please try again.');
     } finally {
