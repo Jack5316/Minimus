@@ -198,7 +198,30 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
 
   // Add files to state and simulate upload
   const addFiles = (newFiles: File[], type: 'files' | 'photos') => {
-    const filesToAdd = newFiles.map(file => ({
+    // Check file size limits
+    const MAX_FILE_SIZE = type === 'files' ? 1024 * 1024 * 1024 : 5 * 1024 * 1024; // 1GB for files, 5MB for images
+    const sizeLimit = type === 'files' ? '1GB' : '5MB';
+
+    const validFiles = [];
+    const oversizedFiles = [];
+
+    for (const file of newFiles) {
+      if (file.size > MAX_FILE_SIZE) {
+        oversizedFiles.push(file.name);
+      } else {
+        validFiles.push(file);
+      }
+    }
+
+    // Show error for oversized files
+    if (oversizedFiles.length > 0) {
+      toast.error(
+        `${oversizedFiles.length} ${type === 'files' ? 'file(s)' : 'image(s)'} exceeded the ${sizeLimit} limit: ${oversizedFiles.join(', ')}`
+      );
+    }
+
+    // Continue with valid files
+    const filesToAdd = validFiles.map(file => ({
       file,
       id: crypto.randomUUID(),
       progress: 0,
@@ -436,13 +459,10 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                             <Image
                               src={photo.url}
                               alt={photo.file.name}
+                              width={300}
+                              height={300}
                               className="w-full h-full object-cover"
                               />
-                            // <img
-                            //   src={photo.url}
-                            //   alt={photo.file.name}
-                            //   className="w-full h-full object-cover"
-                            // />
                           )}
                           {/* Progress overlay */}
                           {photo.progress < 100 && (
