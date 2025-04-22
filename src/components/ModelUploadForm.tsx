@@ -288,7 +288,7 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       if (isEditing && initialData) {
         chosenFunction = await editModel(initialData.modelID, data);
       } else {
-        chosenFunction = await createModel(data, Number(userData.userID));
+        chosenFunction = await createModel(data, Number(userData.userID), files[0], photos[0]);
       }
 
       // Redirect to the new model page
@@ -436,6 +436,8 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                             <Image
                               src={photo.url}
                               alt={photo.file.name}
+                              width={200}
+                              height={200}
                               className="w-full h-full object-cover"
                               />
                             // <img
