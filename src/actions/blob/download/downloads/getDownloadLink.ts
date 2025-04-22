@@ -10,13 +10,14 @@ import {
 /**
  * Generates a complete download URL with SAS token for a blob in Azure Storage
  * @param blobPath The path to the blob, optionally including container name
+ * @param isModel Boolean indicating if the blob is a model or creation
  * @returns A full URL with SAS token for direct download
  */
-export async function getDownloadLink(blobPath: string) {
+export async function getDownloadLink(blobPath: string, isModel: boolean) {
   console.log("getDownloadLink called with path:", blobPath);
 
   // Extract container name and blob name
-  let containerName = process.env.AZURE_STORAGE_CONTAINER_NAME || "model-download-files";
+  let containerName = isModel ? "model-download-files" : "creation-download-files";
   let blobName = blobPath;
 
   // Handle paths that might include the container name
@@ -51,6 +52,7 @@ export async function getDownloadLink(blobPath: string) {
 
   const expiresOn = new Date(new Date().valueOf() + 3600 * 1000); // 1 hour from now
 
+  // Generate the SAS token with read permissions
   const sasToken = generateBlobSASQueryParameters(
     {
       containerName,
