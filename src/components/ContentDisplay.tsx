@@ -1,12 +1,33 @@
 "use client";
 
 import { ReactNode, useState, useEffect } from "react";
-import { ContentHeader } from "@/components/ContentHeader";
 import { ContentGallery } from "@/components/ContentGallery";
 import { ContentEngagement } from "@/components/ContentEngagement";
 import { ContentSidebar } from "@/components/ContentSidebar";
 import { RichTextContent } from "@/components/RichTextContent";
 import { ContentComments } from "@/components/ContentComments";
+import { ReportButton } from "@/components/ReportButton";
+import Link from "next/link";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { formatDistanceToNow } from "date-fns";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 // Interface for liked content items
 interface LikedContentItem {
@@ -19,6 +40,8 @@ interface LikedContentItem {
 import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
 import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { deleteCreation } from "@/actions/creations/[creationSlug]/deleteCreation";
+import { deleteModel } from "@/actions/models/[modelSlug]/deleteModel";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, MessageSquare, Sparkles } from "lucide-react";
@@ -120,6 +143,11 @@ export function ContentDisplay({
   const [userID, setUserID] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter(); // Initialize the router
+  const [isLoading, setIsLoading] = useState(true);
+  const [isCreator, setIsCreator] = useState(false);
+  const [isModerator, setIsModerator] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch user ID from cookie or session
   useEffect(() => {
@@ -127,7 +155,10 @@ export function ContentDisplay({
       const userData = await getUserCookieData(); // Using getUserCookieData from server actions
       if (userData) {
         setUserID(userData.userID);
+        setIsCreator(parseInt(userData.userID) === creatorId);
+        setIsModerator(userData.isModerator);
       }
+      setIsLoading(false);
     };
 
     fetchUserID();
@@ -436,25 +467,136 @@ export function ContentDisplay({
       window.open(repoLink, "_blank");
     }
   };
+  
+  // Open delete confirmation dialog
+  const openDeleteDialog = () => {
+    // Reset any previous state first to ensure clean state
+    setIsSubmitting(false);
+
+    // Finally open the dialog
+    setTimeout(() => {
+      setDeleteDialogOpen(true);
+    }, 0);
+  };
+
+  const confirmDeletePost = async () => {
+    if (isSubmitting || !(isCreator || isModerator)) return;
+
+    setIsSubmitting(true);
+
+    try {
+      let success;
+      if (isModel) {
+        success = await deleteModel(id);
+      } else {
+        success = await deleteCreation(id);
+      }
+
+      if (success) {
+        // Redirect to the home page or show a success message
+        window.location.href = `/${contentType}s`;
+      } else {
+        // Handle deletion failure (e.g., show an error message)
+        throw new Error(`Failed to delete ${contentType}`);
+      }
+
+    } catch (error) {
+      console.error("Failed to delete:", error);
+    } finally {
+      setDeleteDialogOpen(false);
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="relative mt-12 grid max-w-screen-xl gap-14 lg:mt-14 lg:grid lg:grid-cols-12 lg:gap-6">
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. The {contentType} will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeletePost}
+              disabled={isSubmitting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isSubmitting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+            
       {/* Main Content Column */}
       <div className="order-2 lg:order-none lg:col-span-8">
-        <div className="flex justify-between items-start">
-          <ContentHeader
-            title={title}
-            creatorName={creatorName}
-            timePosted={timePosted}
-            contentId={Number(id)}
-            modelName={!isModel ? modelName : undefined}
-            modelSlug={!isModel ? modelSlug : undefined}
-            contentType={contentType}
-            itemSlug={itemSlug}
-            creatorId={creatorId}
-          />
+        <div>
+          <div className="mb-4">
+            <h1 className="text-4xl font-bold">{title}</h1>
+          </div>
+          
+          <div className="flex flex-wrap items-center justify-between mb-4">
+            <div className="flex items-center gap-4">
+              <Avatar>
+                <AvatarFallback>{creatorName.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">by {creatorName}</span>
+                  <span className="text-muted-foreground">·</span>
+                  <span className="text-muted-foreground">
+                    {formatDistanceToNow(timePosted, { addSuffix: true })}
+                  </span>
+                </div>
+                {!isModel && modelName && modelSlug && (
+                  <p className="text-sm text-muted-foreground">
+                    Created with{" "}
+                    <Link href={`/models/${modelSlug}`} className="hover:underline">
+                      {modelName}
+                    </Link>
+                  </p>
+                )}
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <ReportButton 
+                contentType={contentType}
+                contentId={Number(id)}
+                variant="ghost"
+                size="icon"
+              />
+              {!isLoading && (isCreator || isModerator) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0 ml-2">
+                      <span className="sr-only">Open menu</span>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem asChild>
+                      <Link href={`/${contentType}s/${itemSlug}/edit`}>
+                        Edit my {contentType}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                    onClick={() => openDeleteDialog()}
+                    className="text-destructive">
+                      Delete my {contentType}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
+          </div>
         </div>
-
         <ContentGallery
           images={images}
           defaultImage={imageUrl || "/placeholder-image.png"}

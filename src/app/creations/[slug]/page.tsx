@@ -181,7 +181,7 @@ export default async function Page({ params }: PageProps) {
                     id={relatedCreation.creationID}
                     title={relatedCreation.title}
                     summary={relatedCreation.summary}
-                    slug={`/creations/${relatedCreation.slug}`}
+                    slug={relatedCreation.slug}
                     image={relatedCreation.imageUrl || "/placeholder-creation.png"}
                   />
                 ))}

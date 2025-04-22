@@ -1,15 +1,6 @@
 import { Avatar, AvatarFallback} from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
-import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ReportButton } from "@/components/ReportButton";
-import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
@@ -38,7 +29,7 @@ interface ContentHeaderProps {
   // Optional className for custom styling
   className?: string;
   contentType: "creation" | "model";
-  // Required for edit/delete actions
+  // Required for edit/delete actions (used in parent components)
   itemSlug: string;
   // Creator ID to check if current user is the creator
   creatorId: number;
@@ -53,12 +44,12 @@ export function ContentHeader({
   modelSlug,
   className,
   contentType,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   itemSlug,
   creatorId,
 }: ContentHeaderProps) {
   const creatorInitials = creatorName.slice(0, 2).toUpperCase();
   const [isCreator, setIsCreator] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [isModerator, setIsModerator] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -76,24 +67,12 @@ export function ContentHeader({
         
       } catch (error) {
         console.error("Failed to fetch user:", error);
-      } finally {
-        setIsLoading(false);
       }
     };
 
     checkIfCreator();
   }, [creatorId]);
 
-  // Open delete confirmation dialog
-  const openDeleteDialog = () => {
-    // Reset any previous state first to ensure clean state
-    setIsSubmitting(false);
-
-    // Finally open the dialog
-    setTimeout(() => {
-      setDeleteDialogOpen(true);
-    }, 0);
-  };
 
 
   const confirmDeletePost = async () => {
@@ -134,7 +113,7 @@ export function ContentHeader({
       <div className="gap-4 mb-4">
         <h1 className="text-4xl font-bold">{title}</h1>
       </div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center mb-4">
         <div className="flex items-center gap-4">
           <Avatar>
             <AvatarFallback>{creatorInitials}</AvatarFallback>
@@ -154,41 +133,6 @@ export function ContentHeader({
                   {modelName}
                 </Link>
               </p>
-            )}
-          </div>
-        </div>
-        
-        <div className="flex items-center pr-1">
-          {/* Adjusted spacer width to 405px for perfect alignment */}
-          <div className="invisible w-[405px] h-[1px]"></div>
-          <div className="flex items-center gap-2">
-            <ReportButton 
-              contentType={contentType}
-              contentId={Number(contentId)}
-              variant="ghost"
-              size="icon"
-            />
-            {!isLoading && (isCreator || isModerator) && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-8 w-8 p-0 ml-2">
-                    <span className="sr-only">Open menu</span>
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem asChild>
-                    <Link href={`/${contentType}s/${itemSlug}/edit`}>
-                      Edit my {contentType}
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                  onClick={() => openDeleteDialog()}
-                  className="text-destructive">
-                    Delete my {contentType}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
             )}
           </div>
         </div>
