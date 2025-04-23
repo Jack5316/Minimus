@@ -69,7 +69,7 @@ export function ReportButton({
       }
 
       setSuccess(true);
-      
+
       // Reset form after success
       setTimeout(() => {
         setIsOpen(false);
