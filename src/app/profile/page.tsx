@@ -10,7 +10,7 @@ import { GalleryCard } from "@/components/GalleryCard";
 import { EditProfileForm } from "@/components/edit-profile-form";
 import { ModeratorApplicationDialog } from "@/components/ModeratorApplicationDialog";
 import { ModeratorApplicationsReview } from "@/components/ModeratorApplicationsReview";
-import { ThumbsUp, Folder, MessageSquare, SquareDashed, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown, Flag } from "lucide-react";
+import { ThumbsUp, Folder, MessageSquare, User, PenSquare, ChevronRight, Award, BookOpen, Shield, Crown, Flag } from "lucide-react";
 import AvatarGenerator from "@/components/AvatarGenerator";
 import { UserCommentsList } from "@/components/UserCommentsList";
 import ModeratorReportList from "@/components/ModeratorReportList";
@@ -712,17 +712,11 @@ export default function ProfilePage() {
                   <span className="hidden md:inline">My Comments</span>
                   <span className="md:hidden">Comments</span>
                 </TabsTrigger>
-                {(user.isModerator || (user.isAdmin ?? false)) ? (
+                {(user.isModerator || (user.isAdmin ?? false)) && (
                   <TabsTrigger value="moderate" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
                     <Flag className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
                     <span className="hidden md:inline">Moderate</span>
                     <span className="md:hidden">Moderate</span>
-                  </TabsTrigger>
-                ) : (
-                  <TabsTrigger value="custom-tab-2" className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
-                    <SquareDashed className="h-5 w-5 mr-2 text-primary" strokeWidth={1.5} />
-                    <span className="hidden md:inline">Custom 2</span>
-                    <span className="md:hidden">Custom 2</span>
                   </TabsTrigger>
                 )}
               </TabsList>
@@ -818,18 +812,6 @@ export default function ProfilePage() {
               )}
             </TabsContent>
 
-            {/* Custom Tab 2 */}
-            <TabsContent value="custom-tab-2" className="mt-0">
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="bg-primary/10 rounded-full p-5 mb-4">
-                  <SquareDashed className="h-10 w-10 text-primary" strokeWidth={1.5} />
-                </div>
-                <h3 className="text-xl font-medium mb-2">Custom Tab 2</h3>
-                <p className="text-muted-foreground max-w-md">
-                  This is a placeholder for additional functionality that will be coming soon!
-                </p>
-              </div>
-            </TabsContent>
           </Tabs>
         </div>
       )}
