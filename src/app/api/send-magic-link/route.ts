@@ -19,6 +19,8 @@ async function verifyRecaptcha(token: string) {
       return false;
     }
 
+    console.log(`Verifying reCAPTCHA token (length: ${token.length}, first 10 chars: ${token.substring(0, 10)}...)`);
+
     const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
       method: 'POST',
       headers: {
@@ -28,7 +30,8 @@ async function verifyRecaptcha(token: string) {
     });
 
     const data = await response.json();
-    
+    console.log('reCAPTCHA verification response:', JSON.stringify(data));
+
     if (!data.success) {
       console.error('reCAPTCHA verification failed:', {
         errorCodes: data['error-codes'],
@@ -51,7 +54,7 @@ async function verifyRecaptcha(token: string) {
         return false;
       }
     }
-    
+
     return true;
   } catch (error) {
     console.error('reCAPTCHA verification error:', error);
@@ -62,14 +65,14 @@ async function verifyRecaptcha(token: string) {
 export async function POST(request: Request) {
   try {
     const { email, recaptchaToken } = await request.json();
-    
+
     // Verify reCAPTCHA token
     if (!recaptchaToken) {
       return NextResponse.json({ error: "reCAPTCHA verification required" }, { status: 400 });
     }
-    
+
     const isValidRecaptcha = await verifyRecaptcha(recaptchaToken);
-    
+
     if (!isValidRecaptcha) {
       return NextResponse.json({ error: "reCAPTCHA verification failed" }, { status: 400 });
     }
