@@ -141,6 +141,7 @@ model ModelCreation {
   timePosted       DateTime                @default(now())
   promptsUsed      String                  @db.VarChar(255)
   imageUrl         String                  @db.VarChar(100)
+  downloadFilePath    String               @db.VarChar(255)
   licenseId        Int
   files            CreationFile[]
   license          License                 @relation(fields: [licenseId], references: [id])

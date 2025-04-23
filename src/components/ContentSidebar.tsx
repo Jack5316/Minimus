@@ -1,8 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Github } from "lucide-react";
+import { Github, Download } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+
+import { useState, useEffect } from "react";
+
+import { getDownloadLink } from "@/actions/blob/download/downloads/getDownloadLink";
 
 interface ContentSidebarProps {
   // Common props
@@ -21,6 +25,7 @@ interface ContentSidebarProps {
   modelDifficulty?: string;
   hardwareReqs?: string;
   repoLink?: string;
+  downloadFilePath?: string;
 
   // Creation-specific props
   modelName?: string;
@@ -39,12 +44,75 @@ export function ContentSidebar({
   modelSize,
   modelDifficulty,
   hardwareReqs,
-  repoLink,
+  repoLink, // Default value for testing
+  downloadFilePath, // Default value for testing
   modelName,
   modelSlug,
   className,
 }: ContentSidebarProps) {
   const isModel = modelType !== undefined;
+
+  // Enhanced debug log
+  console.log("ContentSidebar received:", {
+    isModel,
+    downloadFilePath,
+    downloadPathType: typeof downloadFilePath,
+    isEmptyString: downloadFilePath === "",
+    isUndefined: downloadFilePath === undefined,
+    modelType,
+    modelName,
+    modelSlug,
+    hasDownloadPath: !!downloadFilePath && downloadFilePath.trim() !== ''
+  });
+
+  const [blobUrl, setBlobUrl] = useState<string>("#");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [fileName, setFileName] = useState<string>("content-download");
+  const [error, setError] = useState<string | null>(null);
+  // Track whether a download is available
+  const hasDownloadPath = !!downloadFilePath && downloadFilePath.trim() !== '';
+
+  // Extract the filename and extension for download
+  useEffect(() => {
+    if (hasDownloadPath) {
+      // Extract just the filename from the path
+      const pathParts = downloadFilePath!.split('/');
+      const fullFileName = pathParts[pathParts.length - 1];
+      setFileName(fullFileName);
+    }
+  }, [downloadFilePath, hasDownloadPath]);
+
+  // UseEffect to generate download URL based on the downloadFilePath
+  useEffect(() => {
+    // Reset error state on new attempt
+    setError(null);
+
+    // Only fetch if we have a downloadFilePath
+    if (hasDownloadPath) {
+      console.log("Attempting to generate download URL for:", downloadFilePath); // Debug log
+
+      const fetchDownloadUrl = async () => {
+        try {
+          setIsLoading(true);
+          const url = await getDownloadLink(downloadFilePath!, isModel);
+          console.log("Successfully generated download URL:", url); // Debug log
+          setBlobUrl(url);
+        } catch (error) {
+          console.error("Error generating download URL:", error);
+          setError(`Unable to generate download link. Path: ${downloadFilePath}`);
+          setBlobUrl("#"); // Reset to non-functional URL
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      fetchDownloadUrl();
+    } else {
+      // No download path, so don't attempt to generate a URL
+      setBlobUrl("#");
+    }
+  }, [downloadFilePath, hasDownloadPath, isModel]);
+
 
   return (
     <div className={`sticky top-24 space-y-6 ${className || ""}`}>
@@ -142,21 +210,43 @@ export function ContentSidebar({
             </div>
           )}
 
-          {/* Repository link for models */}
-          {repoLink && (
-            <>
-              <Separator className="my-4" />
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Repository</p>
-                <Button asChild variant="default" className="w-full">
-                  <a href={repoLink} target="_blank" rel="noopener noreferrer">
-                    <Github className="mr-2 h-4 w-4" />
-                    View Repository
+          {/* Action buttons */}
+          <Separator className="my-4" />
+          <div className="space-y-3">
+            {/* Only show download button if there's a path */}
+            {hasDownloadPath && (
+              <>
+                <Button asChild variant="default" className="w-full" disabled={isLoading || !!error}>
+                  <a href={blobUrl} download={fileName}>
+                    {isLoading ? (
+                      <>Loading...</>
+                    ) : error ? (
+                      <>Download Unavailable</>
+                    ) : (
+                      <>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download {isModel ? "Model" : "Creation"}
+                      </>
+                    )}
                   </a>
                 </Button>
-              </div>
-            </>
-          )}
+
+                {error && (
+                  <p className="text-sm text-red-500">{error}</p>
+                )}
+              </>
+            )}
+
+            {/* Always show repository button if repoLink exists */}
+            {repoLink && (
+              <Button asChild variant="outline" className="w-full">
+                <a href={repoLink} target="_blank" rel="noopener noreferrer">
+                  <Github className="mr-2 h-4 w-4" />
+                  View Repository
+                </a>
+              </Button>
+            )}
+          </div>
 
           {/* Tags section */}
           {tags.length > 0 && (

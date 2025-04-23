@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -30,10 +31,17 @@ const About4 = () => {
             <Image
               src="/University_College_London_logo.svg.png"
               alt="UCL"
-              width={400}
-              height={400}
+
+              width={800} // Set a specific width
+              height={200} // Set a specific height
+
               className="max-h-80 w-full object-cover"
             />
+            {/* <img
+              src="/University_College_London_logo.svg.png"
+              alt="UCL"
+              className="max-h-80 w-full object-cover"
+            /> */}
           </div>
           <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
             <div
@@ -48,12 +56,21 @@ const About4 = () => {
           </div>
           <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
             <Image
+
+                src="/IBM_logo.svg.png"
+                alt="IBM"
+                width={800} // Set a specific width
+                height={200} // Set a specific height
+                className="max-h-80 w-full object-cover"
+              />
+            {/* <img
+
               src="/IBM_logo.svg.png"
               alt="IBM"
               width={400}
               height={400}
               className="max-h-80 w-full object-cover"
-            />
+            /> */}
           </div>
           <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
             <div
@@ -68,12 +85,21 @@ const About4 = () => {
           </div>
           <div className="flex items-center justify-center bg-white/5 p-8 rounded-md">
             <Image
+
+              src="/Intel_logo_2023.svg.png"
+              alt="Intel"
+              width={800} // Set a specific width
+              height={200} // Set a specific height
+              className="max-h-80 w-full object-cover"
+              />
+            {/* <img
+
               src="/Intel_logo_2023.svg.png"
               alt="Intel"
               width={400}
               height={400}
               className="max-h-80 w-full object-cover"
-            />
+            /> */}
           </div>
         </div>
         <div className="mx-auto grid max-w-screen-lg gap-28 py-28 md:grid-cols-2">

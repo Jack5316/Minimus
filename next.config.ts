@@ -10,8 +10,14 @@ const nextConfig: NextConfig = {
   },
   images: {
     domains: ["blog.marvik.ai", "artificialpaintings.com", "nordicapis.com", "steemitimages.com",
-              "www.cos.net.au", "images3.alphacoders.com", "placehold.co", "www.perkins.org"
+              "www.cos.net.au", "images3.alphacoders.com", "placehold.co", "www.perkins.org",
+              "minimisblobstorage.blob.core.windows.net"
     ],
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "1gb",
+    }
   }
 };
 

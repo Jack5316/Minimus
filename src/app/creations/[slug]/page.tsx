@@ -56,6 +56,7 @@ interface CreationWithRelated extends ModelCreation {
     isThumbail: boolean;
     uploadedAt: Date;
   }[];
+  downloadFilePath: string;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -81,6 +82,15 @@ export default async function Page({ params }: PageProps) {
   }
 
   const creation = creationData as unknown as CreationWithRelated;
+
+  // Debug log for creation downloadFilePath
+  console.log("Creation page debug:", {
+    creationId: creation.creationID,
+    title: creation.title,
+    downloadFilePath: creation.downloadFilePath,
+    downloadPathType: typeof creation.downloadFilePath,
+    isEmpty: creation.downloadFilePath === ""
+  });
 
   // Calculate total upvotes
   const upvoteCount = creation.upvotes.reduce(
@@ -155,6 +165,7 @@ export default async function Page({ params }: PageProps) {
           mainContent={creation.description}
           images={images}
           imageUrl={creation.imageUrl}
+          downloadFilePath={creation.downloadFilePath}
           upvotes={upvoteCount}
           downvotes={downvoteCount}
           commentsCount={creation.comments.length}
