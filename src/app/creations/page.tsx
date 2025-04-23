@@ -46,7 +46,7 @@ export default async function Creations({ searchParams }: CreationsPageProps) {
                     id={creation.creationID}
                     title={creation.title}
                     summary={creation.summary}
-                    slug={`/creations/${creation.slug}`}
+                    slug={creation.slug}
                     image={creation.imageUrl || "/placeholder-creation.png"}
                 />
             ))}
