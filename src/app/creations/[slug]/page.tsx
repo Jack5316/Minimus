@@ -8,6 +8,7 @@ import { ModelCreation } from "@prisma/client";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { getCreation } from "@/actions/creations/getCreation";
 import { GalleryCard } from "@/components/GalleryCard";
+import { getCreationImages } from "@/actions/creations/[creationSlug]/images/getCreationImages";
 
 interface PageProps {
   params: Promise<{
@@ -118,9 +119,12 @@ export default async function Page({ params }: PageProps) {
     downvote => downvote.userID === userId && downvote.isDisliked
   );
 
+  const id = creation.creationID
+  const imageData = await getCreationImages(id);
+
   // Prepare images from files if available
   const images = creation.files.length > 0
-    ? creation.files.map(file => ({
+    ? imageData.map(file => ({
         id: file.id,
         url: file.fileUrl,
         alt: file.fileName
