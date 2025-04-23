@@ -397,11 +397,11 @@ export function ContentComments({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <ReportButton 
+                    <ReportButton
                       contentType={contentType === "model" ? "modelComment" : "creationComment"}
                       contentId={comment.id}
                       variant="ghost"
-                      size="icon"
+                      size="sm"
                     />
                     {isCommentOwner(comment) && (
                       <DropdownMenu>
