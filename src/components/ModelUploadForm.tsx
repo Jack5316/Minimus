@@ -33,7 +33,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { InfoIcon, Upload, X, FileIcon, ImageIcon } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
-import Image from "next/image"
 
 import { getAllLicenses } from "@/actions/licenses/getAllLicenses";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";

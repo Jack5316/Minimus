@@ -32,7 +32,6 @@ import { TiptapEditor } from "@/components/ui/tiptap-editor"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 import { Upload, X, FileIcon, ImageIcon } from "lucide-react"
-import Image from "next/image"
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { createCreation } from "@/actions/creations/createCreations";
