@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import * as z from "zod";
 import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
+import { uploadImages } from "@/actions/blob/upload/images/uploadImages";
 
 
 // Helper function to generate a URL-friendly slug
@@ -57,7 +58,7 @@ interface CreationUploadFormProps {
     licenseId: string;
 }
 
-export async function createCreation(data: CreationUploadFormProps, userID: number, file: FileWithProgress, photo: FileWithProgress[]) {
+export async function createCreation(data: CreationUploadFormProps, userID: number, file: FileWithProgress, photos: FileWithProgress[]) {
     
     try {
 
@@ -71,8 +72,6 @@ export async function createCreation(data: CreationUploadFormProps, userID: numb
         //generate a URL for the file
         const downloadFilePath = await uploadFile(file.file, false, uniqueSlug); // Provide a default or appropriate file path
 
-        //to-do: generate multiple URLs for the images
-
         // Create the new creation in the database
         const creation = await prisma.modelCreation.create({
             data: {
@@ -84,9 +83,23 @@ export async function createCreation(data: CreationUploadFormProps, userID: numb
                 licenseId: Number(parsedData.licenseId),
                 userID: userID,
                 promptsUsed: "", // Provide an empty array or appropriate value
-                imageUrl: "https://placehold.co/600x400.png", // Provide a default or appropriate image URL
+                imageUrl: "", // Provide a default or appropriate image URL
                 downloadFilePath: downloadFilePath, // Provide a default or appropriate file path
             },
+        });
+
+        // Handle the uploaded files (photos) if needed
+        const id = creation.creationID;
+        const thumbnailUrl = await uploadImages(false, id, photos, uniqueSlug);
+
+        //update the thumbnail
+        await prisma.modelCreation.update({
+          where: {
+            creationID: id
+          },
+          data: {
+            imageUrl: thumbnailUrl
+          }
         });
 
         return creation.slug;
