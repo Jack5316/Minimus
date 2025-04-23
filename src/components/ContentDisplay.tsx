@@ -184,7 +184,7 @@ export function ContentDisplay({
 
     try {
       if (isModel) {
-        
+
         // Multiple steps to ensure database consistency for model likes
         // 1. First call likeModel
         await likeModel(id, parseInt(userID), !liked);
@@ -196,10 +196,10 @@ export function ContentDisplay({
 
         // 3. Make a verification call to check if the like was properly recorded
         try {
-          
+
           // Wait 300ms to ensure DB has time to process
           await new Promise(resolve => setTimeout(resolve, 300));
-          
+
           // Direct database verification via dedicated call
           const directVerify = await fetch(`/api/user/liked?t=${Date.now()}`, {
             method: 'GET',
@@ -208,22 +208,22 @@ export function ContentDisplay({
               'Pragma': 'no-cache'
             }
           });
-          
+
           if (directVerify.ok) {
             const data = await directVerify.json();
-            
+
             // Check if model exists in liked items
-            const modelLiked = data.creations?.some((item: LikedContentItem) => 
-              (item.type === 'model' || item.modelID) && 
+            const modelLiked = data.creations?.some((item: LikedContentItem) =>
+              (item.type === 'model' || item.modelID) &&
               (item.creationID === id || item.id === id || item.modelID === id)
             );
-            
-            
+
+
             // If it's supposed to be liked but isn't, retry the like operation
             if (newLikeStatus && !modelLiked) {
               await likeModel(id, parseInt(userID), true);
-              
-              // Store in localStorage that we had to do a retry 
+
+              // Store in localStorage that we had to do a retry
               window.localStorage.setItem('modelLikeRetried', JSON.stringify({
                 modelId: id,
                 timestamp: Date.now(),
@@ -242,13 +242,13 @@ export function ContentDisplay({
           setDisliked(newDislikeStatus);
           await dislikeModel(id, parseInt(userID), newDislikeStatus);
         }
-        
+
         // Extra logging and force storage update with more detailed info
-        
+
         if (typeof window !== 'undefined') {
           const timestamp = Date.now().toString();
           window.localStorage.setItem('modelLikeUpdate', timestamp);
-          
+
           // Store more detailed information for debugging
           window.localStorage.setItem('lastModelLikeDetails', JSON.stringify({
             modelId: id,
@@ -256,7 +256,7 @@ export function ContentDisplay({
             action: newLikeStatus ? 'like' : 'unlike',
             userId: userID
           }));
-          
+
           // CRITICAL ADDITION: Directly store model data for the profile page to use
           // This bypasses the database lookup entirely
           if (newLikeStatus) {  // If liking (not unliking)
@@ -272,25 +272,25 @@ export function ContentDisplay({
               url: `/models/${itemSlug}`,
               timestamp: timestamp
             };
-            
+
             // Store in both localStorage and sessionStorage for redundancy
             window.localStorage.setItem('directModelLikeData', JSON.stringify(directModelData));
             sessionStorage.setItem('directModelLikeData', JSON.stringify(directModelData));
-            
+
             // Also maintain an array of recently liked models
             try {
               let likedModels = JSON.parse(localStorage.getItem('likedModelsCache') || '[]');
               likedModels = Array.isArray(likedModels) ? likedModels : [];
-              
+
               // Remove any existing entries for this model
               likedModels = likedModels.filter((m: LikedContentItem) => m.id !== id);
-              
+
               // Add to beginning
               likedModels.unshift(directModelData);
-              
+
               // Keep only last 10
               likedModels = likedModels.slice(0, 10);
-              
+
               localStorage.setItem('likedModelsCache', JSON.stringify(likedModels));
             } catch (e) {
               console.error('Error updating likedModelsCache:', e);
@@ -331,25 +331,25 @@ export function ContentDisplay({
             'Pragma': 'no-cache'
           }
         });
-        
+
         // Create and dispatch a custom event that the profile page can listen for
         if (typeof window !== 'undefined') {
           // Create and dispatch a custom event
-          const likeUpdateEvent = new CustomEvent('likeUpdate', { 
-            detail: { 
-              contentId: id, 
+          const likeUpdateEvent = new CustomEvent('likeUpdate', {
+            detail: {
+              contentId: id,
               contentType: isModel ? 'model' : 'creation',
               liked: !liked
-            } 
+            }
           });
           console.log(`[handleLike] Dispatching likeUpdate event for ${isModel ? 'model' : 'creation'} ${id}, liked=${!liked}`);
           window.dispatchEvent(likeUpdateEvent);
-          
+
           // Force a global state change to trigger updates everywhere
           // This is a reliable way to ensure the profile page sees the update
           const timestamp = Date.now().toString();
           window.localStorage.setItem('lastLikeUpdate', timestamp);
-          
+
           // For model likes specifically, add extra safeguard to ensure profile updates
           if (isModel) {
             console.log(`[handleLike] Model like detected, setting modelLikeUpdate=${timestamp}`);
@@ -361,12 +361,12 @@ export function ContentDisplay({
               action: !liked ? 'like' : 'unlike'
             }));
           }
-          
+
           // Only refresh content if on profile page, but don't reload the page
           if (window.location.pathname.includes('/profile')) {
             console.log("[handleLike] On profile page, will refresh liked content");
             // Send a custom message to force content refresh without page reload
-            const refreshEvent = new CustomEvent('forceContentRefresh', { 
+            const refreshEvent = new CustomEvent('forceContentRefresh', {
               detail: { source: 'like', timestamp }
             });
             window.dispatchEvent(refreshEvent);
@@ -467,7 +467,7 @@ export function ContentDisplay({
       window.open(repoLink, "_blank");
     }
   };
-  
+
   // Open delete confirmation dialog
   const openDeleteDialog = () => {
     // Reset any previous state first to ensure clean state
@@ -533,14 +533,14 @@ export function ContentDisplay({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-            
+
       {/* Main Content Column */}
       <div className="order-2 lg:order-none lg:col-span-8">
         <div>
           <div className="mb-4">
             <h1 className="text-4xl font-bold">{title}</h1>
           </div>
-          
+
           <div className="flex flex-wrap items-center justify-between mb-4">
             <div className="flex items-center gap-4">
               <Avatar>
@@ -564,13 +564,13 @@ export function ContentDisplay({
                 )}
               </div>
             </div>
-            
+
             <div className="flex items-center gap-2">
-              <ReportButton 
+              <ReportButton
                 contentType={contentType}
                 contentId={Number(id)}
                 variant="ghost"
-                size="icon"
+                size="sm"
               />
               {!isLoading && (isCreator || isModerator) && (
                 <DropdownMenu>
@@ -586,7 +586,7 @@ export function ContentDisplay({
                         Edit my {contentType}
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem 
+                    <DropdownMenuItem
                     onClick={() => openDeleteDialog()}
                     className="text-destructive">
                       Delete my {contentType}
