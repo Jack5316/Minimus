@@ -33,7 +33,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { InfoIcon, Upload, X, FileIcon, ImageIcon } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
-import Image from "next/image"
 
 import { getAllLicenses } from "@/actions/licenses/getAllLicenses";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
@@ -202,6 +201,23 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
     // Check file size limits
     const MAX_FILE_SIZE = type === 'files' ? 1024 * 1024 * 1024 : 5 * 1024 * 1024; // 1GB for files, 5MB for images
     const sizeLimit = type === 'files' ? '1GB' : '5MB';
+    
+    // Check file count limits
+    const MAX_FILES = type === 'files' ? 1 : 1; // 1 file max, 1 photo max
+    
+    // Check if adding these files would exceed the limit
+    const currentCount = type === 'files' ? files.length : photos.length;
+    if (currentCount >= MAX_FILES) {
+      toast.error(`You can only upload ${MAX_FILES} ${type === 'files' ? 'file' : 'image'} maximum.`);
+      return;
+    }
+    
+    // Calculate how many more files can be added
+    const remainingSlots = MAX_FILES - currentCount;
+    if (newFiles.length > remainingSlots) {
+      toast.warning(`Only the first ${remainingSlots} ${type === 'files' ? 'file' : 'image'} will be added. Maximum allowed is ${MAX_FILES}.`);
+      newFiles = newFiles.slice(0, remainingSlots);
+    }
 
     const validFiles = [];
     const oversizedFiles = [];
@@ -349,13 +365,12 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                   <Upload className="h-10 w-10 text-muted-foreground mb-2" />
                   <h3 className="font-medium text-lg">Drag and drop your files</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    or click to browse from your computer
+                    or click to browse from your computer (maximum 1 file)
                   </p>
                   <Input
                     type="file"
                     className="hidden"
                     id="file-upload"
-                    multiple
                     onChange={(e) => handleFileChange(e, 'files')}
                   />
                   <Button
@@ -427,13 +442,12 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                   <ImageIcon className="h-10 w-10 text-muted-foreground mb-2" />
                   <h3 className="font-medium text-lg">Drag and drop screenshots</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Upload images showcasing your model
+                    Upload image showcasing your model (maximum 1 image)
                   </p>
                   <Input
                     type="file"
                     className="hidden"
                     id="model-photo-upload"
-                    multiple
                     accept="image/*"
                     onChange={(e) => handleFileChange(e, 'photos')}
                   />
