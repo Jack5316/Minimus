@@ -168,6 +168,23 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
     // Check file size limits
     const MAX_FILE_SIZE = type === 'files' ? 1024 * 1024 * 1024 : 5 * 1024 * 1024; // 1GB for files, 5MB for images
     const sizeLimit = type === 'files' ? '1GB' : '5MB';
+    
+    // Check file count limits
+    const MAX_FILES = type === 'files' ? 1 : 3; // 1 file max, 3 photos max
+    
+    // Check if adding these files would exceed the limit
+    const currentCount = type === 'files' ? files.length : photos.length;
+    if (currentCount >= MAX_FILES) {
+      toast.error(`You can only upload ${MAX_FILES} ${type === 'files' ? 'file' : 'images'} maximum.`);
+      return;
+    }
+    
+    // Calculate how many more files can be added
+    const remainingSlots = MAX_FILES - currentCount;
+    if (newFiles.length > remainingSlots) {
+      toast.warning(`Only the first ${remainingSlots} ${type === 'files' ? 'file' : 'images'} will be added. Maximum allowed is ${MAX_FILES}.`);
+      newFiles = newFiles.slice(0, remainingSlots);
+    }
 
     const validFiles = [];
     const oversizedFiles = [];
@@ -317,13 +334,12 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                   <Upload className="h-10 w-10 text-muted-foreground mb-2" />
                   <h3 className="font-medium text-lg">Drag and drop your files</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Upload any related files for your creation
+                    Upload any related files for your creation (maximum 1 file)
                   </p>
                   <Input
                     type="file"
                     className="hidden"
                     id="creation-file-upload"
-                    multiple
                     onChange={(e) => handleFileChange(e, 'files')}
                   />
                   <Button
@@ -395,7 +411,7 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                   <ImageIcon className="h-10 w-10 text-muted-foreground mb-2" />
                   <h3 className="font-medium text-lg">Drag and drop your photos</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Upload images showcasing your creation
+                    Upload up to 3 images showcasing your creation
                   </p>
                   <Input
                     type="file"
