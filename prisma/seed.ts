@@ -73,28 +73,11 @@ async function main() {
         title: 'Stable Diffusion',
         slug: 'stable-diffusion',
         repoLink: 'https://github.com/leejet/stable-diffusion.cpp',
-        tagline: 'AI Image Generation Made Simple',
-        hardwareReqs: '✅ 4GB RAM | Windows/macOS/Linux',
-        instructions: [
-          'Download the model',
-          'Run the executable',
-          'Input a creative prompt to generate images'
-        ],
-        exampleUsage: "Try: 'A futuristic city at night'",
+        ramRequiredGB: 4,
+        spaceRequiredMB: 1,
+        operatingSystem: 'Windows/macOS/Linux',
         ethicalUse: 'Avoid generating harmful or explicit content.',
-        additionalResources: [
-          'Installation guide',
-          'Prompt tips',
-          'Community discussions'
-        ],
-        demoMediaUrl: '/models/stable-diffusion-demo.gif',
-        useCases: [
-          'Art',
-          'Creative storytelling',
-          'Classroom projects'
-        ],
         downloadFilePath: 'model-download-files/03_code.zip.zip',
-        videoFilePath: '/models/StableDiffusion.mp4',
         modelType: 'image',
         modelSize: 'small',
         modelDifficulty: 'medium',
@@ -115,28 +98,11 @@ async function main() {
         title: 'Whisper',
         slug: 'whisper',
         repoLink: 'https://github.com/ggerganov/whisper.cpp',
-        tagline: 'Lightweight Speech-to-Text',
-        hardwareReqs: '✅ 4GB RAM | Windows/macOS/Linux',
-        instructions: [
-          'Download the executable',
-          'Run from your terminal',
-          'Provide an audio file or use your mic'
-        ],
-        exampleUsage: "Try: 'What's the weather like today?'",
+        ramRequiredGB: 4,
+        spaceRequiredMB: 1,
+        operatingSystem: 'Windows/macOS/Linux',
         ethicalUse: 'Ensure privacy when transcribing personal conversations.',
-        additionalResources: [
-          'Documentation',
-          'GitHub issues',
-          'Community forum'
-        ],
-        demoMediaUrl: '/models/whisper-demo.gif',
-        useCases: [
-          'Transcribing lectures',
-          'Real-time note taking',
-          'Accessibility'
-        ],
         downloadFilePath: '', // Empty download path for testing
-        videoFilePath: '/models/Whisper.mp4',
         modelType: 'audio',
         modelSize: 'small',
         modelDifficulty: 'medium',
@@ -157,28 +123,11 @@ async function main() {
       title: 'GPT-2',
       slug: 'gpt-2',
       repoLink: 'https://github.com/ggerganov/llama.cpp',
-      tagline: 'Efficient Language Model Inference',
-      hardwareReqs: '✅ 8GB RAM recommended | Windows/macOS/Linux',
-      instructions: [
-        'Download and compile the code',
-        'Run with a text prompt',
-        'Interact with the output'
-      ],
-      exampleUsage: "Try: 'Write a short story about a dragon and a princess'",
+      ramRequiredGB: 4,
+      spaceRequiredMB: 1,
+      operatingSystem: 'Windows/macOS/Linux',
       ethicalUse: 'Monitor for biases and use for educational purposes.',
-      additionalResources: [
-        'User guide',
-        'Prompt engineering tips',
-        'Community forum'
-      ],
-      demoMediaUrl: '/models/llama-cpp-demo.gif',
-      useCases: [
-        'Essay writing',
-        'Creative storytelling',
-        'Code generation'
-      ],
       downloadFilePath: '/models/gpt.exe',
-      videoFilePath: '/models/gpt.mp4',
       modelType: 'text',
       modelSize: 'small',
       modelDifficulty: 'easy',
@@ -200,22 +149,11 @@ async function main() {
       title: 'Other',
       slug: 'other',
       repoLink: 'https://github.com/minimis/other-models',
-      tagline: 'Other AI Models',
-      hardwareReqs: 'Varies by model',
-      instructions: [
-        'Follow the specific model instructions'
-      ],
-      exampleUsage: "Usage varies by model",
+      ramRequiredGB: 4,
+      spaceRequiredMB: 1,
+      operatingSystem: 'Windows/macOS/Linux',
       ethicalUse: 'Follow responsible AI usage guidelines for your specific model.',
-      additionalResources: [
-        'Varies by model'
-      ],
-      demoMediaUrl: '/models/placeholder.jpg',
-      useCases: [
-        'Various applications'
-      ],
       downloadFilePath: 'model-download-files/03_code.zip.zip',
-      videoFilePath: '/models/placeholder.mp4',
       modelType: 'text',
       modelSize: 'medium',
       modelDifficulty: 'medium',
@@ -240,7 +178,6 @@ async function main() {
       modelID: 1,
       userID: 1,
       timePosted: new Date('2025-02-20T19:45:00Z'),
-      promptsUsed: "A futuristic cityscape at night",
       imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
       licenseId: ccLicense.id,
       downloadFilePath: 'model-download-files/03_code.zip.zip'
@@ -260,7 +197,6 @@ async function main() {
       modelID: 3,
       userID: 1,
       timePosted: new Date('2025-02-21T19:45:00Z'),
-      promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
       imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
       licenseId: mitLicense.id,
       downloadFilePath: '' // Empty string since schema doesn't allow null
@@ -280,7 +216,6 @@ async function main() {
       modelID: 2,
       userID: 1,
       timePosted: new Date('2025-02-22T19:45:00Z'),
-      promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
       imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
       licenseId: apacheLicense.id,
       downloadFilePath: 'model-download-files/03_code.zip.zip'
@@ -309,7 +244,6 @@ print(multiply(2, 3))
       modelID: 4, // other model
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
-      promptsUsed: "Customized instructions for educational debugging",
       imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
       licenseId: mitLicense.id,
       downloadFilePath: '/creations/python.exe'
