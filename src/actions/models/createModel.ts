@@ -99,15 +99,10 @@ export async function createModel(data: ModelUploadFormProps, userID: number, fi
 
                 //other fields
                 // Set default values for other required fields
-                tagline: data.title,
-                hardwareReqs: "Standard",
-                instructions: [],
-                exampleUsage: "",
-                additionalResources: [],
-                demoMediaUrl: "",
-                useCases: [],
+                ramRequiredGB: 0,
+                spaceRequiredMB: 0,
+                operatingSystem: "None",
                 downloadFilePath: downloadFilePath,
-                videoFilePath: "",
                 imageUrl: imageFilePath,
             },
         });
