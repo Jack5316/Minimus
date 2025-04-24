@@ -296,7 +296,7 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
       if (isEditing && initialData) {
         chosenFunction = await editCreation(data, Number(initialData.creationID));
       } else {
-        chosenFunction = await createCreation(data, Number(userData.userID));
+        chosenFunction = await createCreation(data, Number(userData.userID), files[0], photos);
       }
 
        // Redirect to the new creations page

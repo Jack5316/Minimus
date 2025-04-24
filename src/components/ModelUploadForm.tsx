@@ -328,7 +328,7 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       if (isEditing && initialData) {
         chosenFunction = await editModel(initialData.modelID, data);
       } else {
-        chosenFunction = await createModel(data, Number(userData.userID));
+        chosenFunction = await createModel(data, Number(userData.userID), files[0], photos[0]);
       }
 
       // Redirect to the new model page

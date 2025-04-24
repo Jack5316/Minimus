@@ -105,7 +105,7 @@ model CreationFile {
   fileUrl    String
   fileSize   Int
   fileType   String
-  isThumbail Boolean       @default(false)
+  isThumbnail Boolean       @default(false)
   uploadedAt DateTime      @default(now())
   creation   ModelCreation @relation(fields: [creationId], references: [creationID], onDelete: Cascade)
 }
@@ -140,7 +140,7 @@ model ModelCreation {
   userID           Int
   timePosted       DateTime                @default(now())
   promptsUsed      String                  @db.VarChar(255)
-  imageUrl         String                  @db.VarChar(100)
+  imageUrl         String                  @db.VarChar(255)
   downloadFilePath    String               @db.VarChar(255)
   licenseId        Int
   files            CreationFile[]

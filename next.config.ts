@@ -11,12 +11,20 @@ const nextConfig: NextConfig = {
   images: {
     domains: ["blog.marvik.ai", "artificialpaintings.com", "nordicapis.com", "steemitimages.com",
               "www.cos.net.au", "images3.alphacoders.com", "placehold.co", "www.perkins.org",
-              "minimisblobstorage.blob.core.windows.net"
+              //`${process.env.NEXT_PUBLIC_AZURE_STORAGE_ACCOUNT_NAME}.blob.core.windows.net`,
+    ],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: `minimisblobstorage.blob.core.windows.net`,
+        port: "",
+        pathname: "/**",
+      },
     ],
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: "1gb",
+      bodySizeLimit: '1gb',
     }
   }
 };
