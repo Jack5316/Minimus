@@ -7,6 +7,7 @@ import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
 import { uploadImage } from "@/actions/blob/upload/images/uploadImage";
 import { deleteDownload } from "@/actions/blob/delete/deleteDownload";
 import { deleteImage } from "@/actions/blob/delete/deleteImage";
+import { parse } from "path";
 
 
 // Helper function to generate a URL-friendly slug
@@ -45,6 +46,8 @@ interface ModelUploadFormProps {
       modelType: string;
       modelSize: string;
       modelDifficulty: string;
+      imageUrl?: string;
+      downloadFilePath?: string;
 }
 
 interface FileWithProgress {
@@ -66,6 +69,8 @@ const modelSchema = z.object({
   modelType: z.string().min(1),
   modelSize: z.string().min(1),
   modelDifficulty: z.string().min(1),
+  imageUrl: z.string().url().optional(),
+  downloadFilePath: z.string().url().optional(),
 })
 
 export async function editModel(modelId: number, data: ModelUploadFormProps, file?: FileWithProgress, photo?: FileWithProgress) {
@@ -88,10 +93,10 @@ export async function editModel(modelId: number, data: ModelUploadFormProps, fil
           }
         })
 
-        let fileUrl = relevantUrls?.downloadFilePath;
+        let fileUrl = parsedData?.downloadFilePath;
         const fileBLOB = fileUrl?.slice(70);
 
-        let imageUrl = relevantUrls?.imageUrl;
+        let imageUrl = parsedData?.imageUrl;
         const imageBLOB = imageUrl?.slice(62);
 
         if (file) {
