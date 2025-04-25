@@ -58,6 +58,7 @@ interface ContentCommentsProps {
 interface User {
   userID: number;
   username: string;
+  isModerator: boolean;
   avatarEmoji?: string | null;
   avatarColor?: string | null;
 }
@@ -89,6 +90,7 @@ export function ContentComments({
         const currentUser: User = {
           userID: parseInt(userData.userID.toString(), 10),
           username: userData.username,
+          isModerator: userData.isModerator,
           avatarEmoji: userData.avatarEmoji || null,
           avatarColor: userData.avatarColor || null,
         };
@@ -403,7 +405,7 @@ export function ContentComments({
                       variant="ghost"
                       size="sm"
                     />
-                    {isCommentOwner(comment) && (
+                    {(isCommentOwner(comment) || currentUser?.isModerator) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" className="h-8 w-8 p-0 ml-2">
