@@ -37,7 +37,8 @@ export function ContentGallery({
     : [{ id: 1, url: defaultImage, alt: altText }];
 
   const [api, setApi] = useState<CarouselApi>();
-  const [current, setCurrent] = useState(0);
+  // Track current slide index but remove 'current' as it's not used in the component
+  const [, setCurrent] = useState(0);
 
   useEffect(() => {
     if (!api) {
