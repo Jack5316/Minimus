@@ -326,8 +326,15 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
 
       let chosenFunction;
       if (isEditing && initialData) {
-        chosenFunction = await editModel(initialData.modelID, data);
+        // Pass file and photo data to editModel if they exist
+        chosenFunction = await editModel(initialData.modelID, data, 
+          files.length > 0 ? files[0] : undefined,
+          photos.length > 0 ? photos[0] : undefined);
       } else {
+        // Validate files before creating
+        if (files.length === 0 || photos.length === 0) {
+          throw new Error("You must upload at least 1 download file and 1 image file");
+        }
         chosenFunction = await createModel(data, Number(userData.userID), files[0], photos[0]);
       }
 

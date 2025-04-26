@@ -48,37 +48,74 @@ interface CreationUploadFormProps {
 }
   
 
-export async function editCreation(data: CreationUploadFormProps, creationId: number) {
+export async function editCreation(data: CreationUploadFormProps, creationId: number, file?: any, photos?: any[]) {
 
     try {
         // Validate the incoming data against the schema
         const parsedData = creationSchema.parse(data);
 
-        // Generate a unique slug for the creation
-        const baseSlug = generateSlug(parsedData.title);
-        const uniqueSlug = await ensureUniqueSlug(baseSlug);
+        // Get the current creation to check if we need to keep the current slug
+        const currentCreation = await prisma.modelCreation.findUnique({
+            where: {
+                creationID: creationId,
+            }
+        });
 
+        // Only generate a new slug if the title has changed
+        let uniqueSlug = currentCreation?.slug || '';
+        if (currentCreation?.title !== parsedData.title) {
+            const baseSlug = generateSlug(parsedData.title);
+            uniqueSlug = await ensureUniqueSlug(baseSlug);
+        }
+
+        // Prepare update data
+        const updateData: any = {
+            title: parsedData.title,
+            slug: uniqueSlug,
+            summary: parsedData.summary,
+            description: parsedData.fullDescription,
+            modelID: Number(parsedData.modelId),
+            licenseId: Number(parsedData.licenseId)
+        };
+
+        // Process file upload if provided
+        if (file && file.file) {
+            try {
+                // Import the upload function only if needed
+                const { uploadFile } = await import("@/actions/blob/upload/downloads/uploadFile");
+                const downloadFilePath = await uploadFile(file.file, false, uniqueSlug);
+                updateData.downloadFilePath = downloadFilePath;
+            } catch (uploadError) {
+                console.error("Error uploading creation file:", uploadError);
+            }
+        }
+
+        // Process photo uploads if provided
+        if (photos && photos.length > 0) {
+            try {
+                // Import the upload function only if needed
+                const { uploadImages } = await import("@/actions/blob/upload/images/uploadImages");
+                const thumbnailUrl = await uploadImages(false, creationId, photos, uniqueSlug);
+                updateData.imageUrl = thumbnailUrl;
+            } catch (uploadError) {
+                console.error("Error uploading creation images:", uploadError);
+            }
+        }
+
+        // Update the creation with all changes
         await prisma.modelCreation.update({
             where: {
                 creationID: creationId,
             },
-            data: {
-                title: parsedData.title,
-                slug: uniqueSlug,
-                summary: parsedData.summary,
-                description: parsedData.fullDescription,
-                modelID: Number(parsedData.modelId),
-                licenseId: Number(parsedData.licenseId)
-            },
+            data: updateData,
         });
 
         return uniqueSlug;
 
     } catch (error) {
         console.error("Error validating or processing data:", error);
-        return;
+        throw new Error("Failed to update creation. Please try again.");
     }
-
 
 
 }

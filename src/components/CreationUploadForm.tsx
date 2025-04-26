@@ -294,8 +294,18 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
 
       let chosenFunction;
       if (isEditing && initialData) {
-        chosenFunction = await editCreation(data, Number(initialData.creationID));
+        // Pass file and photo data to editCreation if they exist
+        chosenFunction = await editCreation(
+          data, 
+          Number(initialData.creationID),
+          files.length > 0 ? files[0] : undefined,
+          photos.length > 0 ? photos : undefined
+        );
       } else {
+        // Validate files before creating
+        if (files.length === 0 || photos.length === 0) {
+          throw new Error("You must upload at least 1 download file and 1 image file");
+        }
         chosenFunction = await createCreation(data, Number(userData.userID), files[0], photos);
       }
 

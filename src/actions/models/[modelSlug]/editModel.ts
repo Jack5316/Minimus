@@ -55,37 +55,74 @@ const modelSchema = z.object({
   modelDifficulty: z.string().min(1),
 })
 
-export async function editModel(modelId: number, data: ModelUploadFormProps) {
+export async function editModel(modelId: number, data: ModelUploadFormProps, file?: any, photo?: any) {
     try {
-
         // Validate the incoming data against the schema
         const parsedData = modelSchema.parse(data);
 
-        // Generate a unique slug for the model
-        const baseSlug = generateSlug(parsedData.title);
-        const uniqueSlug = await ensureUniqueSlug(baseSlug);
+        // Get the current model to check if we need to keep the current slug
+        const currentModel = await prisma.model.findUnique({
+            where: {
+                modelID: modelId,
+            }
+        });
 
+        // Only generate a new slug if the title has changed
+        let uniqueSlug = currentModel?.slug || '';
+        if (currentModel?.title !== parsedData.title) {
+            const baseSlug = generateSlug(parsedData.title);
+            uniqueSlug = await ensureUniqueSlug(baseSlug);
+        }
+
+        // Prepare update data
+        const updateData: any = {
+            title: parsedData.title,
+            slug: uniqueSlug,
+            repoLink: parsedData.repoLink,
+            summary: parsedData.summary,
+            fullDescription: parsedData.fullDescription,
+            ethicalUse: parsedData.ethicalUse,
+            licenseId: Number(parsedData.licenseId),
+            modelType: parsedData.modelType as InteractionType,
+            modelSize: parsedData.modelSize as SizeType,
+            modelDifficulty: parsedData.modelDifficulty as DifficultyType,
+        };
+
+        // Process file upload if provided
+        if (file && file.file) {
+            try {
+                // Import the upload function only if needed
+                const { uploadFile } = await import("@/actions/blob/upload/downloads/uploadFile");
+                const downloadFilePath = await uploadFile(file.file, true, uniqueSlug);
+                updateData.downloadFilePath = downloadFilePath;
+            } catch (uploadError) {
+                console.error("Error uploading model file:", uploadError);
+            }
+        }
+
+        // Process photo upload if provided
+        if (photo && photo.file) {
+            try {
+                // Import the upload function only if needed
+                const { uploadImage } = await import("@/actions/blob/upload/images/uploadImage");
+                const imageFilePath = await uploadImage(photo.file, true, uniqueSlug);
+                updateData.imageUrl = imageFilePath;
+            } catch (uploadError) {
+                console.error("Error uploading model image:", uploadError);
+            }
+        }
+
+        // Update the model with all changes
         await prisma.model.update({
             where: {
                 modelID: modelId,
             },
-            data: {
-                title: parsedData.title,
-                slug: uniqueSlug,
-                repoLink: parsedData.repoLink,
-                summary: parsedData.summary,
-                fullDescription: parsedData.fullDescription,
-                ethicalUse: parsedData.ethicalUse,
-                licenseId: Number(parsedData.licenseId),
-                modelType: parsedData.modelType as InteractionType,
-                modelSize: parsedData.modelSize as SizeType,
-                modelDifficulty: parsedData.modelDifficulty as DifficultyType,
-            },
+            data: updateData,
         });
 
         return uniqueSlug;
     } catch (error) {
         console.error("Error updating model:", error);
-        return;
+        throw new Error("Failed to update model. Please try again.");
     }
 }
