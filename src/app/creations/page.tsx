@@ -11,6 +11,25 @@ interface CreationsPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
+function getOrderByCondition(popularity?: string): Prisma.ModelCreationOrderByWithRelationInput[] {
+    if (popularity === "Most Liked") {
+        return [
+            {
+                upvotes: {
+                    _count: "desc"
+                }
+            },
+            { timePosted: "desc" }
+        ];
+    } else if (popularity === "Recently Added") {
+        return [{ timePosted: "desc" }];
+    }
+    
+    // Default sorting by creation ID (newest first)
+    return [{ creationID: "desc" }];
+}
+
+
 export default async function Creations({ searchParams }: CreationsPageProps) {
     const params = await searchParams;
     const filterConditions: Prisma.ModelCreationWhereInput = {};
@@ -21,14 +40,9 @@ export default async function Creations({ searchParams }: CreationsPageProps) {
         };
       }
 
-    let orderByCondition: Prisma.ModelCreationOrderByWithRelationInput = { creationID: Prisma.SortOrder.desc };
-    if (params.popularity === "Most Liked") {
-        orderByCondition = { numberOfUpvote: Prisma.SortOrder.desc };
-    }
-
     const creations = await prisma.modelCreation.findMany({
         where: filterConditions,
-        orderBy: orderByCondition,
+        orderBy: getOrderByCondition(params.popularity as string),
         select: {
             creationID: true,
             title: true,
@@ -46,7 +60,7 @@ export default async function Creations({ searchParams }: CreationsPageProps) {
                     id={creation.creationID}
                     title={creation.title}
                     summary={creation.summary}
-                    slug={`/creations/${creation.slug}`}
+                    slug={creation.slug}
                     image={creation.imageUrl || "/placeholder-creation.png"}
                 />
             ))}

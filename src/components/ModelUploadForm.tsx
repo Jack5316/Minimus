@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -32,7 +33,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { InfoIcon, Upload, X, FileIcon, ImageIcon } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
-import Image from "next/image"
 
 import { getAllLicenses } from "@/actions/licenses/getAllLicenses";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
@@ -198,7 +198,47 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
 
   // Add files to state and simulate upload
   const addFiles = (newFiles: File[], type: 'files' | 'photos') => {
-    const filesToAdd = newFiles.map(file => ({
+    // Check file size limits
+    const MAX_FILE_SIZE = type === 'files' ? 1024 * 1024 * 1024 : 5 * 1024 * 1024; // 1GB for files, 5MB for images
+    const sizeLimit = type === 'files' ? '1GB' : '5MB';
+    
+    // Check file count limits
+    const MAX_FILES = type === 'files' ? 1 : 1; // 1 file max, 1 photo max
+    
+    // Check if adding these files would exceed the limit
+    const currentCount = type === 'files' ? files.length : photos.length;
+    if (currentCount >= MAX_FILES) {
+      toast.error(`You can only upload ${MAX_FILES} ${type === 'files' ? 'file' : 'image'} maximum.`);
+      return;
+    }
+    
+    // Calculate how many more files can be added
+    const remainingSlots = MAX_FILES - currentCount;
+    if (newFiles.length > remainingSlots) {
+      toast.warning(`Only the first ${remainingSlots} ${type === 'files' ? 'file' : 'image'} will be added. Maximum allowed is ${MAX_FILES}.`);
+      newFiles = newFiles.slice(0, remainingSlots);
+    }
+
+    const validFiles = [];
+    const oversizedFiles = [];
+
+    for (const file of newFiles) {
+      if (file.size > MAX_FILE_SIZE) {
+        oversizedFiles.push(file.name);
+      } else {
+        validFiles.push(file);
+      }
+    }
+
+    // Show error for oversized files
+    if (oversizedFiles.length > 0) {
+      toast.error(
+        `${oversizedFiles.length} ${type === 'files' ? 'file(s)' : 'image(s)'} exceeded the ${sizeLimit} limit: ${oversizedFiles.join(', ')}`
+      );
+    }
+
+    // Continue with valid files
+    const filesToAdd = validFiles.map(file => ({
       file,
       id: crypto.randomUUID(),
       progress: 0,
@@ -281,6 +321,17 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       return;
     }
 
+    // Validate minimum required files
+    if (files.length === 0) {
+      toast.error("You must upload at least 1 download file");
+      return;
+    }
+
+    if (photos.length === 0) {
+      toast.error("You must upload at least 1 image file");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
 
@@ -288,7 +339,7 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       if (isEditing && initialData) {
         chosenFunction = await editModel(initialData.modelID, data);
       } else {
-        chosenFunction = await createModel(data, Number(userData.userID));
+        chosenFunction = await createModel(data, Number(userData.userID), files[0], photos[0]);
       }
 
       // Redirect to the new model page
@@ -325,13 +376,12 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                   <Upload className="h-10 w-10 text-muted-foreground mb-2" />
                   <h3 className="font-medium text-lg">Drag and drop your files</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    or click to browse from your computer
+                    or click to browse from your computer (maximum 1 file)
                   </p>
                   <Input
                     type="file"
                     className="hidden"
                     id="file-upload"
-                    multiple
                     onChange={(e) => handleFileChange(e, 'files')}
                   />
                   <Button
@@ -403,13 +453,12 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                   <ImageIcon className="h-10 w-10 text-muted-foreground mb-2" />
                   <h3 className="font-medium text-lg">Drag and drop screenshots</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Upload images showcasing your model
+                    Upload image showcasing your model (maximum 1 image)
                   </p>
                   <Input
                     type="file"
                     className="hidden"
                     id="model-photo-upload"
-                    multiple
                     accept="image/*"
                     onChange={(e) => handleFileChange(e, 'photos')}
                   />
@@ -436,13 +485,12 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                             <Image
                               src={photo.url}
                               alt={photo.file.name}
+
+                              width={300}
+                              height={300}
+
                               className="w-full h-full object-cover"
                               />
-                            // <img
-                            //   src={photo.url}
-                            //   alt={photo.file.name}
-                            //   className="w-full h-full object-cover"
-                            // />
                           )}
                           {/* Progress overlay */}
                           {photo.progress < 100 && (

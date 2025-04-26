@@ -8,6 +8,7 @@ import { ModelCreation } from "@prisma/client";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { getCreation } from "@/actions/creations/getCreation";
 import { GalleryCard } from "@/components/GalleryCard";
+import { getCreationImages } from "@/actions/creations/[creationSlug]/images/getCreationImages";
 
 interface PageProps {
   params: Promise<{
@@ -56,6 +57,7 @@ interface CreationWithRelated extends ModelCreation {
     isThumbail: boolean;
     uploadedAt: Date;
   }[];
+  downloadFilePath: string;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -81,6 +83,15 @@ export default async function Page({ params }: PageProps) {
   }
 
   const creation = creationData as unknown as CreationWithRelated;
+
+  // Debug log for creation downloadFilePath
+  console.log("Creation page debug:", {
+    creationId: creation.creationID,
+    title: creation.title,
+    downloadFilePath: creation.downloadFilePath,
+    downloadPathType: typeof creation.downloadFilePath,
+    isEmpty: creation.downloadFilePath === ""
+  });
 
   // Calculate total upvotes
   const upvoteCount = creation.upvotes.reduce(
@@ -108,9 +119,12 @@ export default async function Page({ params }: PageProps) {
     downvote => downvote.userID === userId && downvote.isDisliked
   );
 
+  const id = creation.creationID
+  const imageData = await getCreationImages(id);
+
   // Prepare images from files if available
   const images = creation.files.length > 0
-    ? creation.files.map(file => ({
+    ? imageData.map(file => ({
         id: file.id,
         url: file.fileUrl,
         alt: file.fileName
@@ -155,6 +169,7 @@ export default async function Page({ params }: PageProps) {
           mainContent={creation.description}
           images={images}
           imageUrl={creation.imageUrl}
+          downloadFilePath={creation.downloadFilePath}
           upvotes={upvoteCount}
           downvotes={downvoteCount}
           commentsCount={creation.comments.length}
@@ -181,7 +196,7 @@ export default async function Page({ params }: PageProps) {
                     id={relatedCreation.creationID}
                     title={relatedCreation.title}
                     summary={relatedCreation.summary}
-                    slug={`/creations/${relatedCreation.slug}`}
+                    slug={relatedCreation.slug}
                     image={relatedCreation.imageUrl || "/placeholder-creation.png"}
                   />
                 ))}

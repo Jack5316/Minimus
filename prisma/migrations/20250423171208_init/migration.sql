@@ -79,7 +79,7 @@ CREATE TABLE "CreationFile" (
     "fileUrl" TEXT NOT NULL,
     "fileSize" INTEGER NOT NULL,
     "fileType" TEXT NOT NULL,
-    "isThumbail" BOOLEAN NOT NULL DEFAULT false,
+    "isThumbnail" BOOLEAN NOT NULL DEFAULT false,
     "uploadedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "CreationFile_pkey" PRIMARY KEY ("id")
@@ -119,7 +119,8 @@ CREATE TABLE "ModelCreation" (
     "userID" INTEGER NOT NULL,
     "timePosted" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "promptsUsed" VARCHAR(255) NOT NULL,
-    "imageUrl" VARCHAR(100) NOT NULL,
+    "imageUrl" VARCHAR(255) NOT NULL,
+    "downloadFilePath" VARCHAR(255) NOT NULL,
     "licenseId" INTEGER NOT NULL,
 
     CONSTRAINT "ModelCreation_pkey" PRIMARY KEY ("creationID")

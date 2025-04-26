@@ -20,8 +20,22 @@ const nextConfig: NextConfig = {
       'images3.alphacoders.com',
       'placehold.co',
       'www.perkins.org',
-      'minimisblobstorage.blob.core.windows.net'
+      'minimisblobstorage.blob.core.windows.net',
+      //`${process.env.NEXT_PUBLIC_AZURE_STORAGE_ACCOUNT_NAME}.blob.core.windows.net`,
     ],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: `minimisblobstorage.blob.core.windows.net`,
+        port: "",
+        pathname: "/**",
+      },
+    ],
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '1gb',
+    }
   }
 };
 

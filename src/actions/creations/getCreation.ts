@@ -25,6 +25,14 @@ export async function getCreation(slug: string) {
     return null;
   }
 
+  console.log("getCreation downloadFilePath check:", {
+    creationId: creation.creationID,
+    title: creation.title,
+    downloadFilePath: creation.downloadFilePath,
+    downloadPathType: typeof creation.downloadFilePath,
+    isEmptyString: creation.downloadFilePath === "",
+  });
+
   // Fetch other creations made with the same model
   const relatedCreations = await prisma.modelCreation.findMany({
     where: {

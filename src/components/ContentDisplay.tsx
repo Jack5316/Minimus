@@ -1,16 +1,47 @@
 "use client";
 
 import { ReactNode, useState, useEffect } from "react";
-import { ContentHeader } from "@/components/ContentHeader";
 import { ContentGallery } from "@/components/ContentGallery";
 import { ContentEngagement } from "@/components/ContentEngagement";
 import { ContentSidebar } from "@/components/ContentSidebar";
 import { RichTextContent } from "@/components/RichTextContent";
 import { ContentComments } from "@/components/ContentComments";
+import { ReportButton } from "@/components/ReportButton";
+import Link from "next/link";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { formatDistanceToNow } from "date-fns";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+// Interface for liked content items
+interface LikedContentItem {
+  id?: number;
+  creationID?: number;
+  modelID?: number;
+  type?: string;
+}
 
 import { likeCreation } from "@/actions/creations/[creationSlug]/likeCreation";
 import { dislikeCreation } from "@/actions/creations/[creationSlug]/dislikeCreation";
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
+import { deleteCreation } from "@/actions/creations/[creationSlug]/deleteCreation";
+import { deleteModel } from "@/actions/models/[modelSlug]/deleteModel";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, MessageSquare, Sparkles } from "lucide-react";
@@ -35,9 +66,10 @@ interface ContentDisplayProps {
   mainContent?: string;
   secondaryContent?: string;
 
-  // Images
+  // Files
   imageUrl?: string;
   images?: { id: number; url: string; alt?: string }[];
+  downloadFilePath?: string;
 
   // Engagement
   upvotes: number;
@@ -88,6 +120,7 @@ export function ContentDisplay({
   secondaryContent,
   imageUrl,
   images,
+  downloadFilePath,
   upvotes,
   downvotes,
   commentsCount,
@@ -109,9 +142,28 @@ export function ContentDisplay({
 }: ContentDisplayProps) {
   const isModel = contentType === "model";
 
+  // Debug log for downloadFilePath
+  useEffect(() => {
+    console.log("ContentDisplay debug:", {
+      contentType,
+      isModel,
+      downloadFilePath,
+      downloadPathType: typeof downloadFilePath,
+      isEmptyString: downloadFilePath === "",
+      isUndefined: downloadFilePath === undefined,
+      modelName,
+      modelSlug
+    });
+  }, [contentType, isModel, downloadFilePath, modelName, modelSlug]);
+
   const [userID, setUserID] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter(); // Initialize the router
+  const [isLoading, setIsLoading] = useState(true);
+  const [isCreator, setIsCreator] = useState(false);
+  const [isModerator, setIsModerator] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch user ID from cookie or session
   useEffect(() => {
@@ -119,7 +171,10 @@ export function ContentDisplay({
       const userData = await getUserCookieData(); // Using getUserCookieData from server actions
       if (userData) {
         setUserID(userData.userID);
+        setIsCreator(parseInt(userData.userID) === creatorId);
+        setIsModerator(userData.isModerator);
       }
+      setIsLoading(false);
     };
 
     fetchUserID();
@@ -135,7 +190,6 @@ export function ContentDisplay({
 
   // Handle engagement actions
   const handleLike = async () => {
-
     if (loading) return;
     setLoading(true);
 
@@ -144,37 +198,128 @@ export function ContentDisplay({
       return;
     }
 
+    try {
+      if (isModel) {
 
-    if (isModel) {
-
-      try {
+        // Multiple steps to ensure database consistency for model likes
+        // 1. First call likeModel
         await likeModel(id, parseInt(userID), !liked);
         const newLikeStatus = !liked;
 
-        // Toggle the liked state & update current upvote
+        // 2. Toggle UI state optimistically
         setLiked(newLikeStatus);
-        setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1)); // Update the upvote count based on the new liked state
+        setCurrentUpvotes((currentUpvotes) => (newLikeStatus ? currentUpvotes + 1 : currentUpvotes - 1));
 
-        //only allow the user to like or dislike the model once
+        // 3. Make a verification call to check if the like was properly recorded
+        try {
+
+          // Wait 300ms to ensure DB has time to process
+          await new Promise(resolve => setTimeout(resolve, 300));
+
+          // Direct database verification via dedicated call
+          const directVerify = await fetch(`/api/user/liked?t=${Date.now()}`, {
+            method: 'GET',
+            headers: {
+              'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache'
+            }
+          });
+
+          if (directVerify.ok) {
+            const data = await directVerify.json();
+
+            // Check if model exists in liked items
+            const modelLiked = data.creations?.some((item: LikedContentItem) =>
+              (item.type === 'model' || item.modelID) &&
+              (item.creationID === id || item.id === id || item.modelID === id)
+            );
+
+
+            // If it's supposed to be liked but isn't, retry the like operation
+            if (newLikeStatus && !modelLiked) {
+              await likeModel(id, parseInt(userID), true);
+
+              // Store in localStorage that we had to do a retry
+              window.localStorage.setItem('modelLikeRetried', JSON.stringify({
+                modelId: id,
+                timestamp: Date.now(),
+                liked: true
+              }));
+            }
+          }
+        } catch (verifyError) {
+          console.error('[handleLike] Verification error:', verifyError);
+        }
+
+        // Handle dislike logic if needed
         if (newLikeStatus && disliked) {
           setCurrentDownvotes((currentDownvotes) => (disliked ? currentDownvotes - 1: currentDownvotes));
           const newDislikeStatus = false;
-          setDisliked(newDislikeStatus); // If the user liked the model, set disliked to false
+          setDisliked(newDislikeStatus);
           await dislikeModel(id, parseInt(userID), newDislikeStatus);
         }
 
-        return;
+        // Extra logging and force storage update with more detailed info
 
-      } catch (error) {
-        console.error("Error liking/unliking model:", error);
-        return;
+        if (typeof window !== 'undefined') {
+          const timestamp = Date.now().toString();
+          window.localStorage.setItem('modelLikeUpdate', timestamp);
 
-      } finally {
-        setLoading(false);
-      }
-    } else {
+          // Store more detailed information for debugging
+          window.localStorage.setItem('lastModelLikeDetails', JSON.stringify({
+            modelId: id,
+            timestamp: timestamp,
+            action: newLikeStatus ? 'like' : 'unlike',
+            userId: userID
+          }));
 
-      try {
+          // CRITICAL ADDITION: Directly store model data for the profile page to use
+          // This bypasses the database lookup entirely
+          if (newLikeStatus) {  // If liking (not unliking)
+            const directModelData = {
+              id: id,
+              creationID: id,
+              modelID: id,
+              title: title || "Model",
+              summary: summary || "No description available",
+              slug: itemSlug,
+              imageUrl: imageUrl || "/gallery-placeholder.svg",
+              type: 'model',
+              url: `/models/${itemSlug}`,
+              timestamp: timestamp
+            };
+
+            // Store in both localStorage and sessionStorage for redundancy
+            window.localStorage.setItem('directModelLikeData', JSON.stringify(directModelData));
+            sessionStorage.setItem('directModelLikeData', JSON.stringify(directModelData));
+
+            // Also maintain an array of recently liked models
+            try {
+              let likedModels = JSON.parse(localStorage.getItem('likedModelsCache') || '[]');
+              likedModels = Array.isArray(likedModels) ? likedModels : [];
+
+              // Remove any existing entries for this model
+              likedModels = likedModels.filter((m: LikedContentItem) => m.id !== id);
+
+              // Add to beginning
+              likedModels.unshift(directModelData);
+
+              // Keep only last 10
+              likedModels = likedModels.slice(0, 10);
+
+              localStorage.setItem('likedModelsCache', JSON.stringify(likedModels));
+            } catch (e) {
+              console.error('Error updating likedModelsCache:', e);
+            }
+          } else {
+            // If unliking, mark this model for removal from the cache
+            localStorage.setItem('modelToRemove', JSON.stringify({
+              id: id,
+              timestamp: timestamp
+            }));
+          }
+        }
+      } else {
         await likeCreation(id, parseInt(userID), !liked);
         const newLikeStatus = !liked;
 
@@ -189,20 +334,69 @@ export function ContentDisplay({
           setDisliked(newDislikeStatus); // If the user liked the creation, set disliked to false
           await dislikeCreation(id, parseInt(userID), newDislikeStatus);
         }
-
-        return;
-
-      } catch (error) {
-        console.error("Error liking/unliking creation:", error);
-        return;
-
-      } finally {
-        setLoading(false);
       }
 
-    }
+      // Trigger refresh of liked content on profile page
+      // This helps ensure the profile page shows updated likes
+      try {
+        // Use cache-busting to ensure we get fresh data
+        await fetch('/api/user/liked', {
+          method: 'GET',
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache'
+          }
+        });
 
-  };
+        // Create and dispatch a custom event that the profile page can listen for
+        if (typeof window !== 'undefined') {
+          // Create and dispatch a custom event
+          const likeUpdateEvent = new CustomEvent('likeUpdate', {
+            detail: {
+              contentId: id,
+              contentType: isModel ? 'model' : 'creation',
+              liked: !liked
+            }
+          });
+          console.log(`[handleLike] Dispatching likeUpdate event for ${isModel ? 'model' : 'creation'} ${id}, liked=${!liked}`);
+          window.dispatchEvent(likeUpdateEvent);
+
+          // Force a global state change to trigger updates everywhere
+          // This is a reliable way to ensure the profile page sees the update
+          const timestamp = Date.now().toString();
+          window.localStorage.setItem('lastLikeUpdate', timestamp);
+
+          // For model likes specifically, add extra safeguard to ensure profile updates
+          if (isModel) {
+            console.log(`[handleLike] Model like detected, setting modelLikeUpdate=${timestamp}`);
+            window.localStorage.setItem('modelLikeUpdate', timestamp);
+            // Store specific model info for debugging and recovery
+            window.localStorage.setItem('lastModelLiked', JSON.stringify({
+              id: id,
+              timestamp: timestamp,
+              action: !liked ? 'like' : 'unlike'
+            }));
+          }
+
+          // Only refresh content if on profile page, but don't reload the page
+          if (window.location.pathname.includes('/profile')) {
+            console.log("[handleLike] On profile page, will refresh liked content");
+            // Send a custom message to force content refresh without page reload
+            const refreshEvent = new CustomEvent('forceContentRefresh', {
+              detail: { source: 'like', timestamp }
+            });
+            window.dispatchEvent(refreshEvent);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to refresh liked content cache:", err);
+      }
+    } catch (error) {
+      console.error(`Error ${isModel ? 'liking/unliking model' : 'liking/unliking creation'}:`, error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
 
   const handleDislike = async () => {
@@ -290,22 +484,135 @@ export function ContentDisplay({
     }
   };
 
+  // Open delete confirmation dialog
+  const openDeleteDialog = () => {
+    // Reset any previous state first to ensure clean state
+    setIsSubmitting(false);
+
+    // Finally open the dialog
+    setTimeout(() => {
+      setDeleteDialogOpen(true);
+    }, 0);
+  };
+
+  const confirmDeletePost = async () => {
+    if (isSubmitting || !(isCreator || isModerator)) return;
+
+    setIsSubmitting(true);
+
+    try {
+      let success;
+      if (isModel) {
+        success = await deleteModel(id);
+      } else {
+        success = await deleteCreation(id);
+      }
+
+      if (success) {
+        // Redirect to the home page or show a success message
+        window.location.href = `/${contentType}s`;
+      } else {
+        // Handle deletion failure (e.g., show an error message)
+        throw new Error(`Failed to delete ${contentType}`);
+      }
+
+    } catch (error) {
+      console.error("Failed to delete:", error);
+    } finally {
+      setDeleteDialogOpen(false);
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="relative mt-12 grid max-w-screen-xl gap-14 lg:mt-14 lg:grid lg:grid-cols-12 lg:gap-6">
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. The {contentType} will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeletePost}
+              disabled={isSubmitting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isSubmitting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Main Content Column */}
       <div className="order-2 lg:order-none lg:col-span-8">
-        <ContentHeader
-          title={title}
-          creatorName={creatorName}
-          timePosted={timePosted}
-          contentId={Number(id)}
-          modelName={!isModel ? modelName : undefined}
-          modelSlug={!isModel ? modelSlug : undefined}
-          contentType={contentType}
-          itemSlug={itemSlug}
-          creatorId={creatorId}
-        />
+        <div>
+          <div className="mb-4">
+            <h1 className="text-4xl font-bold">{title}</h1>
+          </div>
 
+          <div className="flex flex-wrap items-center justify-between mb-4">
+            <div className="flex items-center gap-4">
+              <Avatar>
+                <AvatarFallback>{creatorName.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">by {creatorName}</span>
+                  <span className="text-muted-foreground">·</span>
+                  <span className="text-muted-foreground">
+                    {formatDistanceToNow(timePosted, { addSuffix: true })}
+                  </span>
+                </div>
+                {!isModel && modelName && modelSlug && (
+                  <p className="text-sm text-muted-foreground">
+                    Created with{" "}
+                    <Link href={`/models/${modelSlug}`} className="hover:underline">
+                      {modelName}
+                    </Link>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <ReportButton
+                contentType={contentType}
+                contentId={Number(id)}
+                variant="ghost"
+                size="sm"
+              />
+              {!isLoading && (isCreator || isModerator) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0 ml-2">
+                      <span className="sr-only">Open menu</span>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem asChild>
+                      <Link href={`/${contentType}s/${itemSlug}/edit`}>
+                        Edit my {contentType}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                    onClick={() => openDeleteDialog()}
+                    className="text-destructive">
+                      Delete my {contentType}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
+          </div>
+        </div>
         <ContentGallery
           images={images}
           defaultImage={imageUrl || "/placeholder-image.png"}
@@ -459,6 +766,7 @@ export function ContentDisplay({
           modelSize={isModel ? modelSize : undefined}
           modelDifficulty={isModel ? modelDifficulty : undefined}
           hardwareReqs={isModel ? hardwareReqs : undefined}
+          downloadFilePath={downloadFilePath}
           repoLink={isModel ? repoLink : undefined}
           modelName={!isModel ? modelName : undefined}
           modelSlug={!isModel ? modelSlug : undefined}

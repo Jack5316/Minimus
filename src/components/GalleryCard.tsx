@@ -8,11 +8,16 @@ interface GalleryCardProps {
   slug?: string;
   url?: string;
   image: string;
+  type?: 'model' | 'creation'; // Add type to handle correct URL formation
 }
 
-const GalleryCard = ({ id, title, summary, slug, url, image }: GalleryCardProps) => {
-  // Use url prop if provided, otherwise fall back to slug
-  const href = url || slug || `/creations/${id}`;
+const GalleryCard = ({ id, title, summary, slug, url, image, type = 'creation' }: GalleryCardProps) => {
+  // Use url prop if provided, otherwise fall back to slug with correct path
+  // Also add console log to debug URL formation
+  const href = url || (slug ? `/${type === 'model' ? 'models' : 'creations'}/${slug}` : `/creations/${id}`);
+  
+  // Debug URL construction - this will help identify any issues
+  console.log(`GalleryCard URL formation for ${title}: type=${type}, url=${url}, slug=${slug}, final href=${href}`);
   
   return (
     <a
