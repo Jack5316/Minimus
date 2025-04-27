@@ -63,8 +63,9 @@ export default async function Models({
                 id={model.modelID}
                 title={model.title}
                 summary={model.summary}
-                slug={`/models/${model.slug}`}
+                slug={model.slug}
                 image={model.imageUrl || '/placeholder-model.png'}
+                type="model"
             />
         ))}
     </FilterableGallery>

@@ -34,6 +34,18 @@ model MinimisUser {
   Model                 Model[]
   moderatorApplications ModeratorApplication[]
   moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
+  
+  // Reports created by this user
+  modelReports           ModelReport[]
+  creationReports        CreationReport[]
+  modelCommentReports    ModelCommentReport[]
+  creationCommentReports CreationCommentReport[]
+  
+  // Reports resolved by this user
+  resolvedModelReports           ModelReport[] @relation("ResolvedModelReports")
+  resolvedCreationReports        CreationReport[] @relation("ResolvedCreationReports")
+  resolvedModelCommentReports    ModelCommentReport[] @relation("ResolvedModelCommentReports")
+  resolvedCreationCommentReports CreationCommentReport[] @relation("ResolvedCreationCommentReports")
 }
 
 
@@ -72,6 +84,7 @@ model Model {
   tags                ModelTag[]      @relation("ModelToTag")
   upvotes             ModelUpvote[]
   downvotes           ModelDownvote[]
+  reports             ModelReport[]
 }
 
 model ModelComment {
@@ -82,6 +95,7 @@ model ModelComment {
   createdAt      DateTime    @default(now())
   model          Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
   user           MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  reports        ModelCommentReport[]
 }
 
 model CreationFile {
@@ -91,7 +105,7 @@ model CreationFile {
   fileUrl    String
   fileSize   Int
   fileType   String
-  isThumbail Boolean       @default(false)
+  isThumbnail Boolean       @default(false)
   uploadedAt DateTime      @default(now())
   creation   ModelCreation @relation(fields: [creationId], references: [creationID], onDelete: Cascade)
 }
@@ -126,7 +140,8 @@ model ModelCreation {
   userID           Int
   timePosted       DateTime                @default(now())
   promptsUsed      String                  @db.VarChar(255)
-  imageUrl         String                  @db.VarChar(100)
+  imageUrl         String                  @db.VarChar(255)
+  downloadFilePath    String               @db.VarChar(255)
   licenseId        Int
   files            CreationFile[]
   license          License                 @relation(fields: [licenseId], references: [id])
@@ -136,6 +151,7 @@ model ModelCreation {
   upvotes          ModelCreationUpvote[]
   downvotes        ModelCreationDownvote[]
   tags             CreationTag[]           @relation("CreationToTag")
+  reports          CreationReport[]
 }
 
 model ModelUpvote {
@@ -186,6 +202,7 @@ model ModelCreationComments {
   createdAt              DateTime      @default(now())
   creation               ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
   user                   MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  reports                CreationCommentReport[]
 }
 
 model MagicLink {
@@ -226,6 +243,62 @@ model ContactForm {
   contactNumber  String   @db.VarChar(20)
   message        String   @db.Text
   createdAt      DateTime @default(now())
+}
+
+model ModelReport {
+  modelReportID    Int         @id @default(autoincrement())
+  modelID          Int
+  userID           Int
+  reason           String      @db.Text
+  status           String      @default("pending") // pending, resolved, dismissed
+  createdAt        DateTime    @default(now())
+  resolvedAt       DateTime?
+  resolvedByUserID Int?
+  model            Model       @relation(fields: [modelID], references: [modelID], onDelete: Cascade)
+  user             MinimisUser @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  resolvedBy       MinimisUser? @relation("ResolvedModelReports", fields: [resolvedByUserID], references: [userID], onDelete: SetNull)
+}
+
+model CreationReport {
+  creationReportID Int           @id @default(autoincrement())
+  creationID       Int
+  userID           Int
+  reason           String        @db.Text
+  status           String        @default("pending") // pending, resolved, dismissed
+  createdAt        DateTime      @default(now())
+  resolvedAt       DateTime?
+  resolvedByUserID Int?
+  creation         ModelCreation @relation(fields: [creationID], references: [creationID], onDelete: Cascade)
+  user             MinimisUser   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  resolvedBy       MinimisUser?  @relation("ResolvedCreationReports", fields: [resolvedByUserID], references: [userID], onDelete: SetNull)
+}
+
+model ModelCommentReport {
+  modelCommentReportID Int          @id @default(autoincrement())
+  modelCommentID       Int
+  userID               Int
+  reason               String       @db.Text
+  status               String       @default("pending") // pending, resolved, dismissed
+  createdAt            DateTime     @default(now())
+  resolvedAt           DateTime?
+  resolvedByUserID     Int?
+  modelComment         ModelComment @relation(fields: [modelCommentID], references: [commentID], onDelete: Cascade)
+  user                 MinimisUser  @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  resolvedBy           MinimisUser? @relation("ResolvedModelCommentReports", fields: [resolvedByUserID], references: [userID], onDelete: SetNull)
+}
+
+model CreationCommentReport {
+  creationCommentReportID Int                   @id @default(autoincrement())
+  creationCommentID       Int
+  userID                  Int
+  reason                  String                @db.Text
+  status                  String                @default("pending") // pending, resolved, dismissed
+  createdAt               DateTime              @default(now())
+  resolvedAt              DateTime?
+  resolvedByUserID        Int?
+  creationComment         ModelCreationComments @relation(fields: [creationCommentID], references: [creationCommentID], onDelete: Cascade)
+  user                    MinimisUser           @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  resolvedBy              MinimisUser?          @relation("ResolvedCreationCommentReports", fields: [resolvedByUserID], references: [userID], onDelete: SetNull)
 }
 
 enum RoleType {

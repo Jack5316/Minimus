@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -31,7 +32,6 @@ import { TiptapEditor } from "@/components/ui/tiptap-editor"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 import { Upload, X, FileIcon, ImageIcon } from "lucide-react"
-import Image from "next/image"
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { createCreation } from "@/actions/creations/createCreations";
@@ -165,7 +165,47 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
 
   // Add files to state and simulate upload
   const addFiles = (newFiles: File[], type: 'files' | 'photos') => {
-    const filesToAdd = newFiles.map(file => ({
+    // Check file size limits
+    const MAX_FILE_SIZE = type === 'files' ? 1024 * 1024 * 1024 : 5 * 1024 * 1024; // 1GB for files, 5MB for images
+    const sizeLimit = type === 'files' ? '1GB' : '5MB';
+    
+    // Check file count limits
+    const MAX_FILES = type === 'files' ? 1 : 3; // 1 file max, 3 photos max
+    
+    // Check if adding these files would exceed the limit
+    const currentCount = type === 'files' ? files.length : photos.length;
+    if (currentCount >= MAX_FILES) {
+      toast.error(`You can only upload ${MAX_FILES} ${type === 'files' ? 'file' : 'images'} maximum.`);
+      return;
+    }
+    
+    // Calculate how many more files can be added
+    const remainingSlots = MAX_FILES - currentCount;
+    if (newFiles.length > remainingSlots) {
+      toast.warning(`Only the first ${remainingSlots} ${type === 'files' ? 'file' : 'images'} will be added. Maximum allowed is ${MAX_FILES}.`);
+      newFiles = newFiles.slice(0, remainingSlots);
+    }
+
+    const validFiles = [];
+    const oversizedFiles = [];
+
+    for (const file of newFiles) {
+      if (file.size > MAX_FILE_SIZE) {
+        oversizedFiles.push(file.name);
+      } else {
+        validFiles.push(file);
+      }
+    }
+
+    // Show error for oversized files
+    if (oversizedFiles.length > 0) {
+      toast.error(
+        `${oversizedFiles.length} ${type === 'files' ? 'file(s)' : 'image(s)'} exceeded the ${sizeLimit} limit: ${oversizedFiles.join(', ')}`
+      );
+    }
+
+    // Continue with valid files
+    const filesToAdd = validFiles.map(file => ({
       file,
       id: crypto.randomUUID(),
       progress: 0,
@@ -249,6 +289,17 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
       return;
     }
 
+    // Validate minimum required files
+    if (files.length === 0) {
+      toast.error("You must upload at least 1 download file");
+      return;
+    }
+
+    if (photos.length === 0) {
+      toast.error("You must upload at least 1 image file");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
 
@@ -256,7 +307,7 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
       if (isEditing && initialData) {
         chosenFunction = await editCreation(data, Number(initialData.creationID));
       } else {
-        chosenFunction = await createCreation(data, Number(userData.userID));
+        chosenFunction = await createCreation(data, Number(userData.userID), files[0], photos);
       }
 
        // Redirect to the new creations page
@@ -294,13 +345,12 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                   <Upload className="h-10 w-10 text-muted-foreground mb-2" />
                   <h3 className="font-medium text-lg">Drag and drop your files</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Upload any related files for your creation
+                    Upload any related files for your creation (maximum 1 file)
                   </p>
                   <Input
                     type="file"
                     className="hidden"
                     id="creation-file-upload"
-                    multiple
                     onChange={(e) => handleFileChange(e, 'files')}
                   />
                   <Button
@@ -372,7 +422,7 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                   <ImageIcon className="h-10 w-10 text-muted-foreground mb-2" />
                   <h3 className="font-medium text-lg">Drag and drop your photos</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Upload images showcasing your creation
+                    Upload up to 3 images showcasing your creation
                   </p>
                   <Input
                     type="file"
@@ -405,13 +455,12 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                             <Image
                               src={photo.url}
                               alt={photo.file.name}
+
+                              width={300}
+                              height={300}
+
                               className="w-full h-full object-cover"
                             />
-                            // <img
-                            //   src={photo.url}
-                            //   alt={photo.file.name}
-                            //   className="w-full h-full object-cover"
-                            // />
                           )}
                           {/* Progress overlay */}
                           {photo.progress < 100 && (

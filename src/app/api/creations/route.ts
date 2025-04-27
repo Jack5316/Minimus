@@ -154,6 +154,7 @@ export async function POST(req: Request) {
       licenseId: parseInt(data.licenseId),
       promptsUsed: "Not specified",
       imageUrl: "https://placehold.co/600x400",
+      downloadFilePath: "",
     };
 
     // Log the exact data being sent to Prisma
