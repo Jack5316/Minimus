@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
+import { verifyJwtWithFallback } from "@/lib/jwt-utils";
 
 interface JwtPayload {
   userID: string;
@@ -26,15 +27,21 @@ export async function GET() {
     //Add debug logging
     //console.log("Session token in /api/user:", sessionToken);
 
-    // Verify the JWT token
-    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
+    // Verify the JWT token with error handling
+    let tokenData: JwtPayload;
+    try {
+      tokenData = verifyJwtWithFallback<JwtPayload>(sessionToken);
+    } catch (error) {
+      console.error("Authentication failed:", error);
+      return NextResponse.json({ error: 'Authentication failed' }, { status: 401 });
+    }
 
     // Extract user data directly from the token
     // Make sure userID is parsed as an integer
     const userID = tokenData.userID ? parseInt(tokenData.userID) : null;
     const email = tokenData.email || "";
 
-    // The JWT token doesn't contain the avatar information, 
+    // The JWT token doesn't contain the avatar information,
     // so we need to fetch the complete user from the database
     if (userID) {
       const dbUser = await prisma.minimisUser.findUnique({
@@ -43,7 +50,7 @@ export async function GET() {
 
       if (dbUser) {
         //console.log("Found user in database:", dbUser);
-        
+
         return NextResponse.json({
           user: {
             userID: dbUser.userID,
@@ -61,7 +68,7 @@ export async function GET() {
         });
       }
     }
-    
+
     // Fallback to token data if user not found in database
     //console.log("User not found in database, using token data");
     return NextResponse.json({
