@@ -34,13 +34,13 @@ model MinimisUser {
   Model                 Model[]
   moderatorApplications ModeratorApplication[]
   moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
-  
+
   // Reports created by this user
   modelReports           ModelReport[]
   creationReports        CreationReport[]
   modelCommentReports    ModelCommentReport[]
   creationCommentReports CreationCommentReport[]
-  
+
   // Reports resolved by this user
   resolvedModelReports           ModelReport[] @relation("ResolvedModelReports")
   resolvedCreationReports        CreationReport[] @relation("ResolvedCreationReports")
@@ -56,12 +56,12 @@ model Model {
   repoLink            String?         @db.VarChar(255)
   tagline             String          @db.VarChar(200)
   hardwareReqs        String          @db.VarChar(255)
-  instructions        String[]
+  instructions        String[] @default([]) @db.VarChar(1000)
   exampleUsage        String          @db.VarChar(500)
   ethicalUse          String          @db.VarChar(500)
-  additionalResources String[]
+  additionalResources String[] @default([]) @db.VarChar(1000)
   demoMediaUrl        String          @db.VarChar(255)
-  useCases            String[]
+  useCases            String[] @default([]) @db.VarChar(1000)
   downloadFilePath    String          @db.VarChar(255)
   videoFilePath       String          @db.VarChar(255)
   modelType           InteractionType

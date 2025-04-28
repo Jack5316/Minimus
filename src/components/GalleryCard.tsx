@@ -13,8 +13,11 @@ interface GalleryCardProps {
 
 const GalleryCard = ({ id, title, summary, slug, url, image, type = 'creation' }: GalleryCardProps) => {
   // Use url prop if provided, otherwise fall back to slug with correct path
-  // Also add console log to debug URL formation
-  const href = url || (slug ? `/${type === 'model' ? 'models' : 'creations'}/${slug}` : `/creations/${id}`);
+  // Make sure we don't duplicate path prefixes
+  const href = url || (slug ? (
+    // Check if slug already starts with a path prefix
+    slug.startsWith('/') ? slug : `/${type === 'model' ? 'models' : 'creations'}/${slug.replace(/^\/?(models|creations)\//, '')}`
+  ) : `/creations/${id}`);
   
   // Debug URL construction - this will help identify any issues
   console.log(`GalleryCard URL formation for ${title}: type=${type}, url=${url}, slug=${slug}, final href=${href}`);
