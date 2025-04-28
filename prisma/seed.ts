@@ -228,6 +228,7 @@ async function main() {
         imageUrl: 'https://placehold.co/600x400.png',
         fullDescription: "Perfect for downloading a plethora of AI models locally in one place. The AI assistants can be customised to meet different demands!",
         userID: 1,
+        licenseId: mitLicense.id
     }
   });
   // Add "Other" model for creations that don't match specific models
@@ -260,7 +261,7 @@ async function main() {
       modelSize: 'medium',
       modelDifficulty: 'medium',
       summary: 'This is a placeholder for creations that use models not specifically listed on the platform.',
-      imageUrl: 'https://placehold.co/600x400.png',
+      imageUrl: 'https://nordicapis.com/wp-content/uploads/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
       fullDescription: "This is a placeholder for creations that use AI models not specifically listed on the platform. You can select this option when sharing creations made with custom or third-party models.",
       userID: 1,
       licenseId: mitLicense.id
@@ -433,6 +434,74 @@ print(multiply(2, 3))
       downloadFilePath: '/creations/science.exe'
     }
   });
+
+  const handsup = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 6
+    },
+    update: {},
+    create: {
+      title: "HandsUp! Game",
+      slug: "handsup-game",
+      description: `<h2>Introduction</h2>
+      <p class="my-2">
+        <strong>HandsUp!</strong> is an offline, AI-powered application designed to foster a more interactive and inclusive classroom experience. Created with close support from <strong>Intel</strong> and the <strong>National Autistic Society</strong>, HandsUp! aims to give non-verbally communicating neurodivergent students a voice in the classroom.
+      </p>
+  
+      <h3>What Does HandsUp! Do?</h3>
+      <p class="my-2">
+        HandsUp! replaces traditional quiz methods, allowing students to answer multiple choice questions on their teacher's screen by lifting coloured cards corresponding to different answers. The application uses cutting-edge computer vision algorithms to count the number of coloured cards held up in real time and provides teachers with the option to save results for future reference.
+      </p>
+  
+      <h3>Key Features</h3>
+      <ul class="ml-4 list-disc my-2 space-y-1">
+        <li>✅ <strong>AI-Powered Computer Vision</strong> – Real-time detection and counting of coloured cards</li>
+        <li>✅ <strong>Inclusive Learning</strong> – Empowers non-verbal and neurodivergent students to participate actively</li>
+        <li>✅ <strong>Offline Application</strong> – No internet connection required after download</li>
+        <li>✅ <strong>Optimised for Intel Devices</strong> – Built using OpenVINO for enhanced performance</li>
+      </ul>
+  
+      <hr><h2>Quick Start Guide: How to Use HandsUp!</h2>
+  
+      <h3>Requirements</h3>
+      <ul class="ml-4 list-disc my-2 space-y-1">
+        <li>Windows device (laptop or desktop)</li>
+        <li>Connected webcam (internal or external)</li>
+      </ul>
+  
+      <h3>Installation and Setup</h3>
+      <ol class="ml-4 list-decimal my-2 space-y-1">
+        <li><p class="my-2">Download the executable file titled <strong>HandsUp!</strong> from the provided link.</p></li>
+        <li><p class="my-2">Run the executable on your Windows device. If no webcam is detected, you will be prompted to connect one.</p></li>
+        <li><p class="my-2">Follow the on-screen instructions to start your interactive classroom experience!</p></li>
+      </ol>
+  
+      <h3>Why HandsUp! Matters</h3>
+      <p class="my-2">
+        Traditional classroom engagement methods often overlook the needs of non-verbal or neurodivergent students. HandsUp! offers an inclusive, technology-driven solution that allows every student to participate meaningfully and visibly in classroom activities.
+      </p>
+  
+      <h3>Technical Optimisations</h3>
+      <p class="my-2">
+        HandsUp! has been developed with performance optimisations for Intel hardware by leveraging the OpenVINO toolkit, ensuring smooth real-time detection even on devices with limited resources.
+      </p>
+  
+      <hr><h2>Safety and Usage Notes</h2>
+      <ul class="ml-4 list-disc my-2 space-y-1">
+        <li>📸 Ensure your webcam is functioning properly and positioned clearly towards the students.</li>
+        <li>🧑‍🏫 For best results, use brightly coloured cards under good lighting conditions.</li>
+        <li>🔒 HandsUp! runs completely offline, ensuring privacy and security for classroom environments.</li>
+      </ul>`,
+      summary: "HandsUp! is an offline, AI-powered application designed to foster a more interactive and inclusive classroom experience. Created by: Aishani Sinha, Krish Mahtani, Misha Kersh, Runfeng Lin.",
+      modelID: 5, // Make sure modelID 2 exists
+      userID: 2,  // Make sure userID 2 exists
+      timePosted: new Date('2025-04-27T10:00:00Z'),
+      promptsUsed: "Interactive party game, hand-raising mechanic",
+      imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png", // <-- Replace with actual image
+      licenseId: mitLicense.id,
+      downloadFilePath: "https://minimisblobstorage.blob.core.windows.net/creation-download-files/HandsUp!%20(1).exe"
+    }
+  });  
   
   // Create some tags
   const tags = await Promise.all([
