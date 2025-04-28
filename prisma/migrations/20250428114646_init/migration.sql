@@ -222,6 +222,62 @@ CREATE TABLE "ContactForm" (
 );
 
 -- CreateTable
+CREATE TABLE "ModelReport" (
+    "modelReportID" SERIAL NOT NULL,
+    "modelID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "reason" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "resolvedAt" TIMESTAMP(3),
+    "resolvedByUserID" INTEGER,
+
+    CONSTRAINT "ModelReport_pkey" PRIMARY KEY ("modelReportID")
+);
+
+-- CreateTable
+CREATE TABLE "CreationReport" (
+    "creationReportID" SERIAL NOT NULL,
+    "creationID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "reason" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "resolvedAt" TIMESTAMP(3),
+    "resolvedByUserID" INTEGER,
+
+    CONSTRAINT "CreationReport_pkey" PRIMARY KEY ("creationReportID")
+);
+
+-- CreateTable
+CREATE TABLE "ModelCommentReport" (
+    "modelCommentReportID" SERIAL NOT NULL,
+    "modelCommentID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "reason" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "resolvedAt" TIMESTAMP(3),
+    "resolvedByUserID" INTEGER,
+
+    CONSTRAINT "ModelCommentReport_pkey" PRIMARY KEY ("modelCommentReportID")
+);
+
+-- CreateTable
+CREATE TABLE "CreationCommentReport" (
+    "creationCommentReportID" SERIAL NOT NULL,
+    "creationCommentID" INTEGER NOT NULL,
+    "userID" INTEGER NOT NULL,
+    "reason" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "resolvedAt" TIMESTAMP(3),
+    "resolvedByUserID" INTEGER,
+
+    CONSTRAINT "CreationCommentReport_pkey" PRIMARY KEY ("creationCommentReportID")
+);
+
+-- CreateTable
 CREATE TABLE "_ModelToTag" (
     "A" INTEGER NOT NULL,
     "B" INTEGER NOT NULL,
@@ -326,6 +382,42 @@ ALTER TABLE "ModeratorApplication" ADD CONSTRAINT "ModeratorApplication_userId_f
 
 -- AddForeignKey
 ALTER TABLE "ModeratorApplication" ADD CONSTRAINT "ModeratorApplication_reviewedById_fkey" FOREIGN KEY ("reviewedById") REFERENCES "MinimisUser"("userID") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelReport" ADD CONSTRAINT "ModelReport_modelID_fkey" FOREIGN KEY ("modelID") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelReport" ADD CONSTRAINT "ModelReport_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelReport" ADD CONSTRAINT "ModelReport_resolvedByUserID_fkey" FOREIGN KEY ("resolvedByUserID") REFERENCES "MinimisUser"("userID") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CreationReport" ADD CONSTRAINT "CreationReport_creationID_fkey" FOREIGN KEY ("creationID") REFERENCES "ModelCreation"("creationID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CreationReport" ADD CONSTRAINT "CreationReport_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CreationReport" ADD CONSTRAINT "CreationReport_resolvedByUserID_fkey" FOREIGN KEY ("resolvedByUserID") REFERENCES "MinimisUser"("userID") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelCommentReport" ADD CONSTRAINT "ModelCommentReport_modelCommentID_fkey" FOREIGN KEY ("modelCommentID") REFERENCES "ModelComment"("commentID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelCommentReport" ADD CONSTRAINT "ModelCommentReport_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ModelCommentReport" ADD CONSTRAINT "ModelCommentReport_resolvedByUserID_fkey" FOREIGN KEY ("resolvedByUserID") REFERENCES "MinimisUser"("userID") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CreationCommentReport" ADD CONSTRAINT "CreationCommentReport_creationCommentID_fkey" FOREIGN KEY ("creationCommentID") REFERENCES "ModelCreationComments"("creationCommentID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CreationCommentReport" ADD CONSTRAINT "CreationCommentReport_userID_fkey" FOREIGN KEY ("userID") REFERENCES "MinimisUser"("userID") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CreationCommentReport" ADD CONSTRAINT "CreationCommentReport_resolvedByUserID_fkey" FOREIGN KEY ("resolvedByUserID") REFERENCES "MinimisUser"("userID") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_ModelToTag" ADD CONSTRAINT "_ModelToTag_A_fkey" FOREIGN KEY ("A") REFERENCES "Model"("modelID") ON DELETE CASCADE ON UPDATE CASCADE;

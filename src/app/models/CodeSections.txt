@@ -357,6 +357,46 @@ async function main() {
       fullDescription: 'An optimized C/C++ implementation of GPT-2 for local text generation and natural language processing, designed for efficient inference on consumer hardware.'
     }
   });
+  
+  const model4 = await prisma.model.upsert({
+    where: {
+      modelID: 3
+    },
+    update: {},
+    create: {
+      title: 'GPT-2',
+      slug: 'gpt-2',
+      repoLink: 'https://github.com/ggerganov/llama.cpp',
+      tagline: 'Efficient Language Model Inference',
+      hardwareReqs: '✅ 8GB RAM recommended | Windows/macOS/Linux',
+      instructions: [
+        'Download and compile the code',
+        'Run with a text prompt',
+        'Interact with the output'
+      ],
+      exampleUsage: "Try: 'Write a short story about a dragon and a princess'",
+      ethicalUse: 'Monitor for biases and use for educational purposes.',
+      additionalResources: [
+        'User guide',
+        'Prompt engineering tips',
+        'Community forum'
+      ],
+      demoMediaUrl: '/models/llama-cpp-demo.gif',
+      useCases: [
+        'Essay writing',
+        'Creative storytelling',
+        'Code generation'
+      ],
+      downloadFilePath: '/models/gpt.exe',
+      videoFilePath: '/models/gpt.mp4',
+      modelType: 'text',
+      modelSize: 'small',
+      modelDifficulty: 'easy',
+      summary: "Natural language processing model capable of generating human-like text across various topics.",
+      imageUrl: 'https://www.cos.net.au/c/wp-content/uploads/2023/05/64063dbcad97bd421b437096_chatgpt.jpg',
+      fullDescription: 'An optimized C/C++ implementation of GPT-2 for local text generation and natural language processing, designed for efficient inference on consumer hardware.'
+    }
+  });
 
   const user1 = await prisma.minimisUser.upsert({
     where: {
