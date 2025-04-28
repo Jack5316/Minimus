@@ -505,7 +505,7 @@ print(multiply(2, 3))
   
   const graniteProximityCreation = await prisma.modelCreation.upsert({
     where: {
-      creationID: 7, // Next available ID after HandsUp! was 6
+      creationID: 7
     },
     update: {},
     create: {
@@ -563,6 +563,80 @@ print(multiply(2, 3))
       downloadFilePath: "https://github.com/quantum-proximity-gateway/native-granite-compilation",
     }
   });
+
+  const superHappySpace = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 8
+    },
+    update: {},
+    create: {
+      title: "Super Happy Space",
+      slug: "super-happy-space",
+      description: `
+  <h2>Introduction</h2>
+  <p class="my-2">
+  <strong>Super Happy Space</strong> is an innovative, AI-powered sensory experience designed specifically for autistic children. It transforms familiar spaces like classrooms or living rooms into immersive sensory rooms using GenAI-driven animations and Philips Hue lighting.
+  </p>
+  
+  <h3>What Does Super Happy Space Do?</h3>
+  <p class="my-2">
+  Super Happy Space provides a cost-effective alternative to traditional sensory rooms, which can cost upwards of £80,000. By using AI-generated animations and smart lighting, it creates personalized, calming experiences that help children regulate their emotions in environments they already feel comfortable in.
+  </p>
+  
+  <h3>Key Features</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>✅ <strong>GenAI-Powered Experiences</strong> – Tailored animations generated automatically for each session</li>
+    <li>✅ <strong>Immersive Lighting</strong> – Integration with Philips Hue lighting systems for deeper emotional engagement</li>
+    <li>✅ <strong>Affordable and Scalable</strong> – Bring the sensory room experience into any room without massive infrastructure costs</li>
+    <li>✅ <strong>Tested by Experts</strong> – Successfully demoed at the Helen Allison School and National Autistic Society events</li>
+  </ul>
+  
+  <hr><h2>Quick Start Guide: How to Use Super Happy Space</h2>
+  
+  <h3>Requirements</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>Computer (Windows)</li>
+    <li>Philips Hue lighting system (optional, for full experience)</li>
+  </ul>
+  
+  <h3>Installation and Setup</h3>
+  <ol class="ml-4 list-decimal my-2 space-y-1">
+    <li><p class="my-2">Download the project files from the GitHub repository.</p></li>
+    <li><p class="my-2">Follow the instructions in the README to set up the environment.</p></li>
+    <li><p class="my-2">Start generating sensory animations tailored to your environment!</p></li>
+  </ol>
+  
+  <h3>Why Super Happy Space Matters</h3>
+  <p class="my-2">
+  Many sensory solutions are either inaccessible due to cost or uncomfortable for autistic individuals. Super Happy Space offers an inclusive, customizable, and affordable solution that fits into familiar environments without disruption, promoting well-being and emotional regulation.
+  </p>
+  
+  <h3>Technical Highlights</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>🖥️ Built with GenAI techniques for dynamic content generation</li>
+    <li>🎨 Integrated with Philips Hue SDK for immersive lighting control</li>
+    <li>🧠 Focused on emotional and sensory accessibility</li>
+  </ul>
+  
+  <hr><h2>Safety and Usage Notes</h2>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>🧸 Ensure the room environment is safe and free of tripping hazards during use.</li>
+    <li>🎚️ Adjust brightness and colors based on the comfort level of the child.</li>
+    <li>🔒 All processing is local, ensuring data privacy and security.</li>
+  </ul>
+  `,
+      summary: "Super Happy Space offers an affordable, GenAI-powered sensory experience for autistic children using immersive lighting and animations. Created by: Horesh Lopian, Hugo Marfani, Kiminao Usami, Runze Cheng.",
+      modelID: 5,
+      userID: 2,
+      timePosted: new Date('2025-04-28T10:00:00Z'),
+      promptsUsed: "Sensory room, AI-driven animations, immersive lighting",
+      imageUrl: "https://placehold.co/600x400.png", // replace this for actual image
+      licenseId: mitLicense.id,
+      downloadFilePath: "https://github.com/NaokiRe/SuperHappySpace-AI-Files" // Github repo as download / source link
+    }
+  });
+  
+
   
   // Create some tags
   const tags = await Promise.all([
