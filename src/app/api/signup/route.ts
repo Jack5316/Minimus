@@ -80,11 +80,20 @@ export async function POST(request: Request) {
       }
     }
 
-    // Check if user already exists
-    const existingUser = await prisma.minimisUser.findUnique({ where: { email } });
-    if (existingUser) {
+    // Check if user with this email already exists
+    const existingUserEmail = await prisma.minimisUser.findUnique({ where: { email } });
+    if (existingUserEmail) {
       return NextResponse.json(
         { error: "An account with this email already exists" },
+        { status: 409 }
+      );
+    }
+
+    // Check if username is already taken
+    const existingUsername = await prisma.minimisUser.findUnique({ where: { username } });
+    if (existingUsername) {
+      return NextResponse.json(
+        { error: "This username is already taken. Please choose another one." },
         { status: 409 }
       );
     }

@@ -23,19 +23,6 @@ const nextConfig: NextConfig = {
       'minimisblobstorage.blob.core.windows.net',
       //`${process.env.NEXT_PUBLIC_AZURE_STORAGE_ACCOUNT_NAME}.blob.core.windows.net`,
     ],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: `minimisblobstorage.blob.core.windows.net`,
-        port: "",
-        pathname: "/**",
-      },
-    ],
-  },
-  experimental: {
-    serverActions: {
-      bodySizeLimit: '1gb',
-    }
   }
 };
 

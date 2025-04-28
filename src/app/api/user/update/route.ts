@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 import { RoleType } from "@prisma/client";
+import { verifyJwtWithFallback } from "@/lib/jwt-utils";
 
 interface JwtPayload {
   userID: string;
@@ -24,15 +25,21 @@ export async function PUT(request: Request) {
     }
 
     // Verify the JWT token
-    const tokenData = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as JwtPayload;
-    
+    let tokenData: JwtPayload;
+    try {
+      tokenData = verifyJwtWithFallback<JwtPayload>(sessionToken);
+    } catch (error) {
+      console.error("Authentication failed:", error);
+      return NextResponse.json({ error: 'Authentication failed' }, { status: 401 });
+    }
+
     // Make sure we have a userID and it's parsed as an integer
     const userID = tokenData.userID ? parseInt(tokenData.userID) : null;
-    
+
     if (!userID) {
       return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
     }
-    
+
     // Get the current user directly using ID from token
     const currentUser = await prisma.minimisUser.findUnique({
       where: { userID }
@@ -53,8 +60,8 @@ export async function PUT(request: Request) {
       });
 
       if (existingUserWithUsername) {
-        return NextResponse.json({ 
-          error: "This username is already taken. Please choose another one." 
+        return NextResponse.json({
+          error: "This username is already taken. Please choose another one."
         }, { status: 409 });
       }
     }
@@ -66,8 +73,8 @@ export async function PUT(request: Request) {
       });
 
       if (existingUserWithEmail) {
-        return NextResponse.json({ 
-          error: "This email is already associated with another account." 
+        return NextResponse.json({
+          error: "This email is already associated with another account."
         }, { status: 409 });
       }
     }
@@ -84,8 +91,8 @@ export async function PUT(request: Request) {
 
     // Create a new token with updated information
     const newToken = jwt.sign(
-      { 
-        userID: updatedUser.userID.toString(), 
+      {
+        userID: updatedUser.userID.toString(),
         userRole: updatedUser.userRole,
         username: updatedUser.username,
         email: updatedUser.email,
@@ -104,8 +111,8 @@ export async function PUT(request: Request) {
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       user: {
         userID,
         username: updatedUser.username,

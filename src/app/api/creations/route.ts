@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 import * as z from "zod";
+import { verifyJwtWithFallback } from "@/lib/jwt-utils";
 
 // Helper function to sanitize HTML content
 function sanitizeHtml(html: string): string {
@@ -78,7 +79,13 @@ export async function POST(req: Request) {
     }
 
     // 2. Verify the token and get the user ID
-    const user = jwt.verify(token, process.env.JWT_SECRET!) as { userID: string | number };
+    let user: { userID: string | number };
+    try {
+      user = verifyJwtWithFallback<{ userID: string | number }>(token);
+    } catch (error) {
+      console.error("Authentication failed:", error);
+      return NextResponse.json({ error: 'Authentication failed' }, { status: 401 });
+    }
     const userID = typeof user.userID === 'string' ? parseInt(user.userID) : user.userID;
 
     if (isNaN(userID)) {

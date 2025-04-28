@@ -167,7 +167,14 @@ export function SignUpForm({
 
       if (!response.ok) {
         if (response.status === 409) {
-          setError("An account with this email already exists. Please log in instead.");
+          // Check if it's a username or email conflict
+          if (data.error && data.error.includes("username")) {
+            setError(data.error);
+          } else if (data.error && data.error.includes("email")) {
+            setError("An account with this email already exists. Please log in instead.");
+          } else {
+            setError(data.error || "An account with this email already exists. Please log in instead.");
+          }
           return;
         }
         setError(data.error || "Failed to create account. Please try again.");
