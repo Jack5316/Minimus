@@ -501,7 +501,68 @@ print(multiply(2, 3))
       licenseId: mitLicense.id,
       downloadFilePath: "https://minimisblobstorage.blob.core.windows.net/creation-download-files/HandsUp!%20(1).exe"
     }
-  });  
+  });
+  
+  const graniteProximityCreation = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 7, // Next available ID after HandsUp! was 6
+    },
+    update: {},
+    create: {
+      title: "Granite Compiled Inference via llama.cpp",
+      slug: "granite-inference-llamacpp",
+      description: `
+  <h2>Introduction</h2>
+  <p class="my-2">
+    <strong>Granite Compiled Inference via llama.cpp</strong> enables efficient, compiled inference of GGUF models using the powerful <strong>llama.cpp</strong> library.
+  </p>
+  
+  <h3>Project Overview</h3>
+  <p class="my-2">
+    Developed as part of the <strong>Quantum Proximity Gateway (QPG)</strong> project at UCL, this solution integrates facial recognition, proximity detection, post-quantum encryption, and AI-powered device personalisation to deliver a secure, accessible, and intelligent user experience.
+  </p>
+  
+  <h3>Prerequisites</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>CMake</li>
+    <li>C++ Compiler (g++, clang)</li>
+    <li>GGUF model file (e.g., <a class="text-primary underline hover:text-primary/80" href="https://huggingface.co/lmstudio-community/granite-3.2-8b-instruct-GGUF" target="_blank" rel="noopener noreferrer">Granite 3.2 8B Instruct</a>)</li>
+  </ul>
+  
+  <h3>Installation and Setup</h3>
+  <ol class="ml-4 list-decimal my-2 space-y-1">
+    <li>Clone this repository.</li>
+    <li>Clone <strong>llama.cpp</strong> into the same directory:
+      <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>git clone https://github.com/ggml-org/llama.cpp</code></pre>
+    </li>
+    <li>Build llama.cpp:
+      <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>cd llama.cpp
+  cmake -B build
+  cmake --build build --config Release</code></pre>
+    </li>
+    <li>Compile the inference program:
+      <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>clang++ -std=c++11 -I./llama.cpp/include -I./llama.cpp/ggml/include main.cpp ./llama.cpp/build/bin/libllama.dylib -o gguf_infer -pthread -Wl,-rpath,./llama.cpp/build/bin</code></pre>
+    </li>
+    <li>Run the program:
+      <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>./gguf_infer &lt;model-path.gguf&gt;</code></pre>
+    </li>
+  </ol>
+  
+  <h3>Why Quantum Proximity Gateway?</h3>
+  <p class="my-2">
+    QPG eliminates the need for manual logins, offering seamless, intelligent, and secure device access using facial recognition and proximity detection, underpinned by post-quantum encryption.
+  </p>
+      `,
+      summary: "Granite GGUF model compiled inference using llama.cpp as part of the Quantum Proximity Gateway project. Created by Marwan Yassini Chairi El Kamel, Raghav Awasthi, Abdulhamid Abayomi, Abdul Muhaymin Abdul Hafiz.",
+      modelID: 5, // You can link this to 'Other' model or create a new one if you want
+      userID: 2, // Assuming User 2 is Malik or a UCL Partner
+      timePosted: new Date('2025-04-27T12:00:00Z'), // Adjust time if you like
+      promptsUsed: "Compiled GGUF inference for facial recognition and proximity agents",
+      imageUrl: "https://placehold.co/600x400.png", // Temporary placeholder unless you have a real screenshot
+      licenseId: mitLicense.id,
+      downloadFilePath: "https://github.com/quantum-proximity-gateway/native-granite-compilation",
+    }
+  });
   
   // Create some tags
   const tags = await Promise.all([
