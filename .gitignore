@@ -46,3 +46,6 @@ node_modules/
 
 # backup files
 src/backup
+
+# Claude AI instructions
+CLAUDE.md

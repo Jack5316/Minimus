@@ -12,13 +12,15 @@ export async function GET(request: Request) {
     console.log("Token received:", token);
 
     if (!token) {
-      return NextResponse.redirect("/login?error=missing-token");
+      const errorUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/login?error=missing-token`;
+      return NextResponse.redirect(errorUrl);
     }
 
     // Find the magic link
     const magicLink = await prisma.magicLink.findUnique({ where: { token } });
     if (!magicLink || magicLink.used) {
-      return NextResponse.redirect("/login?error=invalid-token");
+      const errorUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/login?error=invalid-token`;
+      return NextResponse.redirect(errorUrl);
     }
 
     // Mark it as used
@@ -33,7 +35,8 @@ export async function GET(request: Request) {
     });
 
     if (!user) {
-      return NextResponse.redirect("/login?error=user-not-found");
+      const errorUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/login?error=user-not-found`;
+      return NextResponse.redirect(errorUrl);
     }
 
     console.log("User found:", user);
@@ -41,8 +44,8 @@ export async function GET(request: Request) {
 
     // Create a JWT with user info (ID + role) - using consistent field names
     const sessionToken = jwt.sign(
-      { 
-        userID: user.userID.toString(), 
+      {
+        userID: user.userID.toString(),
         userRole: user.userRole,
         username: user.username,
         email: user.email,
@@ -56,7 +59,8 @@ export async function GET(request: Request) {
     );
 
     // Set the cookie and redirect to profile
-    const response = NextResponse.redirect(new URL("/profile", request.url));
+    const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/profile`;
+    const response = NextResponse.redirect(redirectUrl);
     const cookieStore = await cookies();
     cookieStore.set("session", sessionToken, {
       httpOnly: true,
@@ -68,6 +72,7 @@ export async function GET(request: Request) {
     return response;
   } catch (error) {
     console.error("Verify Magic Link error:", error);
-    return NextResponse.redirect(new URL("/login?error=verification-failed", request.url));
+    const errorUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/login?error=verification-failed`;
+    return NextResponse.redirect(errorUrl);
   }
 }

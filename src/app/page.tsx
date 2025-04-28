@@ -11,7 +11,8 @@ import { getFiveLatestModels } from "@/actions/models/getFiveLatestModels";
 import { getFiveLatestCreations } from "@/actions/creations/getFiveLatestCreations";
 import { Prisma } from '@prisma/client';
 
-type Model = Prisma.ModelGetPayload<undefined>;
+// We're using dynamic types from the server actions
+
 type ModelCreation = Prisma.ModelCreationGetPayload<undefined>;
 
 export default async function Home() {
@@ -19,11 +20,13 @@ export default async function Home() {
   const models = await getFiveLatestModels();
   const modelCreations = await getFiveLatestCreations();
 
-  const aiModelsGalleryItems = models?.map((model: Model) => ({
+  // Use a type assertion to handle the processed models
+  const aiModelsGalleryItems = models?.map((model) => ({
     id: model.modelID,
     title: model.title,
     summary: model.summary || "No summary available",  // Default if no summary exists
-    slug: `/models/${model.slug}`,
+    slug: model.slug,  // Just pass the slug, not the full path
+    type: 'model', // Specify type for correct path construction
     image: model.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
 
@@ -31,7 +34,8 @@ export default async function Home() {
     id: modelCreation.creationID,
     title: modelCreation.title,
     summary: modelCreation.summary || "No summary available",  // Default if no summary exists
-    slug: `/creations/${modelCreation.slug}`,
+    slug: modelCreation.slug,  // Just pass the slug, not the full path
+    type: 'creation', // Specify type for correct path construction
     image: modelCreation.imageUrl || "/gallery-placeholder.svg",  // Default if no image URL exists
   }));
 
