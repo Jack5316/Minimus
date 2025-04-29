@@ -214,7 +214,7 @@ async function main() {
       useCases: [
         'Various applications'
       ],
-      downloadFilePath: 'model-download-files/03_code.zip.zip',
+      downloadFilePath: 'https://minimisblobstorage.blob.core.windows.net/model-download-files/03_code.zip.zip',
       videoFilePath: '/models/placeholder.mp4',
       modelType: 'text',
       modelSize: 'medium',

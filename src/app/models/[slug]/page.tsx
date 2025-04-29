@@ -112,6 +112,7 @@ export default async function Page({ params }: PageProps) {
           downvotes={downvoteCount}
           commentsCount={model.modelComments.length}
           contentType="model"
+          ethicalUse={model.ethicalUse}
           modelType={model.modelType}
           modelSize={model.modelSize}
           modelDifficulty={model.modelDifficulty}

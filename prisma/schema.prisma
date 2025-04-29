@@ -68,7 +68,7 @@ model Model {
   modelSize           SizeType
   modelDifficulty     DifficultyType
   summary             String          @db.VarChar(400)
-  imageUrl            String          @db.VarChar(100)
+  imageUrl            String          @db.VarChar(255)
   fullDescription     String          @db.VarChar(1000)
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
