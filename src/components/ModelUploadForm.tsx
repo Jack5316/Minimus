@@ -56,7 +56,6 @@ const modelFormSchema = z.object({
     .min(10, "Ethical considerations must be at least 10 characters"),
   licenseId: z.string().min(1, "Please select a license"),
   modelType: z.string().min(1, "Please select a model type"),
-  modelSize: z.string().min(1, "Please select a model size"),
   modelDifficulty: z.string().min(1, "Please select a difficulty level"),
   operatingSystem: z.string().min(1, "Please select an operating system"),
   ramRequiredGB: z.string().min(1, "RAM requirement is required"),
@@ -660,32 +659,6 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
 
                 <FormField
                   control={form.control}
-                  name="modelSize"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Model Size</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select size" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="small">Small</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="large">Large</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
                   name="modelDifficulty"
                   render={({ field }) => (
                     <FormItem>
@@ -703,46 +676,6 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                           <SelectItem value="easy">Easy</SelectItem>
                           <SelectItem value="medium">Medium</SelectItem>
                           <SelectItem value="hard">Hard</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="operatingSystem"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        Operating System
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <InfoIcon className="h-4 w-4 text-muted-foreground inline-block align-text-bottom ml-2" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p className="max-w-xs">Select the operating system(s) your model is compatible with</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select operating system" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Windows">Windows</SelectItem>
-                          <SelectItem value="macOS">macOS</SelectItem>
-                          <SelectItem value="Linux">Linux</SelectItem>
-                          <SelectItem value="Cross-platform">Cross-platform</SelectItem>
-                          <SelectItem value="Other">Other</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -807,6 +740,46 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                           {...field}
                         />
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="operatingSystem"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Operating System
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <InfoIcon className="h-4 w-4 text-muted-foreground inline-block align-text-bottom ml-2" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="max-w-xs">Select the operating system(s) your model is compatible with</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select operating system" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Windows">Windows</SelectItem>
+                          <SelectItem value="macOS">macOS</SelectItem>
+                          <SelectItem value="Linux">Linux</SelectItem>
+                          <SelectItem value="Cross-platform">Cross-platform</SelectItem>
+                          <SelectItem value="Other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
