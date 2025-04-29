@@ -71,9 +71,9 @@ export async function editModel(modelId: number, data: ModelUploadFormProps) {
 
         let modelSize: SizeType;
         const spaceRequiredMB = Number(parsedData.spaceRequiredMB);
-        if (spaceRequiredMB > 0 && spaceRequiredMB <= 1) {
+        if (spaceRequiredMB > 0 && spaceRequiredMB <= 100) {
             modelSize = "small";
-        } else if (spaceRequiredMB > 1 && spaceRequiredMB <= 100) {
+        } else if (spaceRequiredMB > 100 && spaceRequiredMB <= 500) {
             modelSize = "medium";
         } else {
             modelSize = "large";
