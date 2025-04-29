@@ -59,6 +59,8 @@ const modelFormSchema = z.object({
   modelSize: z.string().min(1, "Please select a model size"),
   modelDifficulty: z.string().min(1, "Please select a difficulty level"),
   operatingSystem: z.string().min(1, "Please select an operating system"),
+  ramRequiredGB: z.string().min(1, "RAM requirement is required"),
+  spaceRequiredMB: z.string().min(1, "Storage space requirement is required"),
 })
 
 // File type
@@ -87,6 +89,8 @@ interface ModelUploadFormProps {
     modelSize: string;
     modelDifficulty: string;
     operatingSystem: string;
+    ramRequiredGB: string;
+    spaceRequiredMB: string;
   };
   isEditing?: boolean;
 }
@@ -128,6 +132,8 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       modelSize: initialData?.modelSize || "",
       modelDifficulty: initialData?.modelDifficulty || "",
       operatingSystem: initialData?.operatingSystem || "",
+      ramRequiredGB: initialData?.ramRequiredGB?.toString() || "",
+      spaceRequiredMB: initialData?.spaceRequiredMB?.toString() || "",
     },
   })
 
@@ -523,6 +529,7 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
             <Separator className="my-6" />
 
             <div className="space-y-4">
+              <h3 className="text-lg font-medium">Model Information</h3>
               <FormField
                 control={form.control}
                 name="title"
@@ -578,7 +585,6 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                 )}
               />
 
-              <Separator className="my-6" />
 
               <FormField
                 control={form.control}
@@ -624,6 +630,7 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
 
               <Separator className="my-6" />
 
+              <h3 className="text-lg font-medium">Model Details</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -738,6 +745,68 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                           <SelectItem value="Other">Other</SelectItem>
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="ramRequiredGB"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        RAM Required (GB)
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <InfoIcon className="h-4 w-4 text-muted-foreground inline-block align-text-bottom ml-2" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="max-w-xs">Enter the minimum RAM required to run the model in gigabytes</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min="1"
+                          placeholder="e.g. 8"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="spaceRequiredMB"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Storage Space Required (MB)
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <InfoIcon className="h-4 w-4 text-muted-foreground inline-block align-text-bottom ml-2" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="max-w-xs">Enter the storage space required for the model in megabytes</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min="1"
+                          placeholder="e.g. 5000"
+                          {...field}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
