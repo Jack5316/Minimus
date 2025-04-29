@@ -2,7 +2,7 @@ import { Space_Mono, Silkscreen } from "next/font/google";
 import "./globals.css";
 import Navbar1 from "@/components/Navbar1";
 import { Footer2 } from "@/components/Footer2";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { Sparkles, Lightbulb, Upload, Users, Mail } from "lucide-react";
 
 const spaceMono = Space_Mono({
@@ -115,7 +115,7 @@ export default function RootLayout({
             <Footer2 />
           </div>
         </div>
-        <Toaster />
+        <Toaster richColors />
       </body>
     </html>
   );

@@ -2,8 +2,9 @@ import { prisma } from "@/lib/prisma"
 import { NextResponse } from "next/server"
 import * as z from "zod"
 import { cookies } from "next/headers"
-import jwt from "jsonwebtoken"
+// import jwt from "jsonwebtoken" // Not used in this file
 import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
+import { verifyJwtWithFallback } from "@/lib/jwt-utils";
 
 // Helper function to generate a URL-friendly slug
 function generateSlug(title: string): string {
@@ -58,7 +59,13 @@ export async function POST(request: Request) {
     }
 
     // 2. Verify the token and get the user ID
-    const user = jwt.verify(token, process.env.JWT_SECRET!) as { userID: string | number };
+    let user: { userID: string | number };
+    try {
+      user = verifyJwtWithFallback<{ userID: string | number }>(token);
+    } catch (error) {
+      console.error("Authentication failed:", error);
+      return NextResponse.json({ error: 'Authentication failed' }, { status: 401 });
+    }
     const userID = typeof user.userID === 'string' ? parseInt(user.userID) : user.userID;
 
     if (isNaN(userID)) {

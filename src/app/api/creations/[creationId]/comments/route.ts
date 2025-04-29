@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
+// import jwt from "jsonwebtoken"; // Not used in this file
+import { verifyJwtWithFallback } from "@/lib/jwt-utils";
 
 export async function POST(
   request: NextRequest,
@@ -16,10 +17,13 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const decoded = jwt.verify(sessionToken, process.env.JWT_SECRET || "dev_secret") as {
-      userID: string;
-      username: string;
-    };
+    let decoded: { userID: string; username: string };
+    try {
+      decoded = verifyJwtWithFallback<{ userID: string; username: string }>(sessionToken);
+    } catch (error) {
+      console.error("Authentication failed:", error);
+      return NextResponse.json({ error: 'Authentication failed' }, { status: 401 });
+    }
 
     const { content } = await request.json();
     if (!content?.trim()) {

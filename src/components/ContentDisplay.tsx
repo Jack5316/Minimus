@@ -44,7 +44,7 @@ import { deleteCreation } from "@/actions/creations/[creationSlug]/deleteCreatio
 import { deleteModel } from "@/actions/models/[modelSlug]/deleteModel";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, MessageSquare, Sparkles } from "lucide-react";
+import { BookOpen, MessageSquare, Sparkles, Scale } from "lucide-react";
 
 import { likeModel } from "@/actions/models/[modelSlug]/likeModel";
 import { dislikeModel } from "@/actions/models/[modelSlug]/dislikeModel";
@@ -78,6 +78,8 @@ interface ContentDisplayProps {
   downloadsCount?: number;
   isLiked?: boolean;
   isDisliked?: boolean;
+
+  ethicalUse?: string;
 
   // Related content
   relatedItems?: ReactNode;
@@ -129,6 +131,7 @@ export function ContentDisplay({
   downloadsCount,
   isLiked,
   isDisliked,
+  ethicalUse,
   relatedItems,
   comments = [],
   contentType,
@@ -640,18 +643,31 @@ export function ContentDisplay({
         <div className="mt-8">
           <Tabs defaultValue="description" className="w-full bg-white rounded-xl shadow-sm border">
             <div className="flex w-full">
-              <TabsList className="h-auto grid w-full grid-cols-3 bg-slate-100 rounded-t-xl">
+              <TabsList className={`h-auto grid w-full ${isModel ? 'grid-cols-4' : 'grid-cols-3'} bg-slate-100 rounded-t-xl`}>
                 <TabsTrigger value="description" className="rounded-tl-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
                   <BookOpen className="h-5 w-5 text-primary" strokeWidth={1.5} />
                   <span className="hidden md:inline ml-2">Description</span>
                 </TabsTrigger>
+
+                {isModel && (
+                  <TabsTrigger value="ethics" className="rounded-tr-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                    <Scale className="h-5 w-5 text-primary" strokeWidth={1.5} />
+                    <span className="hidden md:inline ml-2">Ethics</span>
+                  </TabsTrigger>
+                )}
+                
                 <TabsTrigger value="comments" className="data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
                   <MessageSquare className="h-5 w-5 text-primary" strokeWidth={1.5} />
                   <span className="hidden md:inline ml-2">Comments</span>
                 </TabsTrigger>
-                <TabsTrigger value="relevant" className="rounded-tr-xl data-[state=active]:bg-white data-[state=active]:shadow-sm transition">
+                
+                <TabsTrigger 
+                  value="relevant" 
+                  className={`${!isModel ? 'rounded-tr-xl' : ''} data-[state=active]:bg-white data-[state=active]:shadow-sm transition`}>
                   <Sparkles className="h-5 w-5 text-primary" strokeWidth={1.5} />
-                  <span className="hidden md:inline ml-2">{isModel ? "Relevant Creations" : "Similar Creations"}</span>
+                  <span className="hidden md:inline ml-2">
+                    {isModel ? "Relevant Creations" : "Similar Creations"}
+                  </span>
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -669,6 +685,21 @@ export function ContentDisplay({
 
               </div>
             </TabsContent>
+
+            {/* Conditionally render Ethics TabsContent */}
+            {isModel && (
+              <TabsContent value="ethics" className="mt-0">
+                <div className="flex flex-col p-5">
+                  {mainContent && (
+                    <div className="mt-8 p-1">
+                      <div className="prose max-w-none dark:prose-invert">
+                        <RichTextContent content={ethicalUse || ""} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
+            )}
 
             {/* Comments */}
             <TabsContent value="comments" className="mt-0">

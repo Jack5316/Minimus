@@ -34,13 +34,13 @@ model MinimisUser {
   Model                 Model[]
   moderatorApplications ModeratorApplication[]
   moderatorReviews      ModeratorApplication[] @relation("ReviewedBy")
-  
+
   // Reports created by this user
   modelReports           ModelReport[]
   creationReports        CreationReport[]
   modelCommentReports    ModelCommentReport[]
   creationCommentReports CreationCommentReport[]
-  
+
   // Reports resolved by this user
   resolvedModelReports           ModelReport[] @relation("ResolvedModelReports")
   resolvedCreationReports        CreationReport[] @relation("ResolvedCreationReports")

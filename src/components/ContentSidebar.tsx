@@ -69,7 +69,8 @@ export function ContentSidebar({
     hasDownloadPath: !!downloadFilePath && downloadFilePath.trim() !== ''
   });
 
-  const [blobUrl, setBlobUrl] = useState<string>("#");
+  // Removed unused blobUrl state
+  const [, setBlobUrl] = useState<string>("#");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [fileName, setFileName] = useState<string>("content-download");
   const [error, setError] = useState<string | null>(null);

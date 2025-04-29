@@ -321,6 +321,17 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       return;
     }
 
+    // Validate minimum required files
+    if (files.length === 0) {
+      toast.error("You must upload at least 1 download file");
+      return;
+    }
+
+    if (photos.length === 0) {
+      toast.error("You must upload at least 1 image file");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
 
