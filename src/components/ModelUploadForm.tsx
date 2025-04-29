@@ -85,7 +85,6 @@ interface ModelUploadFormProps {
     ethicalUse: string;
     licenseId: number;
     modelType: string;
-    modelSize: string;
     modelDifficulty: string;
     operatingSystem: string;
     ramRequiredGB: string;
@@ -128,7 +127,6 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       ethicalUse: initialData?.ethicalUse || "",
       licenseId: initialData?.licenseId?.toString() || "",
       modelType: initialData?.modelType || "",
-      modelSize: initialData?.modelSize || "",
       modelDifficulty: initialData?.modelDifficulty || "",
       operatingSystem: initialData?.operatingSystem || "",
       ramRequiredGB: initialData?.ramRequiredGB?.toString() || "",
