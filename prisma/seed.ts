@@ -63,6 +63,48 @@ async function main() {
     }
   });
 
+  const user3 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 3 // new user (handsup)
+    },
+    update: {},
+    create: {
+      email: 'aishani.sinha.23@ucl.ac.uk',
+      username: 'aishanis',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: false,
+    }
+  });
+
+  const user4 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 4 // new user Quantum proximity
+    },
+    update: {},
+    create: {
+      email: 'marwan.kamel.23@ucl.ac.uk',
+      username: 'marwank',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: false,
+    }
+  });
+
+  const user5 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 5 // new user
+    },
+    update: {},
+    create: {
+      email: 'kimi.usami.23@ucl.ac.uk',
+      username: 'usamik',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: false,
+    }
+  });
+
   // Seeding Models
   const model1 = await prisma.model.upsert({
     where: {
@@ -494,7 +536,7 @@ print(multiply(2, 3))
       </ul>`,
       summary: "HandsUp! is an offline, AI-powered application designed to foster a more interactive and inclusive classroom experience. Created by: Aishani Sinha, Krish Mahtani, Misha Kersh, Runfeng Lin.",
       modelID: 5, // Make sure modelID 2 exists
-      userID: 2,  // Make sure userID 2 exists
+      userID: 3,  // Make sure userID 2 exists
       timePosted: new Date('2025-04-27T10:00:00Z'),
       promptsUsed: "Interactive party game, hand-raising mechanic",
       imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png", // <-- Replace with actual image
@@ -555,7 +597,7 @@ print(multiply(2, 3))
       `,
       summary: "Granite GGUF model compiled inference using llama.cpp as part of the Quantum Proximity Gateway project. Created by Marwan Yassini Chairi El Kamel, Raghav Awasthi, Abdulhamid Abayomi, Abdul Muhaymin Abdul Hafiz.",
       modelID: 5, // You can link this to 'Other' model or create a new one if you want
-      userID: 2, // Assuming User 2 is Malik or a UCL Partner
+      userID: 4, // Assuming User 2 is Malik or a UCL Partner
       timePosted: new Date('2025-04-27T12:00:00Z'), // Adjust time if you like
       promptsUsed: "Compiled GGUF inference for facial recognition and proximity agents",
       imageUrl: "https://placehold.co/600x400.png", // Temporary placeholder unless you have a real screenshot
@@ -627,7 +669,7 @@ print(multiply(2, 3))
   `,
       summary: "Super Happy Space offers an affordable, GenAI-powered sensory experience for autistic children using immersive lighting and animations. Created by: Horesh Lopian, Hugo Marfani, Kiminao Usami, Runze Cheng.",
       modelID: 5,
-      userID: 2,
+      userID: 5,
       timePosted: new Date('2025-04-28T10:00:00Z'),
       promptsUsed: "Sensory room, AI-driven animations, immersive lighting",
       imageUrl: "https://placehold.co/600x400.png", // replace this for actual image
