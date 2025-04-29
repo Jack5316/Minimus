@@ -14,9 +14,6 @@ export async function getFiveLatestModels() {
         // Ensure array fields are properly handled
         return models.map(model => ({
             ...model,
-            instructions: Array.isArray(model.instructions) ? model.instructions : [],
-            additionalResources: Array.isArray(model.additionalResources) ? model.additionalResources : [],
-            useCases: Array.isArray(model.useCases) ? model.useCases : []
         }));
     } catch (error) {
         console.error("Error fetching models:", error);
