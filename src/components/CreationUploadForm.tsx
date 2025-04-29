@@ -535,7 +535,7 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                       </FormControl>
                       <SelectContent>
                       {models.map((model) => (
-                        <SelectItem key={model.modelID} value={model.title}>
+                        <SelectItem key={model.modelID} value={model.modelID.toString()}>
                           {model.title}
                         </SelectItem>
                       ))}
