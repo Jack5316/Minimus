@@ -58,6 +58,7 @@ const modelFormSchema = z.object({
   modelType: z.string().min(1, "Please select a model type"),
   modelSize: z.string().min(1, "Please select a model size"),
   modelDifficulty: z.string().min(1, "Please select a difficulty level"),
+  operatingSystem: z.string().min(1, "Please select an operating system"),
 })
 
 // File type
@@ -85,6 +86,7 @@ interface ModelUploadFormProps {
     modelType: string;
     modelSize: string;
     modelDifficulty: string;
+    operatingSystem: string;
   };
   isEditing?: boolean;
 }
@@ -125,6 +127,7 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       modelType: initialData?.modelType || "",
       modelSize: initialData?.modelSize || "",
       modelDifficulty: initialData?.modelDifficulty || "",
+      operatingSystem: initialData?.operatingSystem || "",
     },
   })
 
@@ -201,17 +204,17 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
     // Check file size limits
     const MAX_FILE_SIZE = type === 'files' ? 1024 * 1024 * 1024 : 5 * 1024 * 1024; // 1GB for files, 5MB for images
     const sizeLimit = type === 'files' ? '1GB' : '5MB';
-    
+
     // Check file count limits
     const MAX_FILES = type === 'files' ? 1 : 1; // 1 file max, 1 photo max
-    
+
     // Check if adding these files would exceed the limit
     const currentCount = type === 'files' ? files.length : photos.length;
     if (currentCount >= MAX_FILES) {
       toast.error(`You can only upload ${MAX_FILES} ${type === 'files' ? 'file' : 'image'} maximum.`);
       return;
     }
-    
+
     // Calculate how many more files can be added
     const remainingSlots = MAX_FILES - currentCount;
     if (newFiles.length > remainingSlots) {
@@ -693,6 +696,46 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
                           <SelectItem value="easy">Easy</SelectItem>
                           <SelectItem value="medium">Medium</SelectItem>
                           <SelectItem value="hard">Hard</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="operatingSystem"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Operating System
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <InfoIcon className="h-4 w-4 text-muted-foreground inline-block align-text-bottom ml-2" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="max-w-xs">Select the operating system(s) your model is compatible with</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select operating system" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Windows">Windows</SelectItem>
+                          <SelectItem value="macOS">macOS</SelectItem>
+                          <SelectItem value="Linux">Linux</SelectItem>
+                          <SelectItem value="Cross-platform">Cross-platform</SelectItem>
+                          <SelectItem value="Other">Other</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
