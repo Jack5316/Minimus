@@ -116,7 +116,9 @@ export default async function Page({ params }: PageProps) {
           modelType={model.modelType}
           modelSize={model.modelSize}
           modelDifficulty={model.modelDifficulty}
-          hardwareReqs={model.hardwareReqs}
+          ramRequiredGB={model.ramRequiredGB}
+          spaceRequiredMB={model.spaceRequiredMB}
+          operatingSystem={model.operatingSystem}
           repoLink={model.repoLink || ""}
           license={model.license ? {
             name: model.license.name,

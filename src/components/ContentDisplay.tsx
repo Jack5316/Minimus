@@ -101,7 +101,9 @@ interface ContentDisplayProps {
   modelType?: string;
   modelSize?: string;
   modelDifficulty?: string;
-  hardwareReqs?: string;
+  ramRequiredGB?: number;
+  spaceRequiredMB?: number;
+  operatingSystem?: string;
   repoLink?: string;
   license?: {
     name: string;
@@ -138,7 +140,9 @@ export function ContentDisplay({
   modelType,
   modelSize,
   modelDifficulty,
-  hardwareReqs,
+  ramRequiredGB,
+  spaceRequiredMB,
+  operatingSystem,
   repoLink,
   license,
   tags,
@@ -796,7 +800,9 @@ export function ContentDisplay({
           modelType={isModel ? modelType : undefined}
           modelSize={isModel ? modelSize : undefined}
           modelDifficulty={isModel ? modelDifficulty : undefined}
-          hardwareReqs={isModel ? hardwareReqs : undefined}
+          ramRequiredGB={isModel ? ramRequiredGB : undefined}
+          spaceRequiredMB={isModel ? spaceRequiredMB : undefined}
+          operatingSystem={isModel ? operatingSystem : undefined}
           downloadFilePath={downloadFilePath}
           repoLink={isModel ? repoLink : undefined}
           modelName={!isModel ? modelName : undefined}

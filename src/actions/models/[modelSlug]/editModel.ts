@@ -39,8 +39,10 @@ interface ModelUploadFormProps {
       ethicalUse: string;
       licenseId: string;
       modelType: string;
-      modelSize: string;
       modelDifficulty: string;
+      ramRequiredGB: number;
+      spaceRequiredMB: number;
+      operatingSystem: string;
 }
 
 const modelSchema = z.object({
@@ -51,8 +53,10 @@ const modelSchema = z.object({
   ethicalUse: z.string().min(10),
   licenseId: z.string().min(1),
   modelType: z.string().min(1),
-  modelSize: z.string().min(1),
   modelDifficulty: z.string().min(1),
+  ramRequiredGB: z.string().min(1),
+  spaceRequiredMB: z.string().min(1),
+  operatingSystem: z.string().min(1).max(50),
 })
 
 export async function editModel(modelId: number, data: ModelUploadFormProps) {
@@ -64,6 +68,16 @@ export async function editModel(modelId: number, data: ModelUploadFormProps) {
         // Generate a unique slug for the model
         const baseSlug = generateSlug(parsedData.title);
         const uniqueSlug = await ensureUniqueSlug(baseSlug);
+
+        let modelSize: SizeType;
+        const spaceRequiredMB = Number(parsedData.spaceRequiredMB);
+        if (spaceRequiredMB > 0 && spaceRequiredMB <= 1) {
+            modelSize = "small";
+        } else if (spaceRequiredMB > 1 && spaceRequiredMB <= 100) {
+            modelSize = "medium";
+        } else {
+            modelSize = "large";
+        }
 
         await prisma.model.update({
             where: {
@@ -78,8 +92,13 @@ export async function editModel(modelId: number, data: ModelUploadFormProps) {
                 ethicalUse: parsedData.ethicalUse,
                 licenseId: Number(parsedData.licenseId),
                 modelType: parsedData.modelType as InteractionType,
-                modelSize: parsedData.modelSize as SizeType,
+                modelSize: modelSize,
                 modelDifficulty: parsedData.modelDifficulty as DifficultyType,
+
+                //other fields
+                ramRequiredGB: Number(parsedData.ramRequiredGB),
+                spaceRequiredMB: Number(parsedData.spaceRequiredMB),
+                operatingSystem: parsedData.operatingSystem,
             },
         });
 
