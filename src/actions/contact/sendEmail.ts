@@ -13,5 +13,5 @@ interface EmailData {
 
 export async function sendEmail(data: EmailData) {
 
-    return true;
+    return data;
 }

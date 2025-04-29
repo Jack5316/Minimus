@@ -14,7 +14,6 @@ import { storeFormData } from "@/actions/contact/storeFormData";
 import { sendEmail } from "@/actions/contact/sendEmail";
 
 import { Controller } from "react-hook-form";
-import { send } from "process";
 
 const contactFormSchema = z.object({
   firstName: z.string().min(1, "First name is required")
@@ -43,7 +42,7 @@ export function Contact5() {
     register,
     handleSubmit,
     control,
-    formState: { errors, isValid, isDirty, touchedFields },
+    formState: { errors },
     reset
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
@@ -73,9 +72,9 @@ export function Contact5() {
   
       const result = await storeFormData(formData);
 
-      let sendEmailResult = false;
+      let sendEmailResult;
       if (result.data) {
-        const sendEmailResult = await sendEmail(result.data);
+        sendEmailResult = await sendEmail(result.data);
       } else {
         throw new Error("Could not store data on the server.");
       }
