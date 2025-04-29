@@ -232,51 +232,10 @@ async function main() {
     }
   });
 
-  const model4 = await prisma.model.upsert({
-    where: {
-        modelID: 4 // NewModel
-    },
-    update: {},
-    create: {
-        title: 'JanAI',
-        slug: 'jan-ai',
-        repoLink: 'https://github.com/isaka/JanAI',
-        tagline: 'Multiple options for Speech-to-Text',
-        hardwareReqs: '✅ 8GB RAM | Windows/macOS/Linux',
-        instructions: [
-          'Download the executable',
-          'Run from your terminal',
-          'Provide an audio file or use your mic'
-        ],
-        exampleUsage: "Try: 'What's the weather like today?'",
-        ethicalUse: 'Ensure privacy when transcribing personal conversations.',
-        additionalResources: [
-          'Documentation',
-          'GitHub issues',
-          'Community forum'
-        ],
-        demoMediaUrl: '/models/whisper-demo.gif',
-        useCases: [
-          'Transcribing lectures',
-          'Real-time note taking',
-          'Accessibility'
-        ],
-        downloadFilePath: '/models/Whisper.exe',
-        videoFilePath: '/models/Whisper.mp4',
-        modelType: 'text', // Enum value should be capitalized
-        modelSize: 'medium',    // Use number for modelSize
-        modelDifficulty: 'medium', // Enum value should be capitalized
-        summary: 'Open-source, privacy-focused, offline AI assistant that allows users to run local language models on their computers, offering huge customisation!',
-        imageUrl: 'https://placehold.co/600x400.png',
-        fullDescription: "Perfect for downloading a plethora of AI models locally in one place. The AI assistants can be customised to meet different demands!",
-        userID: 1,
-        licenseId: mitLicense.id
-    }
-  });
   // Add "Other" model for creations that don't match specific models
   const otherModel = await prisma.model.upsert({
     where: {
-      modelID: 5
+      modelID: 4
     },
     update: {},
     create: {
@@ -310,70 +269,10 @@ async function main() {
     }
   });
 
-  const modelCreation1 = await prisma.modelCreation.upsert({
-    where: {
-      creationID: 1
-    },
-    update: {},
-    create: {
-      title: "AI Art Gallery",
-      slug: "ai-art-gallery",
-      description: "A collection of community-created artwork using our AI models.",
-      summary: "A collection of community-created artwork using our AI models.",
-      modelID: 1,
-      userID: 1,
-      timePosted: new Date('2025-02-20T19:45:00Z'),
-      promptsUsed: "A futuristic cityscape at night",
-      imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
-      licenseId: ccLicense.id,
-      downloadFilePath: 'model-download-files/03_code.zip.zip'
-    }
-  });
-
-  const modelCreation2 = await prisma.modelCreation.upsert({
-    where: {
-      creationID: 2
-    },
-    update: {},
-    create: {
-      title: "Text Adventure Game",
-      slug: "text-adventure-game",
-      description: "Lord of The Rings inspired game!",
-      summary: "An interactive story generator powered by AI language models.",
-      modelID: 3,
-      userID: 1,
-      timePosted: new Date('2025-02-21T19:45:00Z'),
-      promptsUsed: "I'm a hobbit in a fantasy world, build me a game!",
-      imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
-      licenseId: mitLicense.id,
-      downloadFilePath: '' // Empty string since schema doesn't allow null
-    }
-  });
-
-  const modelCreation3 = await prisma.modelCreation.upsert({
-    where: {
-      creationID: 3
-    },
-    update: {},
-    create: {
-      title: "Transformers 3: Dark of The Moon Subtitles",
-      slug: "transformers-3-subtitles",
-      description: "The best movie's subtitles",
-      summary: "Subtitles for the movie Transformers 3: Dark of The Moon",
-      modelID: 2,
-      userID: 1,
-      timePosted: new Date('2025-02-22T19:45:00Z'),
-      promptsUsed: "NA - I just uploaded a 16 bit .wav file!",
-      imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
-      licenseId: apacheLicense.id,
-      downloadFilePath: 'model-download-files/03_code.zip.zip'
-    }
-  });
-
   // Add the Python Debugging Assistant creation
   const pythonDebuggerCreation = await prisma.modelCreation.upsert({
     where: {
-      creationID: 4
+      creationID: 1
     },
     update: {},
     create: {
@@ -389,13 +288,13 @@ print(y)
 print(multiply(2, 3))
 </code></pre><h3>Alternative Debugging Scenarios</h3><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2">Try debugging JavaScript or C++ by modifying the instructions and prompt template accordingly.</p></li><li><p class="my-2">Experiment with different ways to phrase error descriptions to see how the assistant adapts.</p></li></ul><hr><h2>Troubleshooting &amp; FAQ</h2><ul class="ml-4 list-disc my-2 space-y-1"><li><p class="my-2"><strong>Q: Jan AI doesn't recognize my model. What should I do?</strong></p><p class="my-2">A: Ensure the model is in the correct directory and that Jan AI has access to it. Try restarting Jan AI and re-importing the model.</p></li><li><p class="my-2"><strong>Q: The assistant isn't responding as expected.</strong></p><p class="my-2">A: Check that the <strong>instructions and prompt template</strong> are correctly configured. If needed, fine-tune responses by adjusting temperature and max token settings.</p></li><li><p class="my-2"><strong>Q: Can this be used for other languages?</strong></p><p class="my-2">A: Yes. You can modify the instructions and prompt template to work with JavaScript, C++, or other languages.</p></li></ul><hr><h2>Conclusion</h2><p class="my-2">The Python Debugging Assistant helps students debug their code while <strong>developing problem-solving skills</strong>. It provides <strong>structured guidance</strong>, avoids over-reliance by encouraging critical thinking, and is <strong>easily customizable</strong> for different use cases.</p><p class="my-2">For improvements, feedback, or additional debugging templates, feel free to comment on this this creation!</p>`,
       summary: "This Python Debugging Assistant is designed to help CS students (ages 7-18) debug their code efficiently. It provides guided step-by-step explanations, encourages critical thinking, and helps students understand Python error messages without simply giving them the answer.",
-      modelID: 5, // other model
+      modelID: 4, // other model
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
       promptsUsed: "Customized instructions for educational debugging",
       imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
       licenseId: mitLicense.id,
-      downloadFilePath: '/creations/python.exe'
+      downloadFilePath: 'https://jan.ai/download'
     }
   });
 
@@ -403,7 +302,7 @@ print(multiply(2, 3))
   // Add the Science Experiments Assistant creation
   const scienceExperimentCreation = await prisma.modelCreation.upsert({
     where: {
-      creationID: 5
+      creationID: 2
     },
     update: {},
     create: {
@@ -471,15 +370,15 @@ print(multiply(2, 3))
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
       promptsUsed: "Red cabbage pH experiment with AI mentor instructions",
-      imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
+      imageUrl: "/scienceexperiments.png",
       licenseId: mitLicense.id,
-      downloadFilePath: '/creations/science.exe'
+      downloadFilePath: 'https://jan.ai/download'
     }
   });
 
   const handsup = await prisma.modelCreation.upsert({
     where: {
-      creationID: 6
+      creationID: 3
     },
     update: {},
     create: {
@@ -535,11 +434,11 @@ print(multiply(2, 3))
         <li>🔒 HandsUp! runs completely offline, ensuring privacy and security for classroom environments.</li>
       </ul>`,
       summary: "HandsUp! is an offline, AI-powered application designed to foster a more interactive and inclusive classroom experience. Created by: Aishani Sinha, Krish Mahtani, Misha Kersh, Runfeng Lin.",
-      modelID: 5, // Make sure modelID 2 exists
+      modelID: 4, // Make sure modelID 2 exists
       userID: 3,  // Make sure userID 2 exists
       timePosted: new Date('2025-04-27T10:00:00Z'),
       promptsUsed: "Interactive party game, hand-raising mechanic",
-      imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png", // <-- Replace with actual image
+      imageUrl: "/handsup.jpg",
       licenseId: mitLicense.id,
       downloadFilePath: "https://minimisblobstorage.blob.core.windows.net/creation-download-files/HandsUp!%20(1).exe"
     }
@@ -547,7 +446,7 @@ print(multiply(2, 3))
   
   const graniteProximityCreation = await prisma.modelCreation.upsert({
     where: {
-      creationID: 7
+      creationID: 4
     },
     update: {},
     create: {
@@ -596,11 +495,11 @@ print(multiply(2, 3))
   </p>
       `,
       summary: "Granite GGUF model compiled inference using llama.cpp as part of the Quantum Proximity Gateway project. Created by Marwan Yassini Chairi El Kamel, Raghav Awasthi, Abdulhamid Abayomi, Abdul Muhaymin Abdul Hafiz.",
-      modelID: 5, // You can link this to 'Other' model or create a new one if you want
+      modelID: 4, // You can link this to 'Other' model or create a new one if you want
       userID: 4, // Assuming User 2 is Malik or a UCL Partner
       timePosted: new Date('2025-04-27T12:00:00Z'), // Adjust time if you like
       promptsUsed: "Compiled GGUF inference for facial recognition and proximity agents",
-      imageUrl: "https://placehold.co/600x400.png", // Temporary placeholder unless you have a real screenshot
+      imageUrl: "/quantumproximity.png", // Temporary placeholder unless you have a real screenshot
       licenseId: mitLicense.id,
       downloadFilePath: "https://github.com/quantum-proximity-gateway/native-granite-compilation",
     }
@@ -608,7 +507,7 @@ print(multiply(2, 3))
 
   const superHappySpace = await prisma.modelCreation.upsert({
     where: {
-      creationID: 8
+      creationID: 5
     },
     update: {},
     create: {
@@ -668,11 +567,11 @@ print(multiply(2, 3))
   </ul>
   `,
       summary: "Super Happy Space offers an affordable, GenAI-powered sensory experience for autistic children using immersive lighting and animations. Created by: Horesh Lopian, Hugo Marfani, Kiminao Usami, Runze Cheng.",
-      modelID: 5,
+      modelID: 4,
       userID: 5,
       timePosted: new Date('2025-04-28T10:00:00Z'),
       promptsUsed: "Sensory room, AI-driven animations, immersive lighting",
-      imageUrl: "https://placehold.co/600x400.png", // replace this for actual image
+      imageUrl: "/supperhappyspace.png",
       licenseId: mitLicense.id,
       downloadFilePath: "https://github.com/NaokiRe/SuperHappySpace-AI-Files" // Github repo as download / source link
     }
