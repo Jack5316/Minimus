@@ -1,24 +1,45 @@
 // Set NODE_ENV to test
-process.env.NODE_ENV = 'test';
+if (process.env.NODE_ENV !== 'test') {
+  Object.defineProperty(process.env, 'NODE_ENV', { value: 'test' });
+}
 
 // Import dependencies
 import { prisma } from '@/lib/prisma';
-import { sendEmail } from '@/lib/email';
-import { randomBytes } from 'crypto';
 
 // Define mock types for better type safety
-type MockFindUnique = jest.Mock<Promise<any>, [{ where: { email: string } }]>;
-type MockCreate = jest.Mock<Promise<any>, [{ data: { token: string, email: string, used: boolean } }]>;
+type MockFindUnique = jest.Mock<Promise<MinimisUser | null>, [{ where: { email: string } }]>;
+type MockCreate = jest.Mock<Promise<MagicLink>, [{ data: { token: string, email: string, used: boolean } }]>;
 type MockSendEmail = jest.Mock<Promise<void>, [{ to: string, subject: string, html: string }]>;
+
+// Define interfaces for better type safety
+interface MinimisUser {
+  userID: number;
+  email: string;
+  username: string;
+  userRole: string;
+  isBanned: boolean;
+  isModerator: boolean;
+  avatarEmoji: string;
+  avatarColor: string;
+}
+
+interface MagicLink {
+  id: string;
+  token: string;
+  expiresAt: Date;
+  used: boolean;
+  email: string;
+  createdAt: Date;
+}
 
 // Mock dependencies
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     minimisUser: {
-      findUnique: jest.fn() as MockFindUnique
+      findUnique: jest.fn() as unknown as MockFindUnique
     },
     magicLink: {
-      create: jest.fn() as MockCreate
+      create: jest.fn() as unknown as MockCreate
     }
   }
 }));
@@ -71,7 +92,7 @@ async function mockSendMagicLink(email: string, recaptchaToken: string | null) {
     }
 
     // Create magic link
-    const mockMagicLink = await prisma.magicLink.create({
+    await prisma.magicLink.create({
       data: {
         token: "test-token",
         email,
@@ -122,7 +143,7 @@ describe('Magic Link API Integration Tests', () => {
 
   it('should return 404 if user does not exist', async () => {
     // Mock prisma to return null (user not found)
-    (prisma.minimisUser.findUnique as MockFindUnique).mockResolvedValue(null);
+    ((prisma.minimisUser.findUnique as unknown) as MockFindUnique).mockResolvedValue(null);
 
     // Call the mock API handler
     const { status, body } = await mockSendMagicLink('nonexistent@example.com', 'valid-token');
@@ -151,7 +172,7 @@ describe('Magic Link API Integration Tests', () => {
       avatarColor: '#ff0000'
     };
 
-    (prisma.minimisUser.findUnique as MockFindUnique).mockResolvedValue(mockUser);
+    ((prisma.minimisUser.findUnique as unknown) as MockFindUnique).mockResolvedValue(mockUser);
 
     // Mock magicLink.create to return a valid magic link
     const mockMagicLink = {
@@ -163,7 +184,7 @@ describe('Magic Link API Integration Tests', () => {
       createdAt: new Date()
     };
 
-    (prisma.magicLink.create as MockCreate).mockResolvedValue(mockMagicLink);
+    ((prisma.magicLink.create as unknown) as MockCreate).mockResolvedValue(mockMagicLink);
 
     // Call the mock API handler
     const { status, body } = await mockSendMagicLink('test@example.com', 'valid-token');
@@ -193,7 +214,7 @@ describe('Magic Link API Integration Tests', () => {
 
   it('should handle errors gracefully', async () => {
     // Mock prisma to throw an error
-    (prisma.minimisUser.findUnique as MockFindUnique).mockImplementation(() => {
+    ((prisma.minimisUser.findUnique as unknown) as MockFindUnique).mockImplementation(() => {
       throw new Error('Database connection error');
     });
 
