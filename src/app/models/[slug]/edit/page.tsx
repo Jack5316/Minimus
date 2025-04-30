@@ -64,8 +64,12 @@ export default async function EditModelPage({ params }: EditModelPageProps) {
           ethicalUse: model.ethicalUse,
           licenseId: model.licenseId || 0,
           modelType: model.modelType,
-          modelSize: model.modelSize,
           modelDifficulty: model.modelDifficulty,
+          ramRequiredGB: model.ramRequiredGB.toString(),
+          spaceRequiredMB: model.spaceRequiredMB.toString(),
+          operatingSystem: model.operatingSystem,
+          downloadFilePath: model.downloadFilePath,
+          imageUrl: model.imageUrl,
         }}
         isEditing={true}
       />
