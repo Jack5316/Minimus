@@ -37,7 +37,7 @@ import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { createCreation } from "@/actions/creations/createCreations";
 import { createCreationNoFile } from "@/actions/creations/createCreationNoFile";
 import { editCreation } from "@/actions/creations/[creationSlug]/editCreation";
-import { getAllModelTitles} from "@/actions/models/getAllModelTitles";
+import { getAllModelTitles } from "@/actions/models/getAllModelTitles";
 
 import { useEffect } from "react";
 
@@ -330,7 +330,15 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
 
       let chosenFunction;
       if (isEditing && initialData) {
-        chosenFunction = await editCreation(data, Number(initialData.creationID));
+        if (files.length > 0 && photos.length > 0) {
+          chosenFunction = await editCreation(data, initialData.creationID, files[0], photos);
+        } else if (files.length > 0 && photos.length === 0) {
+          chosenFunction = await editCreation(data, initialData.creationID, files[0], undefined);
+        } else if (files.length === 0 && photos.length > 0) {
+          chosenFunction = await editCreation(data, initialData.creationID, undefined, photos);
+        } else {
+          chosenFunction = await editCreation(data, initialData.creationID, undefined, undefined);
+        }
       } else {
         if (files.length === 0) {
           chosenFunction = await createCreationNoFile(data, Number(userData.userID), photos);

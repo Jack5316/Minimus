@@ -89,8 +89,6 @@ interface ModelUploadFormProps {
     operatingSystem: string;
     ramRequiredGB: string;
     spaceRequiredMB: string;
-    downloadFilePath: string;
-    imageUrl: string;
   };
   isEditing?: boolean;
 }
@@ -346,13 +344,13 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       let chosenFunction;
       if (isEditing && initialData) {
         if (files.length > 0 && photos.length > 0) {
-        chosenFunction = await editModel(initialData.modelID, data, files[0], photos[0]);
+          chosenFunction = await editModel(initialData.modelID, data, files[0], photos[0]);
         } else if (files.length > 0 && photos.length === 0) {
           chosenFunction = await editModel(initialData.modelID, data, files[0], undefined);
         } else if (files.length === 0 && photos.length > 0) {
           chosenFunction = await editModel(initialData.modelID, data, undefined, photos[0]);
         } else {
-          chosenFunction = await editModel(initialData.modelID, data);
+          chosenFunction = await editModel(initialData.modelID, data, undefined, undefined);
         }
       } else {
         chosenFunction = await createModel(data, Number(userData.userID), files[0], photos[0]);

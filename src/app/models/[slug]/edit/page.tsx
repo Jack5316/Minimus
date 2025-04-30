@@ -68,8 +68,6 @@ export default async function EditModelPage({ params }: EditModelPageProps) {
           ramRequiredGB: model.ramRequiredGB.toString(),
           spaceRequiredMB: model.spaceRequiredMB.toString(),
           operatingSystem: model.operatingSystem,
-          downloadFilePath: model.downloadFilePath,
-          imageUrl: model.imageUrl,
         }}
         isEditing={true}
       />

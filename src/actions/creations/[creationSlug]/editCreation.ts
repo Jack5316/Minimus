@@ -1,7 +1,11 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import * as z from "zod"
+import * as z from "zod";
+import { uploadImages } from "@/actions/blob/upload/images/uploadImages";
+import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
+import { deleteDownload } from "@/actions/blob/delete/deleteDownload";
+import { deleteImage } from "@/actions/blob/delete/deleteImage";
 
 // Helper function to generate a URL-friendly slug
 function generateSlug(title: string): string {
@@ -46,9 +50,19 @@ interface CreationUploadFormProps {
     modelId: string;
     licenseId: string;
 }
+
+interface FileWithProgress {
+  file: File;
+  id: string;
+  progress: number;
+  uploaded: boolean;
+  error?: string;
+  url?: string;
+}
   
 
-export async function editCreation(data: CreationUploadFormProps, creationId: number) {
+export async function editCreation(data: CreationUploadFormProps, creationId: number, 
+                                   file?: FileWithProgress, photos?: FileWithProgress[]) {
 
     try {
         // Validate the incoming data against the schema
@@ -58,7 +72,7 @@ export async function editCreation(data: CreationUploadFormProps, creationId: nu
         const baseSlug = generateSlug(parsedData.title);
         const uniqueSlug = await ensureUniqueSlug(baseSlug);
 
-        await prisma.modelCreation.update({
+        const creation = await prisma.modelCreation.update({
             where: {
                 creationID: creationId,
             },
@@ -71,6 +85,74 @@ export async function editCreation(data: CreationUploadFormProps, creationId: nu
                 licenseId: Number(parsedData.licenseId)
             },
         });
+
+        let deleteFileSuccess = true;
+        if (file) {
+          if (creation.downloadFilePath !== "#") {
+            // Get the blob name for the singular download file
+            const downloadBlobName = creation.downloadFilePath.slice(73);
+
+            //call server action to delete them on Azure BLOB
+            deleteFileSuccess = downloadBlobName 
+                ? await deleteDownload(false, downloadBlobName) 
+                : false;
+          }
+
+          if (deleteFileSuccess) {
+            const fileUrl = await uploadFile(file.file, false, uniqueSlug);
+            await prisma.modelCreation.update({
+              where: {
+                creationID: creationId,
+              },
+              data: {
+                downloadFilePath: fileUrl,
+              },
+            });
+          }
+        }
+
+        if (photos) {
+
+          // Find the image URLs that are currently stored on Azure BLOB
+          const imageUrls = await prisma.creationFile.findMany({
+            where : {
+                creationId: creationId
+            },
+            select : {
+                fileUrl: true
+            }
+          });
+
+          let imageSuccess = true;
+
+          for (const url of imageUrls) {
+              const imageBlobName = url?.fileUrl.slice(71);
+              const success = await deleteImage(false, imageBlobName);
+              if (!success) {
+                  imageSuccess = false;
+                  throw new Error("Error deleting images.")
+              }
+          }
+          if (imageSuccess)
+          {
+            await prisma.creationFile.deleteMany({
+              where: {
+                creationId: creationId,
+              },
+            });
+          }
+
+          const id = creation.creationID;
+          const thumbnailUrl = await uploadImages(false, id, photos, uniqueSlug);
+          await prisma.modelCreation.update({
+            where: {
+              creationID: id,
+            },
+            data: {
+              imageUrl: thumbnailUrl,
+            },
+          });
+        }
 
         return uniqueSlug;
 

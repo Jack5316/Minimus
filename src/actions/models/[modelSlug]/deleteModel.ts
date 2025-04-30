@@ -19,15 +19,20 @@ export async function deleteModel(modelId: number) {
             }
         });
 
+        let deleteFileSuccess = true;
+        if ((relevantUrls?.downloadFilePath != "#" || relevantUrls?.downloadFilePath !== null ||
+            relevantUrls?.downloadFilePath != ""
+        )) {
         //get the blob name for the singular download file and singular image file
         const downloadBlobName = relevantUrls?.downloadFilePath.slice(70);
-        const imageBlobName = relevantUrls?.imageUrl.slice(62);
-
+        
         //call server action to delete both of them on Azure BLOB
-        const deleteFileSuccess = downloadBlobName 
+        deleteFileSuccess = downloadBlobName 
             ? await deleteDownload(true, downloadBlobName) 
             : false;
+        }
 
+        const imageBlobName = relevantUrls?.imageUrl.slice(62);
         const deleteImageSuccess = imageBlobName 
         ? await deleteImage(true, imageBlobName) 
         : false;
