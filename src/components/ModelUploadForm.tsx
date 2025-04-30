@@ -85,7 +85,6 @@ interface ModelUploadFormProps {
     ethicalUse: string;
     licenseId: number;
     modelType: string;
-    modelSize: string;
     modelDifficulty: string;
     operatingSystem: string;
     ramRequiredGB: string;
@@ -128,7 +127,6 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
       ethicalUse: initialData?.ethicalUse || "",
       licenseId: initialData?.licenseId?.toString() || "",
       modelType: initialData?.modelType || "",
-      modelSize: initialData?.modelSize || "",
       modelDifficulty: initialData?.modelDifficulty || "",
       operatingSystem: initialData?.operatingSystem || "",
       ramRequiredGB: initialData?.ramRequiredGB?.toString() || "",
@@ -345,7 +343,15 @@ export function ModelUploadForm({ initialData, isEditing = false }: ModelUploadF
 
       let chosenFunction;
       if (isEditing && initialData) {
-        chosenFunction = await editModel(initialData.modelID, data);
+        if (files.length > 0 && photos.length > 0) {
+          chosenFunction = await editModel(initialData.modelID, data, files[0], photos[0]);
+        } else if (files.length > 0 && photos.length === 0) {
+          chosenFunction = await editModel(initialData.modelID, data, files[0], undefined);
+        } else if (files.length === 0 && photos.length > 0) {
+          chosenFunction = await editModel(initialData.modelID, data, undefined, photos[0]);
+        } else {
+          chosenFunction = await editModel(initialData.modelID, data, undefined, undefined);
+        }
       } else {
         chosenFunction = await createModel(data, Number(userData.userID), files[0], photos[0]);
       }
