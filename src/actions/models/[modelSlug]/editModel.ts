@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import * as z from "zod"
 import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
 import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
+import { uploadImage } from "@/actions/blob/upload/images/uploadImage";
+import { deleteDownload } from "@/actions/blob/delete/deleteDownload";
+import { deleteImage } from "@/actions/blob/delete/deleteImage";
 
 
 // Helper function to generate a URL-friendly slug
@@ -69,11 +72,12 @@ interface FileWithProgress {
   url?: string;
 }
 
-export async function editModel(modelId: number, data: ModelUploadFormProps, file?: FileWithProgress, photo?: FileWithProgress) {
+
+export async function editModel(modelId: number, formData: ModelUploadFormProps, file?: FileWithProgress, photo?: FileWithProgress) {
     try {
 
         // Validate the incoming data against the schema
-        const parsedData = modelSchema.parse(data);
+        const parsedData = modelSchema.parse(formData);
 
         // Generate a unique slug for the model
         const baseSlug = generateSlug(parsedData.title);
@@ -89,7 +93,7 @@ export async function editModel(modelId: number, data: ModelUploadFormProps, fil
             modelSize = "large";
         }
 
-        await prisma.model.update({
+        const data = await prisma.model.update({
             where: {
                 modelID: modelId,
             },
@@ -113,29 +117,41 @@ export async function editModel(modelId: number, data: ModelUploadFormProps, fil
         });
 
         if (file) {
-            //generate the download file path
-            const downloadFilePath = await uploadFile(file.file, true, uniqueSlug);
-            await prisma.model.update({
-                where: {
-                    modelID: modelId,
-                },
-                data: {
-                    downloadFilePath: downloadFilePath,
-                },
-            });
+            const downloadBlobName = data?.downloadFilePath.slice(70);
+            const deleteFileSuccess = downloadBlobName 
+            ? await deleteDownload(true, downloadBlobName) 
+            : false;
+
+            if (deleteFileSuccess) {
+                const fileUrl = await uploadFile(file.file, true, uniqueSlug);
+                await prisma.model.update({
+                    where: {
+                        modelID: modelId,
+                    },
+                    data: {
+                        downloadFilePath: fileUrl,
+                    },
+                });
+            }
         }
 
         if (photo) {
-            //generate the image file path
-            const imageFilePath = await uploadFile(photo.file, true, uniqueSlug);
+            const imageBlobName = data?.imageUrl.slice(62);
+            const deleteImageSuccess = imageBlobName 
+                ? await deleteImage(true, imageBlobName) 
+                : false;
+
+            if (deleteImageSuccess) {
+                const imageUrl = await uploadImage(photo.file, true, uniqueSlug);
             await prisma.model.update({
                 where: {
                     modelID: modelId,
                 },
                 data: {
-                    imageUrl: imageFilePath,
+                    imageUrl: imageUrl,
                 },
             });
+            }
         }
 
         return uniqueSlug;

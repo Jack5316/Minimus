@@ -18,13 +18,17 @@ export async function deleteCreation(creationId: number) {
             }
         });
 
-        //get the blob name for the singular download file and singular image file
-        const downloadBlobName = downloadUrl?.downloadFilePath.slice(73);
+        let deleteFileSuccess = true;
+        if (!(downloadUrl?.downloadFilePath === "#")) {
+            
+            //get the blob name for the singular download file and singular image file
+            const downloadBlobName = downloadUrl?.downloadFilePath.slice(73);
 
-        //call server action to delete them on Azure BLOB
-        const deleteFileSuccess = downloadBlobName 
-            ? await deleteDownload(false, downloadBlobName) 
-            : false;
+            //call server action to delete them on Azure BLOB
+            deleteFileSuccess = downloadBlobName 
+                ? await deleteDownload(false, downloadBlobName) 
+                : false;
+        }
 
         //find the image URLs that are currently stored on Azure BLOB
         const imageUrls = await prisma.creationFile.findMany({
