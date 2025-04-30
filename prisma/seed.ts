@@ -107,7 +107,7 @@ async function main() {
 
   const user6 = await prisma.minimisUser.upsert({
     where: {
-        userID: 3 // new user (handsup)
+        userID: 6
     },
     update: {},
     create: {
