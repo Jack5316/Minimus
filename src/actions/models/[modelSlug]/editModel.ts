@@ -40,8 +40,8 @@ interface ModelUploadFormProps {
       licenseId: string;
       modelType: string;
       modelDifficulty: string;
-      ramRequiredGB: number;
-      spaceRequiredMB: number;
+      ramRequiredGB: string;
+      spaceRequiredMB: string;
       operatingSystem: string;
 }
 
