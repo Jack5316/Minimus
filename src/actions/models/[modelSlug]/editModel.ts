@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import * as z from "zod"
 import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
+import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
 
 
 // Helper function to generate a URL-friendly slug
@@ -40,8 +41,8 @@ interface ModelUploadFormProps {
       licenseId: string;
       modelType: string;
       modelDifficulty: string;
-      ramRequiredGB: number;
-      spaceRequiredMB: number;
+      ramRequiredGB: string;
+      spaceRequiredMB: string;
       operatingSystem: string;
 }
 
@@ -59,7 +60,16 @@ const modelSchema = z.object({
   operatingSystem: z.string().min(1).max(50),
 })
 
-export async function editModel(modelId: number, data: ModelUploadFormProps) {
+interface FileWithProgress {
+  file: File;
+  id: string;
+  progress: number;
+  uploaded: boolean;
+  error?: string;
+  url?: string;
+}
+
+export async function editModel(modelId: number, data: ModelUploadFormProps, file?: FileWithProgress, photo?: FileWithProgress) {
     try {
 
         // Validate the incoming data against the schema
@@ -101,6 +111,32 @@ export async function editModel(modelId: number, data: ModelUploadFormProps) {
                 operatingSystem: parsedData.operatingSystem,
             },
         });
+
+        if (file) {
+            //generate the download file path
+            const downloadFilePath = await uploadFile(file.file, true, uniqueSlug);
+            await prisma.model.update({
+                where: {
+                    modelID: modelId,
+                },
+                data: {
+                    downloadFilePath: downloadFilePath,
+                },
+            });
+        }
+
+        if (photo) {
+            //generate the image file path
+            const imageFilePath = await uploadFile(photo.file, true, uniqueSlug);
+            await prisma.model.update({
+                where: {
+                    modelID: modelId,
+                },
+                data: {
+                    imageUrl: imageFilePath,
+                },
+            });
+        }
 
         return uniqueSlug;
     } catch (error) {
