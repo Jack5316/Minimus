@@ -45,7 +45,8 @@ async function main() {
       username: 'AlexC',
       userRole: 'universityPartner',
       isBanned:   false,
-      isModerator: false,
+      isModerator: true,
+      isAdmin: true,
     }
   });
 
@@ -60,6 +61,7 @@ async function main() {
       userRole: 'universityPartner',
       isBanned:   false,
       isModerator: false,
+      isAdmin: true,
     }
   });
 
@@ -74,6 +76,7 @@ async function main() {
       userRole: 'universityPartner',
       isBanned:   false,
       isModerator: false,
+      isAdmin: true,
     }
   });
 
@@ -88,6 +91,7 @@ async function main() {
       userRole: 'universityPartner',
       isBanned:   false,
       isModerator: false,
+      isAdmin: true,
     }
   });
 
@@ -102,6 +106,7 @@ async function main() {
       userRole: 'universityPartner',
       isBanned:   false,
       isModerator: false,
+      isAdmin: true,
     }
   });
 
@@ -116,6 +121,7 @@ async function main() {
       userRole: 'universityPartner',
       isBanned:   false,
       isModerator: true,
+      isAdmin: true,
     }
   });
 
@@ -133,7 +139,7 @@ async function main() {
         spaceRequiredMB: 1,
         operatingSystem: 'Windows/macOS/Linux',
         ethicalUse: 'Avoid generating harmful or explicit content.',
-        downloadFilePath: '',
+        downloadFilePath: '#',
         modelType: 'image',
         modelSize: 'small',
         modelDifficulty: 'medium',
