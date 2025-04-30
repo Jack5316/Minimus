@@ -35,7 +35,11 @@ import { Upload, X, FileIcon, ImageIcon } from "lucide-react"
 
 import { getUserCookieData } from "@/actions/user/cookie/getUserCookieData";
 import { createCreation } from "@/actions/creations/createCreations";
+import { createCreationNoFile } from "@/actions/creations/createCreationNoFile";
 import { editCreation } from "@/actions/creations/[creationSlug]/editCreation";
+import { getAllModelTitles } from "@/actions/models/getAllModelTitles";
+
+import { useEffect } from "react";
 
 // Form schema based on ModelCreation
 const creationFormSchema = z.object({
@@ -76,6 +80,11 @@ interface CreationUploadFormProps {
   isEditing?: boolean;
 }
 
+interface ModelItem {
+  modelID: number;
+  title: string;
+}
+
 export function CreationUploadForm({ initialData, isEditing = false }: CreationUploadFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -83,6 +92,22 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
   const [photos, setPhotos] = useState<FileWithProgress[]>([])
   const [isDraggingFiles, setIsDraggingFiles] = useState(false)
   const [isDraggingPhotos, setIsDraggingPhotos] = useState(false)
+
+  const [models, setModels] = useState<ModelItem[]>([]);
+
+  useEffect(() => {
+    const loadModels = async () => {
+      try {
+        const modelData = await getAllModelTitles();
+        setModels(modelData || []);
+      } catch (error) {
+        console.error("Failed to load models:", error);
+      }
+    };
+
+    loadModels();
+  }, []);
+
 
   const form = useForm<CreationFormValues>({
     resolver: zodResolver(creationFormSchema),
@@ -289,11 +314,11 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
       return;
     }
 
-    // Validate minimum required files
-    if (files.length === 0) {
-      toast.error("You must upload at least 1 download file");
-      return;
-    }
+    // // Validate minimum required files
+    // if (files.length === 0) {
+    //   toast.error("You must upload at least 1 download file");
+    //   return;
+    // }
 
     if (photos.length === 0) {
       toast.error("You must upload at least 1 image file");
@@ -305,9 +330,21 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
 
       let chosenFunction;
       if (isEditing && initialData) {
-        chosenFunction = await editCreation(data, Number(initialData.creationID));
+        if (files.length > 0 && photos.length > 0) {
+          chosenFunction = await editCreation(data, initialData.creationID, files[0], photos);
+        } else if (files.length > 0 && photos.length === 0) {
+          chosenFunction = await editCreation(data, initialData.creationID, files[0], undefined);
+        } else if (files.length === 0 && photos.length > 0) {
+          chosenFunction = await editCreation(data, initialData.creationID, undefined, photos);
+        } else {
+          chosenFunction = await editCreation(data, initialData.creationID, undefined, undefined);
+        }
       } else {
-        chosenFunction = await createCreation(data, Number(userData.userID), files[0], photos);
+        if (files.length === 0) {
+          chosenFunction = await createCreationNoFile(data, Number(userData.userID), photos);
+        } else {
+          chosenFunction = await createCreation(data, Number(userData.userID), files[0], photos);
+        }
       }
 
        // Redirect to the new creations page
@@ -505,11 +542,12 @@ export function CreationUploadForm({ initialData, isEditing = false }: CreationU
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="1">Stable Diffusion</SelectItem>
-                        <SelectItem value="2">Whisper</SelectItem>
-                        <SelectItem value="3">GPT-2</SelectItem>
-                        <SelectItem value="4">Other</SelectItem>
-                      </SelectContent>
+                      {models.map((model) => (
+                        <SelectItem key={model.modelID} value={model.modelID.toString()}>
+                          {model.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
                     </Select>
                     <FormDescription>
                       Choose the AI model used for your creation
