@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import * as z from "zod"
 import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
+import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
 
 
 // Helper function to generate a URL-friendly slug
@@ -39,8 +40,10 @@ interface ModelUploadFormProps {
       ethicalUse: string;
       licenseId: string;
       modelType: string;
-      modelSize: string;
       modelDifficulty: string;
+      ramRequiredGB: string;
+      spaceRequiredMB: string;
+      operatingSystem: string;
 }
 
 const modelSchema = z.object({
@@ -51,11 +54,22 @@ const modelSchema = z.object({
   ethicalUse: z.string().min(10),
   licenseId: z.string().min(1),
   modelType: z.string().min(1),
-  modelSize: z.string().min(1),
   modelDifficulty: z.string().min(1),
+  ramRequiredGB: z.string().min(1),
+  spaceRequiredMB: z.string().min(1),
+  operatingSystem: z.string().min(1).max(50),
 })
 
-export async function editModel(modelId: number, data: ModelUploadFormProps) {
+interface FileWithProgress {
+  file: File;
+  id: string;
+  progress: number;
+  uploaded: boolean;
+  error?: string;
+  url?: string;
+}
+
+export async function editModel(modelId: number, data: ModelUploadFormProps, file?: FileWithProgress, photo?: FileWithProgress) {
     try {
 
         // Validate the incoming data against the schema
@@ -64,6 +78,16 @@ export async function editModel(modelId: number, data: ModelUploadFormProps) {
         // Generate a unique slug for the model
         const baseSlug = generateSlug(parsedData.title);
         const uniqueSlug = await ensureUniqueSlug(baseSlug);
+
+        let modelSize: SizeType;
+        const spaceRequiredMB = Number(parsedData.spaceRequiredMB);
+        if (spaceRequiredMB > 0 && spaceRequiredMB <= 1) {
+            modelSize = "small";
+        } else if (spaceRequiredMB > 1 && spaceRequiredMB <= 100) {
+            modelSize = "medium";
+        } else {
+            modelSize = "large";
+        }
 
         await prisma.model.update({
             where: {
@@ -78,10 +102,41 @@ export async function editModel(modelId: number, data: ModelUploadFormProps) {
                 ethicalUse: parsedData.ethicalUse,
                 licenseId: Number(parsedData.licenseId),
                 modelType: parsedData.modelType as InteractionType,
-                modelSize: parsedData.modelSize as SizeType,
+                modelSize: modelSize,
                 modelDifficulty: parsedData.modelDifficulty as DifficultyType,
+
+                //other fields
+                ramRequiredGB: Number(parsedData.ramRequiredGB),
+                spaceRequiredMB: Number(parsedData.spaceRequiredMB),
+                operatingSystem: parsedData.operatingSystem,
             },
         });
+
+        if (file) {
+            //generate the download file path
+            const downloadFilePath = await uploadFile(file.file, true, uniqueSlug);
+            await prisma.model.update({
+                where: {
+                    modelID: modelId,
+                },
+                data: {
+                    downloadFilePath: downloadFilePath,
+                },
+            });
+        }
+
+        if (photo) {
+            //generate the image file path
+            const imageFilePath = await uploadFile(photo.file, true, uniqueSlug);
+            await prisma.model.update({
+                where: {
+                    modelID: modelId,
+                },
+                data: {
+                    imageUrl: imageFilePath,
+                },
+            });
+        }
 
         return uniqueSlug;
     } catch (error) {

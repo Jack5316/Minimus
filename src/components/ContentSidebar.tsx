@@ -23,7 +23,9 @@ interface ContentSidebarProps {
   modelType?: string;
   modelSize?: string;
   modelDifficulty?: string;
-  hardwareReqs?: string;
+  ramRequiredGB?: number;
+  spaceRequiredMB?: number;
+  operatingSystem?: string;
   repoLink?: string;
   downloadFilePath?: string;
 
@@ -43,7 +45,9 @@ export function ContentSidebar({
   modelType,
   modelSize,
   modelDifficulty,
-  hardwareReqs,
+  ramRequiredGB,
+  spaceRequiredMB,
+  operatingSystem,
   repoLink, // Default value for testing
   downloadFilePath, // Default value for testing
   modelName,
@@ -202,10 +206,24 @@ export function ContentSidebar({
                 </div>
               )}
 
-              {hardwareReqs && (
+              {ramRequiredGB && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Hardware:</span>
-                  <span className="font-medium">{hardwareReqs}</span>
+                  <span className="text-muted-foreground">RAM Required (GB):</span>
+                  <span className="font-medium">{ramRequiredGB}</span>
+                </div>
+              )}
+
+              {spaceRequiredMB && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Disk Space Required (MB):</span>
+                  <span className="font-medium">{spaceRequiredMB}</span>
+                </div>
+              )}
+
+              {operatingSystem && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Operating System Compatibility:</span>
+                  <span className="font-medium">{operatingSystem}</span>
                 </div>
               )}
             </div>
@@ -215,7 +233,7 @@ export function ContentSidebar({
           <Separator className="my-4" />
           <div className="space-y-3">
             {/* Only show download button if there's a path */}
-            {hasDownloadPath && (
+            {hasDownloadPath && downloadFilePath !== "#" && (
               <>
                 <Button asChild variant="default" className="w-full" disabled={isLoading || !!error}>
                   <a href={downloadFilePath} download={fileName}>

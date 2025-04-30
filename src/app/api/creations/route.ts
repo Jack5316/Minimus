@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+<<<<<<< HEAD
+=======
+// import jwt from "jsonwebtoken"; // Not used in this file
+>>>>>>> da4eceb4fa84b4c67a1c5ee9582d3886e38ec143
 import { prisma } from "@/lib/prisma";
 import * as z from "zod";
 import { verifyJwtWithFallback } from "@/lib/jwt-utils";

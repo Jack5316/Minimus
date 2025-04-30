@@ -82,7 +82,6 @@ export async function createCreation(data: CreationUploadFormProps, userID: numb
                 modelID: Number(parsedData.modelId),
                 licenseId: Number(parsedData.licenseId),
                 userID: userID,
-                promptsUsed: "", // Provide an empty array or appropriate value
                 imageUrl: "", // Provide a default or appropriate image URL
                 downloadFilePath: downloadFilePath, // Provide a default or appropriate file path
             },

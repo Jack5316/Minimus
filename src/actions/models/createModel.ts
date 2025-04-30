@@ -41,8 +41,10 @@ interface ModelUploadFormProps {
   ethicalUse: string;
   licenseId: string;
   modelType: string;
-  modelSize: string;
   modelDifficulty: string;
+  ramRequiredGB: string;
+  spaceRequiredMB: string;
+  operatingSystem: string;
 }
 
 interface FileWithProgress {
@@ -62,8 +64,10 @@ const modelSchema = z.object({
   ethicalUse: z.string().min(10),
   licenseId: z.string().min(1),
   modelType: z.string().min(1),
-  modelSize: z.string().min(1),
   modelDifficulty: z.string().min(1),
+  ramRequiredGB: z.string().min(1),
+  spaceRequiredMB: z.string().min(1),
+  operatingSystem: z.string().min(1).max(50),
 })
 
 export async function createModel(data: ModelUploadFormProps, userID: number, file: FileWithProgress, photo: FileWithProgress) {
@@ -82,6 +86,16 @@ export async function createModel(data: ModelUploadFormProps, userID: number, fi
         //generate the image file path
         const imageFilePath = await uploadImage(photo.file, true, uniqueSlug);
 
+        let modelSize: SizeType;
+        const spaceRequiredMB = Number(parsedData.spaceRequiredMB);
+        if (spaceRequiredMB > 0 && spaceRequiredMB <= 1) {
+            modelSize = "small";
+        } else if (spaceRequiredMB > 1 && spaceRequiredMB <= 100) {
+            modelSize = "medium";
+        } else {
+            modelSize = "large";
+        }
+
         // Create the model in the database
         const newModel = await prisma.model.create({
             data: {
@@ -93,21 +107,15 @@ export async function createModel(data: ModelUploadFormProps, userID: number, fi
                 ethicalUse: parsedData.ethicalUse,
                 licenseId: Number(parsedData.licenseId),
                 modelType: parsedData.modelType as InteractionType,
-                modelSize: parsedData.modelSize as SizeType,
+                modelSize: modelSize,
                 modelDifficulty: parsedData.modelDifficulty as DifficultyType,
                 userID: userID, // Associate the model with the user
 
                 //other fields
-                // Set default values for other required fields
-                tagline: data.title,
-                hardwareReqs: "Standard",
-                instructions: [],
-                exampleUsage: "",
-                additionalResources: [],
-                demoMediaUrl: "",
-                useCases: [],
+                ramRequiredGB: Number(parsedData.ramRequiredGB),
+                spaceRequiredMB: Number(parsedData.spaceRequiredMB),
+                operatingSystem: parsedData.operatingSystem,
                 downloadFilePath: downloadFilePath,
-                videoFilePath: "",
                 imageUrl: imageFilePath,
             },
         });

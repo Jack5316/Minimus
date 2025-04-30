@@ -8,7 +8,7 @@ export const getAllModels = async () => {
     if (process.env.NEXT_PHASE === 'phase-production-build') {
       return [];
     }
-    
+
     const models = await getPrismaClient().model.findMany();
     return models;
   } catch (error) {
@@ -27,12 +27,13 @@ export async function getModelById(id: number) {
     if (process.env.NEXT_PHASE === 'phase-production-build') {
       return null;
     }
-    
+
     const model = await getPrismaClient().model.findUnique({
       where: {
         modelID: parseInt(id.toString())
       }
     });
+
     return model;
   } catch (error) {
     console.error('Error fetching model:', error);
@@ -46,12 +47,13 @@ export async function getModelBySlug(slug: string) {
     if (process.env.NEXT_PHASE === 'phase-production-build') {
       return null;
     }
-    
+
     const model = await getPrismaClient().model.findFirst({
       where: {
         slug: slug
       }
     });
+
     return model;
   } catch (error) {
     console.error('Error fetching model:', error);

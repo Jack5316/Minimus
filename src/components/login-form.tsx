@@ -48,7 +48,7 @@ export function LoginForm({
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [showWelcomeMessage, setShowWelcomeMessage] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null); // Used throughout the component
   const [recaptchaReady, setRecaptchaReady] = useState(false); // Indicates if grecaptcha.ready has fired
   const [recaptchaLoaded, setRecaptchaLoaded] = useState(false); // Indicates if the script tag has loaded
 
@@ -181,8 +181,9 @@ export function LoginForm({
               // Fallback if ready callback doesn't fire
               setTimeout(resolve, 1000);
             });
-          } catch (error) {
-            console.warn("Failed to initialize reCAPTCHA on demand, continuing anyway", error);
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          } catch (recaptchaError) {
+            console.warn("Failed to initialize reCAPTCHA on demand, continuing anyway");
           }
         }
       }

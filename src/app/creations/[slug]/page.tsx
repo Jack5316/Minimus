@@ -173,7 +173,6 @@ export default async function Page({ params }: PageProps) {
           upvotes={upvoteCount}
           downvotes={downvoteCount}
           commentsCount={creation.comments.length}
-          downloadsCount={creation.downloads}
           contentType="creation"
           modelName={creation.model.title}
           modelSlug={creation.model.slug}

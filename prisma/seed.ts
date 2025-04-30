@@ -115,28 +115,11 @@ async function main() {
         title: 'Stable Diffusion',
         slug: 'stable-diffusion',
         repoLink: 'https://github.com/leejet/stable-diffusion.cpp',
-        tagline: 'AI Image Generation Made Simple',
-        hardwareReqs: '✅ 4GB RAM | Windows/macOS/Linux',
-        instructions: [
-          'Download the model',
-          'Run the executable',
-          'Input a creative prompt to generate images'
-        ],
-        exampleUsage: "Try: 'A futuristic city at night'",
+        ramRequiredGB: 4,
+        spaceRequiredMB: 1,
+        operatingSystem: 'Windows/macOS/Linux',
         ethicalUse: 'Avoid generating harmful or explicit content.',
-        additionalResources: [
-          'Installation guide',
-          'Prompt tips',
-          'Community discussions'
-        ],
-        demoMediaUrl: '/models/stable-diffusion-demo.gif',
-        useCases: [
-          'Art',
-          'Creative storytelling',
-          'Classroom projects'
-        ],
         downloadFilePath: '',
-        videoFilePath: '/models/StableDiffusion.mp4',
         modelType: 'image',
         modelSize: 'small',
         modelDifficulty: 'medium',
@@ -157,28 +140,11 @@ async function main() {
         title: 'Whisper',
         slug: 'whisper',
         repoLink: 'https://github.com/ggerganov/whisper.cpp',
-        tagline: 'Lightweight Speech-to-Text',
-        hardwareReqs: '✅ 4GB RAM | Windows/macOS/Linux',
-        instructions: [
-          'Download the executable',
-          'Run from your terminal',
-          'Provide an audio file or use your mic'
-        ],
-        exampleUsage: "Try: 'What's the weather like today?'",
+        ramRequiredGB: 4,
+        spaceRequiredMB: 1,
+        operatingSystem: 'Windows/macOS/Linux',
         ethicalUse: 'Ensure privacy when transcribing personal conversations.',
-        additionalResources: [
-          'Documentation',
-          'GitHub issues',
-          'Community forum'
-        ],
-        demoMediaUrl: '/models/whisper-demo.gif',
-        useCases: [
-          'Transcribing lectures',
-          'Real-time note taking',
-          'Accessibility'
-        ],
         downloadFilePath: '', // Empty download path for testing
-        videoFilePath: '/models/Whisper.mp4',
         modelType: 'audio',
         modelSize: 'small',
         modelDifficulty: 'medium',
@@ -199,28 +165,11 @@ async function main() {
       title: 'GPT-2',
       slug: 'gpt-2',
       repoLink: 'https://github.com/ggerganov/llama.cpp',
-      tagline: 'Efficient Language Model Inference',
-      hardwareReqs: '✅ 8GB RAM recommended | Windows/macOS/Linux',
-      instructions: [
-        'Download and compile the code',
-        'Run with a text prompt',
-        'Interact with the output'
-      ],
-      exampleUsage: "Try: 'Write a short story about a dragon and a princess'",
+      ramRequiredGB: 4,
+      spaceRequiredMB: 1,
+      operatingSystem: 'Windows/macOS/Linux',
       ethicalUse: 'Monitor for biases and use for educational purposes.',
-      additionalResources: [
-        'User guide',
-        'Prompt engineering tips',
-        'Community forum'
-      ],
-      demoMediaUrl: '/models/llama-cpp-demo.gif',
-      useCases: [
-        'Essay writing',
-        'Creative storytelling',
-        'Code generation'
-      ],
       downloadFilePath: '',
-      videoFilePath: '/models/gpt.mp4',
       modelType: 'text',
       modelSize: 'small',
       modelDifficulty: 'easy',
@@ -242,22 +191,11 @@ async function main() {
       title: 'Other',
       slug: 'other',
       repoLink: 'https://github.com/minimis/other-models',
-      tagline: 'Other AI Models',
-      hardwareReqs: 'Varies by model',
-      instructions: [
-        'Follow the specific model instructions'
-      ],
-      exampleUsage: "Usage varies by model",
+      ramRequiredGB: 4,
+      spaceRequiredMB: 1,
+      operatingSystem: 'Windows/macOS/Linux',
       ethicalUse: 'Follow responsible AI usage guidelines for your specific model.',
-      additionalResources: [
-        'Varies by model'
-      ],
-      demoMediaUrl: '/models/placeholder.jpg',
-      useCases: [
-        'Various applications'
-      ],
       downloadFilePath: 'model-download-files/03_code.zip.zip',
-      videoFilePath: '/models/placeholder.mp4',
       modelType: 'text',
       modelSize: 'medium',
       modelDifficulty: 'medium',
@@ -291,7 +229,6 @@ print(multiply(2, 3))
       modelID: 4, // other model
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
-      promptsUsed: "Customized instructions for educational debugging",
       imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
       licenseId: mitLicense.id,
       downloadFilePath: 'https://jan.ai/download'
@@ -369,7 +306,6 @@ print(multiply(2, 3))
       modelID: 4,
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
-      promptsUsed: "Red cabbage pH experiment with AI mentor instructions",
       imageUrl: "/scienceexperiments.png",
       licenseId: mitLicense.id,
       downloadFilePath: 'https://jan.ai/download'
@@ -437,7 +373,6 @@ print(multiply(2, 3))
       modelID: 4, // Make sure modelID 2 exists
       userID: 3,  // Make sure userID 2 exists
       timePosted: new Date('2025-04-27T10:00:00Z'),
-      promptsUsed: "Interactive party game, hand-raising mechanic",
       imageUrl: "/handsup.jpg",
       licenseId: mitLicense.id,
       downloadFilePath: "https://minimisblobstorage.blob.core.windows.net/creation-download-files/HandsUp!%20(1).exe"
@@ -498,7 +433,6 @@ print(multiply(2, 3))
       modelID: 4, // You can link this to 'Other' model or create a new one if you want
       userID: 4, // Assuming User 2 is Malik or a UCL Partner
       timePosted: new Date('2025-04-27T12:00:00Z'), // Adjust time if you like
-      promptsUsed: "Compiled GGUF inference for facial recognition and proximity agents",
       imageUrl: "/quantumproximity.png", // Temporary placeholder unless you have a real screenshot
       licenseId: mitLicense.id,
       downloadFilePath: "https://github.com/quantum-proximity-gateway/native-granite-compilation",
@@ -570,7 +504,6 @@ print(multiply(2, 3))
       modelID: 4,
       userID: 5,
       timePosted: new Date('2025-04-28T10:00:00Z'),
-      promptsUsed: "Sensory room, AI-driven animations, immersive lighting",
       imageUrl: "/supperhappyspace.png",
       licenseId: mitLicense.id,
       downloadFilePath: "https://github.com/NaokiRe/SuperHappySpace-AI-Files" // Github repo as download / source link
