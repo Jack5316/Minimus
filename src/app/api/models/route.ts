@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma"
 import { NextResponse } from "next/server"
 import * as z from "zod"
 import { cookies } from "next/headers"
-import jwt from "jsonwebtoken"
 import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
 import { verifyJwtWithFallback } from "@/lib/jwt-utils";
 

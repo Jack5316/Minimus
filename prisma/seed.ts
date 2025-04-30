@@ -135,7 +135,7 @@ async function main() {
           'Creative storytelling',
           'Classroom projects'
         ],
-        downloadFilePath: 'model-download-files/03_code.zip.zip',
+        downloadFilePath: '',
         videoFilePath: '/models/StableDiffusion.mp4',
         modelType: 'image',
         modelSize: 'small',
@@ -219,7 +219,7 @@ async function main() {
         'Creative storytelling',
         'Code generation'
       ],
-      downloadFilePath: '/models/gpt.exe',
+      downloadFilePath: '',
       videoFilePath: '/models/gpt.mp4',
       modelType: 'text',
       modelSize: 'small',

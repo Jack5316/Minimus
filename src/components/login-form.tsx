@@ -182,7 +182,7 @@ export function LoginForm({
               setTimeout(resolve, 1000);
             });
           } catch (error) {
-            console.warn("Failed to initialize reCAPTCHA on demand, continuing anyway");
+            console.warn("Failed to initialize reCAPTCHA on demand, continuing anyway", error);
           }
         }
       }
@@ -332,7 +332,7 @@ export function LoginForm({
           <Sparkles className="h-4 w-4" />
           <AlertTitle>Welcome to Minimis!</AlertTitle>
           <AlertDescription>
-            Your account has been successfully created! Please click the "Send Magic Link" button below to receive a login link.
+            Your account has been successfully created! Please click the &quot;Send Magic Link&quot; button below to receive a login link.
           </AlertDescription>
         </Alert>
       )}
