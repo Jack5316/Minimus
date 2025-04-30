@@ -41,11 +41,12 @@ async function main() {
     },
     update: {},
     create: {
-      email: 'abc@gmail.com',
-      username: 'Bobby',
-      userRole: 'student',
+      email: 'alex.christofides05@gmail.com',
+      username: 'AlexC',
+      userRole: 'universityPartner',
       isBanned:   false,
       isModerator: true,
+      isAdmin: true,
     }
   });
 
@@ -60,6 +61,67 @@ async function main() {
       userRole: 'universityPartner',
       isBanned:   false,
       isModerator: false,
+      isAdmin: true,
+    }
+  });
+
+  const user3 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 3 // new user (handsup)
+    },
+    update: {},
+    create: {
+      email: 'aishani.sinha.23@ucl.ac.uk',
+      username: 'aishanis',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: false,
+      isAdmin: true,
+    }
+  });
+
+  const user4 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 4 // new user Quantum proximity
+    },
+    update: {},
+    create: {
+      email: 'marwan.kamel.23@ucl.ac.uk',
+      username: 'marwank',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: false,
+      isAdmin: true,
+    }
+  });
+
+  const user5 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 5 // new user
+    },
+    update: {},
+    create: {
+      email: 'kimi.usami.23@ucl.ac.uk',
+      username: 'usamik',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: false,
+      isAdmin: true,
+    }
+  });
+
+  const user6 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 6
+    },
+    update: {},
+    create: {
+      email: 'd.mohamedally@ucl.ac.uk',
+      username: 'deanm',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: true,
+      isAdmin: true,
     }
   });
 
@@ -77,12 +139,12 @@ async function main() {
         spaceRequiredMB: 1,
         operatingSystem: 'Windows/macOS/Linux',
         ethicalUse: 'Avoid generating harmful or explicit content.',
-        downloadFilePath: 'model-download-files/03_code.zip.zip',
+        downloadFilePath: '#',
         modelType: 'image',
         modelSize: 'small',
         modelDifficulty: 'medium',
         summary: 'State-of-the-art image generation model for creating stunning visuals from text descriptions.',
-        imageUrl: 'https://blog.marvik.ai/wp-content/uploads/2023/11/an_intro_to_diffusion_models_img_1-2.png',
+        imageUrl: 'https://minimisblobstorage.blob.core.windows.net/model-images/an_intro_to_diffusion_models_img_1-2.png',
         fullDescription: 'A pure C/C++ implementation of Stable Diffusion that generates high-quality images from text prompts.',
         userID: 1,
         licenseId: mitLicense.id
@@ -107,7 +169,7 @@ async function main() {
         modelSize: 'small',
         modelDifficulty: 'medium',
         summary: 'A powerful AI that listens to your words and magically transforms them into accurate transcriptions, no matter the language!',
-        imageUrl: 'https://nordicapis.com/wp-content/uploads/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
+        imageUrl: 'https://minimisblobstorage.blob.core.windows.net/model-images/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
         fullDescription: "A C/C++ implementation of OpenAI's Whisper model for efficient speech recognition in low-resource environments. Perfect for transcribing lectures, creating real-time notes, and making content more accessible.",
         userID: 1,
         licenseId: mitLicense.id
@@ -127,12 +189,12 @@ async function main() {
       spaceRequiredMB: 1,
       operatingSystem: 'Windows/macOS/Linux',
       ethicalUse: 'Monitor for biases and use for educational purposes.',
-      downloadFilePath: '/models/gpt.exe',
+      downloadFilePath: '',
       modelType: 'text',
       modelSize: 'small',
       modelDifficulty: 'easy',
       summary: "Natural language processing model capable of generating human-like text across various topics.",
-      imageUrl: 'https://www.cos.net.au/c/wp-content/uploads/2023/05/64063dbcad97bd421b437096_chatgpt.jpg',
+      imageUrl: 'https://minimisblobstorage.blob.core.windows.net/model-images/64063dbcad97bd421b437096_chatgpt.jpg',
       fullDescription: 'An optimized C/C++ implementation of GPT-2 for local text generation and natural language processing, designed for efficient inference on consumer hardware.',
       userID: 1,
       licenseId: mitLicense.id
@@ -153,79 +215,22 @@ async function main() {
       spaceRequiredMB: 1,
       operatingSystem: 'Windows/macOS/Linux',
       ethicalUse: 'Follow responsible AI usage guidelines for your specific model.',
-      downloadFilePath: 'model-download-files/03_code.zip.zip',
+      downloadFilePath: '',
       modelType: 'text',
       modelSize: 'medium',
       modelDifficulty: 'medium',
       summary: 'This is a placeholder for creations that use models not specifically listed on the platform.',
-      imageUrl: 'https://placehold.co/600x400.png',
+      imageUrl: 'https://minimisblobstorage.blob.core.windows.net/model-images/e336a4af-11bc-4599-b594-c0d75d62cb24.png',
       fullDescription: "This is a placeholder for creations that use AI models not specifically listed on the platform. You can select this option when sharing creations made with custom or third-party models.",
       userID: 1,
       licenseId: mitLicense.id
     }
   });
 
-  const modelCreation1 = await prisma.modelCreation.upsert({
-    where: {
-      creationID: 1
-    },
-    update: {},
-    create: {
-      title: "AI Art Gallery",
-      slug: "ai-art-gallery",
-      description: "A collection of community-created artwork using our AI models.",
-      summary: "A collection of community-created artwork using our AI models.",
-      modelID: 1,
-      userID: 1,
-      timePosted: new Date('2025-02-20T19:45:00Z'),
-      imageUrl: "https://artificialpaintings.com/wp-content/uploads/2024/06/619_interactive_AI_art_galleries.webp",
-      licenseId: ccLicense.id,
-      downloadFilePath: 'model-download-files/03_code.zip.zip'
-    }
-  });
-
-  const modelCreation2 = await prisma.modelCreation.upsert({
-    where: {
-      creationID: 2
-    },
-    update: {},
-    create: {
-      title: "Text Adventure Game",
-      slug: "text-adventure-game",
-      description: "Lord of The Rings inspired game!",
-      summary: "An interactive story generator powered by AI language models.",
-      modelID: 3,
-      userID: 1,
-      timePosted: new Date('2025-02-21T19:45:00Z'),
-      imageUrl: "https://steemitimages.com/DQmT6ffNwStqRHuahM9wXFoLFNa71tm5euBafrN3cm3mwpr/guilde-100006853-orig.png",
-      licenseId: mitLicense.id,
-      downloadFilePath: '' // Empty string since schema doesn't allow null
-    }
-  });
-
-  const modelCreation3 = await prisma.modelCreation.upsert({
-    where: {
-      creationID: 3
-    },
-    update: {},
-    create: {
-      title: "Transformers 3: Dark of The Moon Subtitles",
-      slug: "transformers-3-subtitles",
-      description: "The best movie's subtitles",
-      summary: "Subtitles for the movie Transformers 3: Dark of The Moon",
-      modelID: 2,
-      userID: 1,
-      timePosted: new Date('2025-02-22T19:45:00Z'),
-      imageUrl: "https://images3.alphacoders.com/127/thumb-1920-1271286.jpg",
-      licenseId: apacheLicense.id,
-      downloadFilePath: 'model-download-files/03_code.zip.zip'
-    }
-  });
-
   // Add the Python Debugging Assistant creation
   const pythonDebuggerCreation = await prisma.modelCreation.upsert({
     where: {
-      creationID: 4
+      creationID: 1
     },
     update: {},
     create: {
@@ -244,12 +249,290 @@ print(multiply(2, 3))
       modelID: 4, // other model
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
-      imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/Screenshot 2025-04-30 111023.png",
       licenseId: mitLicense.id,
-      downloadFilePath: '/creations/python.exe'
+      downloadFilePath: 'https://jan.ai/download'
     }
   });
 
+
+  // Add the Science Experiments Assistant creation
+  const scienceExperimentCreation = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 2
+    },
+    update: {},
+    create: {
+      title: "Home Science: Exploring Acids and Bases with Red Cabbage & Jan AI",
+      slug: "exploring-acids-bases-red-cabbage-janai",
+      description: `<h2>Introduction</h2>
+  <p class="my-2">This fun and interactive home science experiment teaches students about <strong>acids and bases</strong> using red cabbage as a natural pH indicator. Designed for students aged 8–16, the experiment uses safe, everyday materials found in most kitchens. It is supported by <strong>Jan AI</strong>, running the <strong>Mistral 7B Instruct Q4</strong> model, which helps guide learners through hypotheses, observations, and explanations of the science behind what they see.</p>
+  
+  <h3>Why Jan AI?</h3>
+  <p class="my-2">Unlike traditional experiments that rely on worksheets or videos, Jan AI provides an <strong>interactive experience</strong> where students can ask questions, test their predictions, and get instant feedback. It is:</p>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>✅ <strong>Offline & privacy-first</strong> – Ideal for classrooms or home learning</li>
+    <li>✅ <strong>Hands-on + conversational</strong> – Supports critical thinking and curiosity</li>
+    <li>✅ <strong>Customisable</strong> – Easily adapted for other experiments or age groups</li>
+  </ul>
+  
+  <hr><h2>Quick Start Guide: Acids and Bases with Red Cabbage</h2>
+  
+  <h3>Materials Needed</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>½ head of red cabbage</li>
+    <li>Hot water</li>
+    <li>Clear glasses or containers</li>
+    <li>Common household items: vinegar, lemon juice, baking soda, dish soap, tap water</li>
+  </ul>
+  
+  <h3>Step-by-Step Instructions</h3>
+  <ol class="ml-4 list-decimal my-2 space-y-1">
+    <li><p class="my-2">Chop the cabbage and place it into a bowl. Carefully pour hot water over it until covered. Let it sit for 10–15 minutes.</p></li>
+    <li><p class="my-2">Strain the purple liquid into a container—this is your pH indicator!</p></li>
+    <li><p class="my-2">Pour the indicator into clear cups, one for each substance you’ll test.</p></li>
+    <li><p class="my-2">Add a different test substance (e.g. vinegar, baking soda solution, soap, lemon juice) into each cup and observe the color change.</p></li>
+  </ol>
+  
+  <h3>Hypothesis & Observation Prompts</h3>
+  <p class="my-2">Use Jan AI to guide students through these questions:</p>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>🧠 <strong>What do you think will happen when we add vinegar to the cabbage water?</strong></li>
+    <li>👀 <strong>What color did it turn? What does that mean about its pH?</strong></li>
+    <li>🔄 <strong>Did anything surprise you?</strong></li>
+    <li>📊 <strong>Which items were acidic? Which were basic?</strong></li>
+  </ul>
+  
+  <h3>Science Behind It</h3>
+  <p class="my-2">Red cabbage contains a pigment called <strong>anthocyanin</strong>, which changes color depending on the pH level of a solution. Acids (like vinegar or lemon juice) turn it pink or red, while bases (like baking soda or soap) make it turn green or blue. Neutral substances will keep it purple.</p>
+  
+  <hr><h2>Using Jan AI for Learning</h2>
+  <li>Open Jan AI and go to the <strong>Assistant Settings</strong> panel.</li>
+  <li>Copy and paste into the available space this assistant prompt:</li>
+  <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>
+  You are an AI science mentor for students aged 8–16. Suggest fun, interactive science experiments that require everyday materials. Explain scientific concepts behind each experiment in a way that young learners can understand. Provide safety precautions and encourage students to hypothesize before starting the experiment. Use step-by-step instructions and interactive questions.
+  </code></pre>
+  
+  <h3>Safety Note</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>👩‍🔬 Always ask an adult for help with boiling water.</li>
+    <li>🧼 Wash hands after handling test substances.</li>
+    <li>🥼 Never drink the mixtures or use strong chemicals.</li>
+  </ul>
+  
+  <hr><h2>Conclusion</h2>
+  <p class="my-2">This experiment combines hands-on science with interactive AI guidance to help students understand acidity and basicity in a fun and memorable way. With Jan AI running Mistral 7B, students get a unique learning experience that feels like having a personal science tutor at home!</p>`,
+      summary: "Explore pH levels with red cabbage in this hands-on science experiment. Guided by Jan AI and Mistral 7B, students learn about acids and bases through safe, everyday materials.",
+      modelID: 4,
+      userID: 2,
+      timePosted: new Date('2025-03-01T10:30:00Z'),
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/scienceexperiments.png",
+      licenseId: mitLicense.id,
+      downloadFilePath: 'https://jan.ai/download'
+    }
+  });
+
+  const handsup = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 3
+    },
+    update: {},
+    create: {
+      title: "HandsUp! Game",
+      slug: "handsup-game",
+      description: `<h2>Introduction</h2>
+      <p class="my-2">
+        <strong>HandsUp!</strong> is an offline, AI-powered application designed to foster a more interactive and inclusive classroom experience. Created with close support from <strong>Intel</strong> and the <strong>National Autistic Society</strong>, HandsUp! aims to give non-verbally communicating neurodivergent students a voice in the classroom.
+      </p>
+  
+      <h3>What Does HandsUp! Do?</h3>
+      <p class="my-2">
+        HandsUp! replaces traditional quiz methods, allowing students to answer multiple choice questions on their teacher's screen by lifting coloured cards corresponding to different answers. The application uses cutting-edge computer vision algorithms to count the number of coloured cards held up in real time and provides teachers with the option to save results for future reference.
+      </p>
+  
+      <h3>Key Features</h3>
+      <ul class="ml-4 list-disc my-2 space-y-1">
+        <li>✅ <strong>AI-Powered Computer Vision</strong> – Real-time detection and counting of coloured cards</li>
+        <li>✅ <strong>Inclusive Learning</strong> – Empowers non-verbal and neurodivergent students to participate actively</li>
+        <li>✅ <strong>Offline Application</strong> – No internet connection required after download</li>
+        <li>✅ <strong>Optimised for Intel Devices</strong> – Built using OpenVINO for enhanced performance</li>
+      </ul>
+  
+      <hr><h2>Quick Start Guide: How to Use HandsUp!</h2>
+  
+      <h3>Requirements</h3>
+      <ul class="ml-4 list-disc my-2 space-y-1">
+        <li>Windows device (laptop or desktop)</li>
+        <li>Connected webcam (internal or external)</li>
+      </ul>
+  
+      <h3>Installation and Setup</h3>
+      <ol class="ml-4 list-decimal my-2 space-y-1">
+        <li><p class="my-2">Download the executable file titled <strong>HandsUp!</strong> from the provided link.</p></li>
+        <li><p class="my-2">Run the executable on your Windows device. If no webcam is detected, you will be prompted to connect one.</p></li>
+        <li><p class="my-2">Follow the on-screen instructions to start your interactive classroom experience!</p></li>
+      </ol>
+  
+      <h3>Why HandsUp! Matters</h3>
+      <p class="my-2">
+        Traditional classroom engagement methods often overlook the needs of non-verbal or neurodivergent students. HandsUp! offers an inclusive, technology-driven solution that allows every student to participate meaningfully and visibly in classroom activities.
+      </p>
+  
+      <h3>Technical Optimisations</h3>
+      <p class="my-2">
+        HandsUp! has been developed with performance optimisations for Intel hardware by leveraging the OpenVINO toolkit, ensuring smooth real-time detection even on devices with limited resources.
+      </p>
+  
+      <hr><h2>Safety and Usage Notes</h2>
+      <ul class="ml-4 list-disc my-2 space-y-1">
+        <li>📸 Ensure your webcam is functioning properly and positioned clearly towards the students.</li>
+        <li>🧑‍🏫 For best results, use brightly coloured cards under good lighting conditions.</li>
+        <li>🔒 HandsUp! runs completely offline, ensuring privacy and security for classroom environments.</li>
+      </ul>`,
+      summary: "HandsUp! is an offline, AI-powered application designed to foster a more interactive and inclusive classroom experience. Created by: Aishani Sinha, Krish Mahtani, Misha Kersh, Runfeng Lin.",
+      modelID: 4, // Make sure modelID 2 exists
+      userID: 3,  // Make sure userID 2 exists
+      timePosted: new Date('2025-04-27T10:00:00Z'),
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/360_F_373795949_cbo1fi8WJPlB3mLV5BwdJI94jH2d1tYU.jpg",
+      licenseId: mitLicense.id,
+      downloadFilePath: "https://minimisblobstorage.blob.core.windows.net/creation-download-files/HandsUp!%20(1).exe"
+
+    }
+  });
+  
+  const graniteProximityCreation = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 4
+    },
+    update: {},
+    create: {
+      title: "Granite Compiled Inference via llama.cpp",
+      slug: "granite-inference-llamacpp",
+      description: `
+  <h2>Introduction</h2>
+  <p class="my-2">
+    <strong>Granite Compiled Inference via llama.cpp</strong> enables efficient, compiled inference of GGUF models using the powerful <strong>llama.cpp</strong> library.
+  </p>
+  
+  <h3>Project Overview</h3>
+  <p class="my-2">
+    Developed as part of the <strong>Quantum Proximity Gateway (QPG)</strong> project at UCL, this solution integrates facial recognition, proximity detection, post-quantum encryption, and AI-powered device personalisation to deliver a secure, accessible, and intelligent user experience.
+  </p>
+  
+  <h3>Prerequisites</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>CMake</li>
+    <li>C++ Compiler (g++, clang)</li>
+    <li>GGUF model file (e.g., <a class="text-primary underline hover:text-primary/80" href="https://huggingface.co/lmstudio-community/granite-3.2-8b-instruct-GGUF" target="_blank" rel="noopener noreferrer">Granite 3.2 8B Instruct</a>)</li>
+  </ul>
+  
+  <h3>Installation and Setup</h3>
+  <ol class="ml-4 list-decimal my-2 space-y-1">
+    <li>Clone this repository.</li>
+    <li>Clone <strong>llama.cpp</strong> into the same directory:
+      <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>git clone https://github.com/ggml-org/llama.cpp</code></pre>
+    </li>
+    <li>Build llama.cpp:
+      <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>cd llama.cpp
+  cmake -B build
+  cmake --build build --config Release</code></pre>
+    </li>
+    <li>Compile the inference program:
+      <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>clang++ -std=c++11 -I./llama.cpp/include -I./llama.cpp/ggml/include main.cpp ./llama.cpp/build/bin/libllama.dylib -o gguf_infer -pthread -Wl,-rpath,./llama.cpp/build/bin</code></pre>
+    </li>
+    <li>Run the program:
+      <pre class="rounded-md bg-muted p-4 font-mono my-4"><code>./gguf_infer &lt;model-path.gguf&gt;</code></pre>
+    </li>
+  </ol>
+  
+  <h3>Why Quantum Proximity Gateway?</h3>
+  <p class="my-2">
+    QPG eliminates the need for manual logins, offering seamless, intelligent, and secure device access using facial recognition and proximity detection, underpinned by post-quantum encryption.
+  </p>
+      `,
+      summary: "Granite GGUF model compiled inference using llama.cpp as part of the Quantum Proximity Gateway project. Created by Marwan Yassini Chairi El Kamel, Raghav Awasthi, Abdulhamid Abayomi, Abdul Muhaymin Abdul Hafiz.",
+      modelID: 4, // You can link this to 'Other' model or create a new one if you want
+      userID: 4, // Assuming User 2 is Malik or a UCL Partner
+      timePosted: new Date('2025-04-27T12:00:00Z'), // Adjust time if you like
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/Screenshot 2025-04-29 102244.png", // Temporary placeholder unless you have a real screenshot
+      licenseId: mitLicense.id,
+      downloadFilePath: "https://github.com/quantum-proximity-gateway/native-granite-compilation",
+    }
+  });
+
+  const superHappySpace = await prisma.modelCreation.upsert({
+    where: {
+      creationID: 5
+    },
+    update: {},
+    create: {
+      title: "Super Happy Space",
+      slug: "super-happy-space",
+      description: `
+  <h2>Introduction</h2>
+  <p class="my-2">
+  <strong>Super Happy Space</strong> is an innovative, AI-powered sensory experience designed specifically for autistic children. It transforms familiar spaces like classrooms or living rooms into immersive sensory rooms using GenAI-driven animations and Philips Hue lighting.
+  </p>
+  
+  <h3>What Does Super Happy Space Do?</h3>
+  <p class="my-2">
+  Super Happy Space provides a cost-effective alternative to traditional sensory rooms, which can cost upwards of £80,000. By using AI-generated animations and smart lighting, it creates personalized, calming experiences that help children regulate their emotions in environments they already feel comfortable in.
+  </p>
+  
+  <h3>Key Features</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>✅ <strong>GenAI-Powered Experiences</strong> – Tailored animations generated automatically for each session</li>
+    <li>✅ <strong>Immersive Lighting</strong> – Integration with Philips Hue lighting systems for deeper emotional engagement</li>
+    <li>✅ <strong>Affordable and Scalable</strong> – Bring the sensory room experience into any room without massive infrastructure costs</li>
+    <li>✅ <strong>Tested by Experts</strong> – Successfully demoed at the Helen Allison School and National Autistic Society events</li>
+  </ul>
+  
+  <hr><h2>Quick Start Guide: How to Use Super Happy Space</h2>
+  
+  <h3>Requirements</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>Computer (Windows)</li>
+    <li>Philips Hue lighting system (optional, for full experience)</li>
+  </ul>
+  
+  <h3>Installation and Setup</h3>
+  <ol class="ml-4 list-decimal my-2 space-y-1">
+    <li><p class="my-2">Download the project files from the GitHub repository.</p></li>
+    <li><p class="my-2">Follow the instructions in the README to set up the environment.</p></li>
+    <li><p class="my-2">Start generating sensory animations tailored to your environment!</p></li>
+  </ol>
+  
+  <h3>Why Super Happy Space Matters</h3>
+  <p class="my-2">
+  Many sensory solutions are either inaccessible due to cost or uncomfortable for autistic individuals. Super Happy Space offers an inclusive, customizable, and affordable solution that fits into familiar environments without disruption, promoting well-being and emotional regulation.
+  </p>
+  
+  <h3>Technical Highlights</h3>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>🖥️ Built with GenAI techniques for dynamic content generation</li>
+    <li>🎨 Integrated with Philips Hue SDK for immersive lighting control</li>
+    <li>🧠 Focused on emotional and sensory accessibility</li>
+  </ul>
+  
+  <hr><h2>Safety and Usage Notes</h2>
+  <ul class="ml-4 list-disc my-2 space-y-1">
+    <li>🧸 Ensure the room environment is safe and free of tripping hazards during use.</li>
+    <li>🎚️ Adjust brightness and colors based on the comfort level of the child.</li>
+    <li>🔒 All processing is local, ensuring data privacy and security.</li>
+  </ul>
+  `,
+      summary: "Super Happy Space offers an affordable, GenAI-powered sensory experience for autistic children using immersive lighting and animations. Created by: Horesh Lopian, Hugo Marfani, Kiminao Usami, Runze Cheng.",
+      modelID: 4,
+      userID: 5,
+      timePosted: new Date('2025-04-28T10:00:00Z'),
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/Screenshot 2025-04-29 105622.png",
+      licenseId: mitLicense.id,
+      downloadFilePath: "https://github.com/NaokiRe/SuperHappySpace-AI-Files" // Github repo as download / source link
+    }
+  });
+  
+
+  
   // Create some tags
   const tags = await Promise.all([
     "Image Generation",
