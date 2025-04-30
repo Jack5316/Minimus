@@ -233,7 +233,7 @@ export function ContentSidebar({
           <Separator className="my-4" />
           <div className="space-y-3">
             {/* Only show download button if there's a path */}
-            {hasDownloadPath && (
+            {hasDownloadPath && downloadFilePath !== "#" && (
               <>
                 <Button asChild variant="default" className="w-full" disabled={isLoading || !!error}>
                   <a href={downloadFilePath} download={fileName}>
