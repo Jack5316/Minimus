@@ -41,11 +41,11 @@ async function main() {
     },
     update: {},
     create: {
-      email: 'abc@gmail.com',
-      username: 'Bobby',
-      userRole: 'student',
+      email: 'alex.christofides05@gmail.com',
+      username: 'AlexC',
+      userRole: 'universityPartner',
       isBanned:   false,
-      isModerator: true,
+      isModerator: false,
     }
   });
 
@@ -124,7 +124,7 @@ async function main() {
         modelSize: 'small',
         modelDifficulty: 'medium',
         summary: 'State-of-the-art image generation model for creating stunning visuals from text descriptions.',
-        imageUrl: 'https://blog.marvik.ai/wp-content/uploads/2023/11/an_intro_to_diffusion_models_img_1-2.png',
+        imageUrl: 'https://minimisblobstorage.blob.core.windows.net/model-images/an_intro_to_diffusion_models_img_1-2.png',
         fullDescription: 'A pure C/C++ implementation of Stable Diffusion that generates high-quality images from text prompts.',
         userID: 1,
         licenseId: mitLicense.id
@@ -149,7 +149,7 @@ async function main() {
         modelSize: 'small',
         modelDifficulty: 'medium',
         summary: 'A powerful AI that listens to your words and magically transforms them into accurate transcriptions, no matter the language!',
-        imageUrl: 'https://nordicapis.com/wp-content/uploads/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
+        imageUrl: 'https://minimisblobstorage.blob.core.windows.net/model-images/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
         fullDescription: "A C/C++ implementation of OpenAI's Whisper model for efficient speech recognition in low-resource environments. Perfect for transcribing lectures, creating real-time notes, and making content more accessible.",
         userID: 1,
         licenseId: mitLicense.id
@@ -174,7 +174,7 @@ async function main() {
       modelSize: 'small',
       modelDifficulty: 'easy',
       summary: "Natural language processing model capable of generating human-like text across various topics.",
-      imageUrl: 'https://www.cos.net.au/c/wp-content/uploads/2023/05/64063dbcad97bd421b437096_chatgpt.jpg',
+      imageUrl: 'https://minimisblobstorage.blob.core.windows.net/model-images/64063dbcad97bd421b437096_chatgpt.jpg',
       fullDescription: 'An optimized C/C++ implementation of GPT-2 for local text generation and natural language processing, designed for efficient inference on consumer hardware.',
       userID: 1,
       licenseId: mitLicense.id
@@ -195,12 +195,12 @@ async function main() {
       spaceRequiredMB: 1,
       operatingSystem: 'Windows/macOS/Linux',
       ethicalUse: 'Follow responsible AI usage guidelines for your specific model.',
-      downloadFilePath: 'model-download-files/03_code.zip.zip',
+      downloadFilePath: '',
       modelType: 'text',
       modelSize: 'medium',
       modelDifficulty: 'medium',
       summary: 'This is a placeholder for creations that use models not specifically listed on the platform.',
-      imageUrl: 'https://nordicapis.com/wp-content/uploads/5-Best-Speech-to-Text-APIs-2-e1615383933700.png',
+      imageUrl: 'https://minimisblobstorage.blob.core.windows.net/model-images/e336a4af-11bc-4599-b594-c0d75d62cb24.png',
       fullDescription: "This is a placeholder for creations that use AI models not specifically listed on the platform. You can select this option when sharing creations made with custom or third-party models.",
       userID: 1,
       licenseId: mitLicense.id
@@ -229,7 +229,7 @@ print(multiply(2, 3))
       modelID: 4, // other model
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
-      imageUrl: "https://www.perkins.org/wp-content/uploads/2023/11/13.png",
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/Screenshot 2025-04-30 111023.png",
       licenseId: mitLicense.id,
       downloadFilePath: 'https://jan.ai/download'
     }
@@ -306,7 +306,7 @@ print(multiply(2, 3))
       modelID: 4,
       userID: 2,
       timePosted: new Date('2025-03-01T10:30:00Z'),
-      imageUrl: "/scienceexperiments.png",
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/scienceexperiments.png",
       licenseId: mitLicense.id,
       downloadFilePath: 'https://jan.ai/download'
     }
@@ -373,7 +373,7 @@ print(multiply(2, 3))
       modelID: 4, // Make sure modelID 2 exists
       userID: 3,  // Make sure userID 2 exists
       timePosted: new Date('2025-04-27T10:00:00Z'),
-      imageUrl: "/handsup.jpg",
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/360_F_373795949_cbo1fi8WJPlB3mLV5BwdJI94jH2d1tYU.jpg",
       licenseId: mitLicense.id,
       downloadFilePath: "https://minimisblobstorage.blob.core.windows.net/creation-download-files/HandsUp!%20(1).exe"
     }
@@ -433,7 +433,7 @@ print(multiply(2, 3))
       modelID: 4, // You can link this to 'Other' model or create a new one if you want
       userID: 4, // Assuming User 2 is Malik or a UCL Partner
       timePosted: new Date('2025-04-27T12:00:00Z'), // Adjust time if you like
-      imageUrl: "/quantumproximity.png", // Temporary placeholder unless you have a real screenshot
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/Screenshot 2025-04-29 102244.png", // Temporary placeholder unless you have a real screenshot
       licenseId: mitLicense.id,
       downloadFilePath: "https://github.com/quantum-proximity-gateway/native-granite-compilation",
     }
@@ -504,7 +504,7 @@ print(multiply(2, 3))
       modelID: 4,
       userID: 5,
       timePosted: new Date('2025-04-28T10:00:00Z'),
-      imageUrl: "/supperhappyspace.png",
+      imageUrl: "https://minimisblobstorage.blob.core.windows.net/model-creation-images/Screenshot 2025-04-29 105622.png",
       licenseId: mitLicense.id,
       downloadFilePath: "https://github.com/NaokiRe/SuperHappySpace-AI-Files" // Github repo as download / source link
     }

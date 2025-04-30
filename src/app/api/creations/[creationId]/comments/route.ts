@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
-<<<<<<< HEAD
-=======
-// import jwt from "jsonwebtoken"; // Not used in this file
->>>>>>> da4eceb4fa84b4c67a1c5ee9582d3886e38ec143
 import { verifyJwtWithFallback } from "@/lib/jwt-utils";
 
 export async function POST(
