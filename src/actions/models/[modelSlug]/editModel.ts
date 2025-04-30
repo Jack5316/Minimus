@@ -3,6 +3,10 @@
 import { prisma } from "@/lib/prisma";
 import * as z from "zod"
 import { InteractionType, SizeType, DifficultyType } from "@prisma/client";
+import { uploadFile } from "@/actions/blob/upload/downloads/uploadFile";
+import { uploadImage } from "@/actions/blob/upload/images/uploadImage";
+import { deleteDownload } from "@/actions/blob/delete/deleteDownload";
+import { deleteImage } from "@/actions/blob/delete/deleteImage";
 
 
 // Helper function to generate a URL-friendly slug
@@ -40,8 +44,8 @@ interface ModelUploadFormProps {
       licenseId: string;
       modelType: string;
       modelDifficulty: string;
-      ramRequiredGB: number;
-      spaceRequiredMB: number;
+      ramRequiredGB: string;
+      spaceRequiredMB: string;
       operatingSystem: string;
 }
 
@@ -59,11 +63,20 @@ const modelSchema = z.object({
   operatingSystem: z.string().min(1).max(50),
 })
 
-export async function editModel(modelId: number, data: ModelUploadFormProps) {
+interface FileWithProgress {
+  file: File;
+  id: string;
+  progress: number;
+  uploaded: boolean;
+  error?: string;
+  url?: string;
+}
+
+export async function editModel(modelId: number, formData: ModelUploadFormProps, file?: FileWithProgress, photo?: FileWithProgress) {
     try {
 
         // Validate the incoming data against the schema
-        const parsedData = modelSchema.parse(data);
+        const parsedData = modelSchema.parse(formData);
 
         // Generate a unique slug for the model
         const baseSlug = generateSlug(parsedData.title);
@@ -79,7 +92,7 @@ export async function editModel(modelId: number, data: ModelUploadFormProps) {
             modelSize = "large";
         }
 
-        await prisma.model.update({
+        const data = await prisma.model.update({
             where: {
                 modelID: modelId,
             },
@@ -101,6 +114,44 @@ export async function editModel(modelId: number, data: ModelUploadFormProps) {
                 operatingSystem: parsedData.operatingSystem,
             },
         });
+
+        if (file) {
+            const downloadBlobName = data?.downloadFilePath.slice(70);
+            const deleteFileSuccess = downloadBlobName 
+            ? await deleteDownload(true, downloadBlobName) 
+            : false;
+
+            if (deleteFileSuccess) {
+                const fileUrl = await uploadFile(file.file, true, uniqueSlug);
+                await prisma.model.update({
+                    where: {
+                        modelID: modelId,
+                    },
+                    data: {
+                        downloadFilePath: fileUrl,
+                    },
+                });
+            }
+        }
+
+        if (photo) {
+            const imageBlobName = data?.imageUrl.slice(62);
+            const deleteImageSuccess = imageBlobName 
+                ? await deleteImage(true, imageBlobName) 
+                : false;
+
+            if (deleteImageSuccess) {
+                const imageUrl = await uploadImage(photo.file, true, uniqueSlug);
+            await prisma.model.update({
+                where: {
+                    modelID: modelId,
+                },
+                data: {
+                    imageUrl: imageUrl,
+                },
+            });
+            }
+        }
 
         return uniqueSlug;
     } catch (error) {
