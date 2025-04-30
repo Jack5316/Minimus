@@ -4,6 +4,7 @@
 
 // Mock the imports to avoid React 19 compatibility issues
 import '@testing-library/jest-dom';
+import { EditProfileForm } from '@/components/edit-profile-form';
 
 // Mock RoleType enum instead of importing from Prisma
 const RoleType = {
@@ -30,7 +31,8 @@ jest.mock('@/components/edit-profile-form', () => {
                 email: 'updated@example.com'
               }
             });
-          }
+          },
+          onCancel // Pass through the onCancel prop
         }
       };
     }
@@ -57,10 +59,7 @@ describe('EditProfileForm Component', () => {
   const mockOnCancel = jest.fn();
 
   it('can be imported and mocked', () => {
-    // Import the mocked component
-    const { EditProfileForm } = require('@/components/edit-profile-form');
-    
-    // Verify we can get an instance of it
+    // Create instance using imported component
     const instance = EditProfileForm({ user: mockUser, onCancel: mockOnCancel });
     
     // Basic checks
@@ -70,10 +69,7 @@ describe('EditProfileForm Component', () => {
   });
   
   it('can update user profiles (mocked)', () => {
-    // Import the mocked component
-    const { EditProfileForm } = require('@/components/edit-profile-form');
-    
-    // Get an instance
+    // Create instance using imported component
     const instance = EditProfileForm({ user: mockUser, onCancel: mockOnCancel });
     
     // Check if onSubmit returns a promise with expected data
@@ -85,6 +81,11 @@ describe('EditProfileForm Component', () => {
   });
   
   it('can cancel form editing (mocked)', () => {
-    expect(mockOnCancel).toBeDefined();
+    // Create instance using imported component
+    const instance = EditProfileForm({ user: mockUser, onCancel: mockOnCancel });
+    
+    // Call the onCancel prop
+    instance.props.onCancel();
+    expect(mockOnCancel).toHaveBeenCalled();
   });
 });

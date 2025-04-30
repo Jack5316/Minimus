@@ -1,5 +1,4 @@
 import { sendEmail } from '@/lib/email';
-import nodemailer from 'nodemailer';
 
 // Mock the modules before import
 jest.mock('@/lib/email', () => {
