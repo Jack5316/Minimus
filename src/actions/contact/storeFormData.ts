@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { sendEmail } from "./sendEmail"; // adjust path
 
 // define the validation schema to match prisma model
 const contactFormSchema = z.object({
@@ -42,6 +43,8 @@ export async function storeFormData(formData: FormData) {
                 message: parsedData.message,
             },
         });
+
+        await sendEmail(savedContact);
 
         // Return success result with the created record
         return { 
