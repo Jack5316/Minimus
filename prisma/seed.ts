@@ -105,6 +105,20 @@ async function main() {
     }
   });
 
+  const user6 = await prisma.minimisUser.upsert({
+    where: {
+        userID: 3 // new user (handsup)
+    },
+    update: {},
+    create: {
+      email: 'd.mohamedally@ucl.ac.uk',
+      username: 'deanm',
+      userRole: 'universityPartner',
+      isBanned:   false,
+      isModerator: true,
+    }
+  });
+
   // Seeding Models
   const model1 = await prisma.model.upsert({
     where: {
