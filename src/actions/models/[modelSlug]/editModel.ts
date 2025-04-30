@@ -72,6 +72,7 @@ interface FileWithProgress {
   url?: string;
 }
 
+
 export async function editModel(modelId: number, formData: ModelUploadFormProps, file?: FileWithProgress, photo?: FileWithProgress) {
     try {
 

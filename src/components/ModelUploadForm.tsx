@@ -89,6 +89,8 @@ interface ModelUploadFormProps {
     operatingSystem: string;
     ramRequiredGB: string;
     spaceRequiredMB: string;
+    downloadFilePath: string;
+    imageUrl: string;
   };
   isEditing?: boolean;
 }
