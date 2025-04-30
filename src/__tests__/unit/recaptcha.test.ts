@@ -1,6 +1,5 @@
 // Import the verifyRecaptcha function (needs to be exported from the route file)
 // Since it's not exported, we'll create a test that replicates its logic
-import { NextResponse } from 'next/server';
 
 // Mock fetch
 global.fetch = jest.fn();
