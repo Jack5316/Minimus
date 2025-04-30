@@ -98,15 +98,17 @@ export async function editCreation(data: CreationUploadFormProps, creationId: nu
                 : false;
           }
 
-          const fileUrl = await uploadFile(file.file, false, uniqueSlug);
-          await prisma.modelCreation.update({
-            where: {
-              creationID: creationId,
-            },
-            data: {
-              downloadFilePath: fileUrl,
-            },
-          });
+          if (deleteFileSuccess) {
+            const fileUrl = await uploadFile(file.file, false, uniqueSlug);
+            await prisma.modelCreation.update({
+              where: {
+                creationID: creationId,
+              },
+              data: {
+                downloadFilePath: fileUrl,
+              },
+            });
+          }
         }
 
         if (photos) {
@@ -131,12 +133,14 @@ export async function editCreation(data: CreationUploadFormProps, creationId: nu
                   throw new Error("Error deleting images.")
               }
           }
-
-          await prisma.creationFile.deleteMany({
-            where: {
-              creationId: creationId,
-            },
-          });
+          if (imageSuccess)
+          {
+            await prisma.creationFile.deleteMany({
+              where: {
+                creationId: creationId,
+              },
+            });
+          }
 
           const id = creation.creationID;
           const thumbnailUrl = await uploadImages(false, id, photos, uniqueSlug);
